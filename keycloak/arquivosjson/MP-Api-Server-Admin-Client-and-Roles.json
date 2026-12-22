@@ -1,0 +1,607 @@
+{
+    "clientScopeMappings": {
+        "realm-management": [
+            {
+                "client": "MP-Api-Server-Admin",
+                "roles": [
+                    "manage-clients",
+                    "manage-realm"
+                ]
+            }
+        ]
+    },
+    "clients": [
+        {
+            "id": "f840cbb1-6dd3-44b7-83c3-ba7e61eca1e7",
+            "clientId": "MP-Api-Server-Admin",
+            "secret": "34f7Jcy3g7",
+            "name": "Meios de Pagamento",
+            "description": "MP API service",
+            "surrogateAuthRequired": false,
+            "enabled": true,
+            "alwaysDisplayInConsole": false,
+            "clientAuthenticatorType": "client-secret",
+            "redirectUris": [
+                "http://localhost:8080/*"
+            ],
+            "webOrigins": [],
+            "notBefore": 0,
+            "bearerOnly": false,
+            "consentRequired": false,
+            "standardFlowEnabled": true,
+            "implicitFlowEnabled": false,
+            "directAccessGrantsEnabled": false,
+            "serviceAccountsEnabled": true,
+            "publicClient": false,
+            "frontchannelLogout": false,
+            "protocol": "openid-connect",
+            "attributes": {},
+            "authenticationFlowBindingOverrides": {},
+            "fullScopeAllowed": true,
+            "nodeReRegistrationTimeout": -1,
+            "defaultClientScopes": [
+                "web-origins",
+                "role_list",
+                "profile",
+                "roles",
+                "email"
+            ],
+            "optionalClientScopes": [
+                "address",
+                "phone",
+                "offline_access",
+                "microprofile-jwt"
+            ]
+        }
+    ],
+    "roles": {
+        "client": {
+            "MP-Api-Server-Admin": [
+                {
+                    "name": "UI-QUERY-SETTINGS",
+                    "description": "GET - /api/v1/settings: Returns the settings",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-MEDIATOR-LIST",
+                    "description": "GET - /v1/mediators: Returns a list of mediators",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-MEDIATOR",
+                    "description": "GET - /v1/mediator/{accountId}: Returns a mediator",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-UPDATE-OTPCONFIG",
+                    "description": "GET - /v1/otp-validation/config: Returns otp validation config",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-OTPCONFIG",
+                    "description": "POST - /v1/otp-validation/config: Update otp validation config",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-ACCOUNTHOLDER",
+                    "description": "GET - /v1/account-holder: Returns the account holder's registration information",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-UPDATE-ACCOUNTHOLDER",
+                    "description": "POST - /v1/account-holder/{accountId}: Update account holder details",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-CREATE-ACCOUNTHOLDER-ACCESSKEY",
+                    "description": "POST - /v1/account-holder/{accountHolderId}/access-key/create: Turns an account holder into a mediator, creating access and secret keys",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-UNLOCK-ACCOUNTHOLDER",
+                    "description": "POST - /v1/account-holder/{accountHolderId}/unlock: Unlock account holder",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-ACCOUNT-LIST",
+                    "description": "GET - /v1/accounts: Returns a list of accounts",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-CREATE-ACCOUNT",
+                    "description": "POST - /v1/accounts: Create a new account at MATERA Meios de Pagamento.",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-ACCOUNT",
+                    "description": "GET - /v1/account/{branch}/{account}: Returns an account",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-COUNTRIES-LIST",
+                    "description": "GET - /v1/countries: Returns a list of countries",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-BLOCK-ACCOUNT",
+                    "description": "POST - /v1/account/{accountId}/closing: Sets an account to be blocked",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-ACCOUNT-TRANSACTION-DETAILS",
+                    "description": "GET - /v1/account/{accountId}/create-account-transaction: Returns details of an account creation transaction",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-CLOSE-ACCOUNT",
+                    "description": "POST - /v1/account/{accountId}/close: Sets an account to be closed",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-APPROVE-ACCOUNT",
+                    "description": "POST - /v1/account/{accountId}/approve: Sets an account to be approved",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REJECT-ACCOUNT",
+                    "description": "POST - /v1/account/{accountId}/reject: Sets an account to be rejected",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-COUNT-PINS",
+                    "description": "GET - /v1/pins/{accountId}: Returns the number of pins from an account",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-DELETE-PINS",
+                    "description": "DELETE - /v1/pins/{accountId}: Removes all pins from an account",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-PUSHCONFIG-LIST",
+                    "description": "GET - /v1/push-message-config: Returns a list of push configuration",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-CREATE-PUSHCONFIG-LIST",
+                    "description": "POST - /v1/push-message-config/saveall: Saves a list of push configuration",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-SIDEACCOUNT-CLASSIFICATION-LIST",
+                    "description": "GET - /v1/side-account/classifications: Returns a list of side account classifications",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-SIDEACCOUNT-LIST",
+                    "description": "GET - /v1/side-account/classification/{id}: Returns a list of side accounts by classifications",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-DISABLE-SIDEACCOUNT-CLASSIFICATION",
+                    "description": "POST - /v1/side-account/classification/{id}/disable: Disable side account classification",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-ENABLE-SIDEACCOUNT-CLASSIFICATION",
+                    "description": "POST - /v1/side-account/classification/{id}/enable: Enable side account classification",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-UPDATE-SIDEACCOUNT-CLASSIFICATION",
+                    "description": "POST - /v1/side-account/classification/edit: Edit side account classification",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-CREATE-SIDEACCOUNT-CLASSIFICATION",
+                    "description": "POST - /v1/side-account/classification: Creates a side account classifications",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-SIDEACCOUNT-HISTORY",
+                    "description": "GET - /v1/side-account/history: Returns side account history",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-CREATE-SIDEACCOUNT-HISTORY",
+                    "description": "POST - /v1/side-account/history: Creates side account history",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-TRANSACTION-LIMIT-LIST",
+                    "description": "GET - /v1/transaction-limits: Returns transactions limits",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-TRANSACTION-LIMIT",
+                    "description": "GET - /v1/transaction-limits/{type}: Returns transactions limits by type",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-UPDATE-TRANSACTION-LIMIT",
+                    "description": "POST - /v1/transaction-limits/{type}: Updates transactions limits by type",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-CHANGEDETAILS-LIST",
+                    "description": "GET - /v1/account-pending-changes: Returns a list N of phone number change operations",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-DETAILS-LIST",
+                    "description": "GET - /v1/account-pending-changes/details: Returns a change operation",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-CREATE-CHANGEDETAILS",
+                    "description": "POST - /v1/account-pending-changes/details: Creates a change operation",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REJECT-CHANGEDETAILS",
+                    "description": "POST - /v1/account-pending-changes/{accountPendingChangesId}/reject: Reject a phone change request",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-CHANGEDETAILS",
+                    "description": "GET - /v1/account-pending-changes/{accountPendingChangesId}/details: Returns details only for a specific pendingApprovalId",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-APPROVE-CHANGEDETAILS",
+                    "description": "POST - /v1/account-pending-changes/{accountPendingChangesId}/approve: Approves a specific change operation",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-ACCOUNT-DETAILS",
+                    "description": "GET - /v1/account/{accountId}: Returns the account Holder details",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-WITHDRAW-LIST",
+                    "description": "GET - /v1/withdraw: Returns the withdraw details",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-INTEGRATEMANUALLY-WITHDRAW",
+                    "description": "POST - /v1/withdraw/{transactionId}/approve: Update bank transfer status",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REPROCESS-WITHDRAW-LIST",
+                    "description": "POST - /v1/withdraw/reprocess: Reprocess withdraw transactions",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-TRANSACTION-LIST",
+                    "description": "GET - /v1/{accountId}/transactions: Returns account transactions",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REFUND-FINANCIAL-CREDITCARD",
+                    "description": "POST - /v1/credit-card/{transactionId}/financial-refund: Refund financial credit card transactions",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REFUND-DEPOSIT-CREDITCARD",
+                    "description": "POST - /v1/credit-card/{transactionId}/deposit-refund: Refund deposit credit card transactions",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REPROCESS-CREDITCARD-TRANSACTIONS",
+                    "description": "POST - /v1/credit-card/{transactionId}/reprocess: Reprocesses a financial or deposit transaction with fatal error status",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-CANCEL-WITHDRAW",
+                    "description": "DELETE - /v1/withdraw/{transactionId}: Cancel a withdraw transaction",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-CREDITCARD-TRANSACTIONS-LIST",
+                    "description": "GET - /v1/credit-card/transactions: Returns credit card transactions details",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-UPDATE-LOGINSETTINGS",
+                    "description": "POST - /v1/login-settings: Update login settings",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-LOGINSETTINGS",
+                    "description": "GET - /v1/login-settings: Query login settings",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-INSTANTPAYMENT-LIMITS",
+                    "description": "GET - /v1/instant-payments-limits/{accountId}: Query instant payment limits",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-BILLS-LIST",
+                    "description": "GET - /v1/financial-transactions: Returns the financial transaction details",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REPROCESS-BILLS",
+                    "description": "POST - /v1/bills-transaction/reprocess: Reprocess bills transactions",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-INTEGRATEMANUALLY-BILLS",
+                    "description": "POST - /v1/bills-transaction/{transactionId}/approve: Integrates bills transactions",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REPROCESS-PAYMENT-LIST",
+                    "description": "POST - /v1/payment/reprocess: Reprocesses payment transactions",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-INTEGRATEMANUALLY-PAYMENT",
+                    "description": "POST - /v1/payment/{transactionId}/approve: Integrate a payment transaction",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REPROCESSREFUND-PAYMENT",
+                    "description": "POST - /v1/payment/{transactionId}/refund/reprocess: Reprocess a refund transaction with fatal error status",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REFUND-PAYMENT",
+                    "description": "POST - /v1/payment/{transactionId}/refund: Refund transaction",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REPROCESSUNLOCK-PAYMENT",
+                    "description": "POST - /v1/payment/internal-payment/{transactionId}/unlock/reprocess: Reprocess an unlock transaction with fatal error status",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-UNLOCK-PAYMENT",
+                    "description": "GET - /v1/payment/internal-payment/{transactionId}/unlock: Returns the unlock transaction",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-PAYMENT-LIST",
+                    "description": "GET - /v1/payment: Returns a list of financial transactions",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-INTEGRATEMANUALLY-CASHIN",
+                    "description": "POST - /v1/deposit/{transactionId}/approve: Update a deposit transaction status",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-QUERY-CASHIN-LIST",
+                    "description": "GET - /v1/deposit: Query deposit transactions",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-REPROCESS-CASHIN",
+                    "description": "POST - /v1/deposit/reprocess: Reprocess deposit transactions",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "ADMIN",
+                    "description": "ADMIN",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "USER",
+                    "description": "USER",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "MP-Api-Server-Admin-All-Service-Roles",
+                    "description": "All Api Server service roles",
+                    "composite": true,
+                    "composites": {
+                        "client": {
+                            "MP-Api-Server-Admin": [
+                                "UI-APPROVE-ACCOUNT",
+                                "UI-APPROVE-CHANGEDETAILS",
+                                "UI-BLOCK-ACCOUNT",
+                                "UI-CANCEL-WITHDRAW",
+                                "UI-CLOSE-ACCOUNT",
+                                "UI-COUNT-PINS",
+                                "UI-CREATE-ACCOUNT",
+                                "UI-CREATE-ACCOUNTHOLDER-ACCESSKEY",
+                                "UI-CREATE-CHANGEDETAILS",
+                                "UI-CREATE-PUSHCONFIG-LIST",
+                                "UI-CREATE-SIDEACCOUNT-CLASSIFICATION",
+                                "UI-CREATE-SIDEACCOUNT-HISTORY",
+                                "UI-DELETE-PINS",
+                                "UI-DISABLE-SIDEACCOUNT-CLASSIFICATION",
+                                "UI-ENABLE-SIDEACCOUNT-CLASSIFICATION",
+                                "UI-INTEGRATEMANUALLY-BILLS",
+                                "UI-INTEGRATEMANUALLY-CASHIN",
+                                "UI-INTEGRATEMANUALLY-PAYMENT",
+                                "UI-INTEGRATEMANUALLY-WITHDRAW",
+                                "UI-QUERY-ACCOUNT-DETAILS",
+                                "UI-QUERY-ACCOUNT-LIST",
+                                "UI-QUERY-ACCOUNT-TRANSACTION-DETAILS",
+                                "UI-QUERY-ACCOUNTHOLDER",
+                                "UI-QUERY-BILLS-LIST",
+                                "UI-QUERY-CASHIN-LIST",
+                                "UI-QUERY-CHANGEDETAILS",
+                                "UI-QUERY-CHANGEDETAILS-LIST",
+                                "UI-QUERY-COUNTRIES-LIST",
+                                "UI-QUERY-CREDITCARD-TRANSACTIONS-LIST",
+                                "UI-QUERY-DETAILS-LIST",
+                                "UI-QUERY-INSTANTPAYMENT-LIMITS",
+                                "UI-QUERY-LOGINSETTINGS",
+                                "UI-QUERY-MEDIATOR",
+                                "UI-QUERY-MEDIATOR-LIST",
+                                "UI-QUERY-OTPCONFIG",
+                                "UI-QUERY-PAYMENT-LIST",
+                                "UI-QUERY-PUSHCONFIG-LIST",
+                                "UI-QUERY-SIDEACCOUNT-CLASSIFICATION-LIST",
+                                "UI-QUERY-SIDEACCOUNT-HISTORY",
+                                "UI-QUERY-SIDEACCOUNT-LIST",
+                                "UI-QUERY-TRANSACTION-LIMIT",
+                                "UI-QUERY-TRANSACTION-LIMIT-LIST",
+                                "UI-QUERY-TRANSACTION-LIST",
+                                "UI-QUERY-WITHDRAW-LIST",
+                                "UI-QUERY-ACCOUNT",
+                                "UI-REFUND-DEPOSIT-CREDITCARD",
+                                "UI-REFUND-FINANCIAL-CREDITCARD",
+                                "UI-REFUND-PAYMENT",
+                                "UI-REJECT-ACCOUNT",
+                                "UI-REJECT-CHANGEDETAILS",
+                                "UI-REPROCESS-BILLS",
+                                "UI-REPROCESS-CASHIN",
+                                "UI-REPROCESS-CREDITCARD-TRANSACTIONS",
+                                "UI-REPROCESS-PAYMENT-LIST",
+                                "UI-REPROCESS-WITHDRAW-LIST",
+                                "UI-REPROCESSREFUND-PAYMENT",
+                                "UI-REPROCESSUNLOCK-PAYMENT",
+                                "UI-UNLOCK-ACCOUNTHOLDER",
+                                "UI-UNLOCK-PAYMENT",
+                                "UI-UPDATE-ACCOUNTHOLDER",
+                                "UI-UPDATE-LOGINSETTINGS",
+                                "UI-UPDATE-OTPCONFIG",
+                                "UI-UPDATE-SIDEACCOUNT-CLASSIFICATION",
+                                "UI-UPDATE-TRANSACTION-LIMIT"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

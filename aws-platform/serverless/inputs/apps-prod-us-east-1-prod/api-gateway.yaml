@@ -1,0 +1,45 @@
+- name: private-pix-keys
+  type: rest
+  api_id: 4snb67aat6 
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:445509378436:certificate/1e16f49d-21d9-48c2-813c-bc531688c19b
+  domains:
+    - name: private-pix-keys.apps.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-payments
+  type: rest
+  api_id: ak4v8mw5nk
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:445509378436:certificate/1e16f49d-21d9-48c2-813c-bc531688c19b
+  domains:
+    - name: private-pix-payments.apps.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-payments-job
+  type: rest
+  api_id: v9wiqu0x84
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:445509378436:certificate/1e16f49d-21d9-48c2-813c-bc531688c19b
+  domains:
+    - name: private-pix-payments-job.apps.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-limits-job
+  type: rest
+  api_id: p0kep9bdfi
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:445509378436:certificate/1e16f49d-21d9-48c2-813c-bc531688c19b
+  domains:
+    - name: private-pix-limits-job.apps.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-qrcode
+  type: rest
+  api_id: grpv3stmnj
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:445509378436:certificate/1e16f49d-21d9-48c2-813c-bc531688c19b
+  domains:
+    - name: private-pix-qrcode.apps.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true

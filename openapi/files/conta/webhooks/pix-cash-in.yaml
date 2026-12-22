@@ -1,0 +1,31 @@
+openapi: 3.0.1
+info:
+  title: api-conta-webhooks/pix-cash-in
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+paths:
+  /pix-cash-in/pix:
+    post:
+      summary: Web HOOK
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/webhooks/pix-cash-in/pix
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    idwallChangeStatusInput:
+      type: string

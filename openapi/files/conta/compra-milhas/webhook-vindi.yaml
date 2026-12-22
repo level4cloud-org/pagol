@@ -1,0 +1,26 @@
+openapi: 3.0.0
+info:
+  title: api-conta-compra-milhas/webhook-vindi
+  version: 1.0.0
+tags:
+  - name: Vindi Webhooks
+paths:
+  /refund-purchase:
+    post:
+      tags:
+        - Vindi Webhooks
+      summary: New Request
+      requestBody:
+        content: {}
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_MILHAS_URL>/webhook-vindi/refund-purchase
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"

@@ -1,0 +1,89 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/plans
+  version: 1.0.0
+tags:
+  - name: Hiring Plans
+  - name: default
+paths:
+  "/hiring-plans/{planId}":
+    get:
+      tags:
+        - Hiring Plans
+      summary: Get Hiring Plans
+      parameters:
+        - name: planId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/plans/hiring-plans/{planId}
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.planId: method.request.path.planId
+  /mine:
+    get:
+      tags:
+        - default
+      summary: Plans Mine
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/plans/mine
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /signature:
+    post:
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/signatureInput"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/plans/signature
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    signatureInput:
+      type: object
+      properties:
+        hiringPlanId:
+          type: string
+        planId:
+          type: string
+        paymentProfileId:
+          type: string

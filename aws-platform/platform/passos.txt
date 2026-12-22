@@ -1,0 +1,28 @@
+### Shared-services
+1- Habilitar o RAM na conta root para organização (ou-56wi-8gudu9w1, o-8ecwon9a3k)
+2- Criar tgw na service
+3- Realizar o attach da VPC da service
+4- Compartilhar o TGW no RAM para OU
+5- Fazer o attach nas outras VPC e Contas
+---- Continuar depois que fizer o procedimento nas demais contas
+6- Adicionar uma rota para cada VPC das outras contas para o tgw
+7- Criar na ACL privada a entrada/saida para as outras VPCs
+8- Na tabela de rotas do tgw adicionar a rota 0.0.0.0 para o tgw
+
+### Outras contas
+1- Criar TGW Attachment associando as subnets privadas
+2- Criar na ACL privada a entrada/saida para 10.27.0.0/16 (conta shared onde está o tgw)
+3- Na rota privada adicionar 0.0.0.0/0 para tgw
+
+### Terraform
+- Precisa aceitar tgw-attach da outra conta
+- Adicionar rotas
+
+
+aws identitystore list-groups --region us-east-1 --identity-store-id d-9067458e83 --filter AttributePath=DisplayName,AttributeValue=AWS_VPN_FUNCAO_HML_BASIC
+
+
+{
+  "Source": ["pagol.bankeiro.transactions"],
+  "EventBusName": ["hub-bus"]
+}

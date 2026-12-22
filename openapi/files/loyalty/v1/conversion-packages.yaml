@@ -1,0 +1,23 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/conversion-packages
+  description: Pagol Loyalty App Conversion-Packages Available
+  version: 1.0.0
+paths:
+  /available:
+    get:
+      summary: Obtém os pacotes de conversão disponíveis
+      responses:
+        "200":
+          description: Sucesso na obtenção dos pacotes de conversão disponíveis
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/conversion-packages/available
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    StringResponse:
+      type: string

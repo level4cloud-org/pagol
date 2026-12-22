@@ -1,0 +1,201 @@
+openapi: 3.0.0
+info:
+  title: api-event-hub/prod/card
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+paths:
+  /card_request:
+    post:
+      x-amazon-apigateway-request-validator: all
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/cardRequest"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "card_request", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+  /card_transaction_executed:
+    post:
+      x-amazon-apigateway-request-validator: all
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/cardTransaction"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "card_transaction_executed", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+  /card_transaction_reverse:
+    post:
+      x-amazon-apigateway-request-validator: all
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/cardTransactionReverseInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "card_transaction_reverse", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+components:
+  schemas:
+    cardRequest:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+            cpf:
+              type: string
+            plan_id:
+              type: string
+          required:
+            - id
+            - cpf
+            - plan_id
+        card:
+          type: object
+          properties:
+            id:
+              type: string
+            embossing_name:
+              type: string
+          required:
+            - id
+            - embossing_name
+      required:
+        - metadata
+        - account
+        - card
+    cardTransaction:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+          required:
+            - date
+            - origin
+        transaction:
+          type: object
+          properties:
+            account_core_bank_id:
+              type: string
+            external_transaction_id:
+              type: string
+            total_amount:
+              type: string
+            transaction_type:
+              type: string
+            transaction_core_bank_id:
+              type: string
+      required:
+        - metadata
+    cardTransactionReverseInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+          required:
+            - date
+            - origin
+        transaction:
+          type: object
+          properties:
+            transaction_core_bank_id:
+              type: string
+            transaction_core_bank_id_reverse:
+              type: string
+          required:
+            - transaction_core_bank_id
+            - transaction_core_bank_id_reverse
+      required:
+        - metadata
+        - transaction

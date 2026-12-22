@@ -1,0 +1,16 @@
+policy: sync
+provider: aws
+rbac: 
+  create: true
+nodeSelector: 
+  "beta.kubernetes.io/arch": amd64
+aws: 
+  region: ${aws_region}
+  zoneType: public
+txtOwnerId: ${eks_name}
+domainFilters: ${domain_filters}
+serviceAccount: 
+  create: true
+  name: external-dns
+  annotations: 
+    "eks.amazonaws.com/role-arn": ${external_dns_role}

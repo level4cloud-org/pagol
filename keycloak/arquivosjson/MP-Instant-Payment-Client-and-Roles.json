@@ -1,0 +1,105 @@
+{
+    "clientScopeMappings": {
+        "realm-management": [
+            {
+                "client": "MP-Instant-Payment",
+                "roles": [
+                    "manage-clients",
+                    "manage-realm"
+                ]
+            }
+        ]
+    },
+    "clients": [
+        {
+            "id": "f840cbb1-6dd3-44b7-83c3-ba7e61eca1e7",
+            "clientId": "MP-Instant-Payment",
+            "secret": "34f7Jcy3g7",
+            "name": "Meios de Pagamento",
+            "description": "MP Instant-Payment Application",
+            "surrogateAuthRequired": false,
+            "enabled": true,
+            "alwaysDisplayInConsole": false,
+            "clientAuthenticatorType": "client-secret",
+            "redirectUris": [
+                "http://localhost:8080/*"
+            ],
+            "webOrigins": [],
+            "notBefore": 0,
+            "bearerOnly": false,
+            "consentRequired": false,
+            "standardFlowEnabled": true,
+            "implicitFlowEnabled": false,
+            "directAccessGrantsEnabled": true,
+            "serviceAccountsEnabled": true,
+            "publicClient": false,
+            "frontchannelLogout": false,
+            "protocol": "openid-connect",
+            "attributes": {},
+            "authenticationFlowBindingOverrides": {},
+            "fullScopeAllowed": true,
+            "nodeReRegistrationTimeout": -1,
+            "defaultClientScopes": [
+                "web-origins",
+                "role_list",
+                "profile",
+                "roles",
+                "email"
+            ],
+            "optionalClientScopes": [
+                "address",
+                "phone",
+                "offline_access",
+                "microprofile-jwt"
+            ]
+        }
+    ],
+    "roles": {
+        "client": {
+            "MP-Instant-Payment": [
+                {
+                    "name": "UI-Instant-Payment-Occurrences-Types-Query",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-Instant-Payment-Occurrence-Reprocessing-History",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-Instant-Payment-Occurrences-Processing-Manual-Handling",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-Instant-Payment-Occurrence-Detail",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-Instant-Payment-Occurrences-Processing",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-Instant-Payment-Occurrences-Query",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                },
+                {
+                    "name": "UI-Instant-Payment-Occurrences-Summary",
+                    "composite": false,
+                    "clientRole": true,
+                    "attributes": {}
+                }
+            ]
+        }
+    }
+}

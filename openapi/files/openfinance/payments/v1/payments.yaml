@@ -1,0 +1,98 @@
+openapi: "3.0.1"
+info:
+  title: openfinance-payments
+  version: "2024-01-31T14:32:35Z"
+paths:
+  /pix/payment/{paymentId}/cancel-scheduled:
+    patch:
+      parameters:
+      - name: "paymentId"
+        in: "path"
+        schema:
+          type: "string"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/paymenApiGaGGsyqdEQx1XL"
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:payments-<ENV>-cancelScheduledPayment/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+  /private/pix/payment/{paymentScheduleId}/cancel-scheduled:
+    patch:
+      parameters:
+      - name: "paymentScheduleId"
+        in: "path"
+        schema:
+          type: "string"
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:payments-<ENV>-internalCancelScheduled/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+  /pix/payments:
+    post:
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:payments-<ENV>-createPayment/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+  /pix/payments/{paymentId}:
+    get:
+      parameters:
+      - name: "paymentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:payments-<ENV>-getPayment/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+components:
+  schemas:
+    paymenApiGaGGsyqdEQx1XL:
+      required:
+      - "data"
+      type: "object"
+      properties:
+        data:
+          required:
+          - "cancellation"
+          - "status"
+          type: "object"
+          properties:
+            cancellation:
+              required:
+              - "cancelledBy"
+              type: "object"
+              properties:
+                cancelledBy:
+                  required:
+                  - "document"
+                  type: "object"
+                  properties:
+                    document:
+                      required:
+                      - "identification"
+                      - "rel"
+                      type: "object"
+                      properties:
+                        identification:
+                          type: "string"
+                        rel:
+                          type: "string"
+            status:
+              type: "string"
+x-amazon-apigateway-request-validators:
+  basic:
+    validateRequestBody: true
+    validateRequestParameters: true
+x-amazon-apigateway-minimum-compression-size: 1024

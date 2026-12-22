@@ -1,0 +1,222 @@
+openapi: 3.0.0
+info:
+  title: openfinance-consents
+  version: 1.0.0
+  description: API for managing consents in the Open Finance system.
+
+paths:
+  /consents:
+    get:
+      summary: Retrieve a specific consent
+      operationId: getConsent
+      tags:
+        - Consents
+      parameters:
+        - name: consentId
+          in: query
+          required: true
+          description: Unique identifier of the consent
+          schema:
+            type: string
+        - name: accountId
+          in: query
+          required: true
+          description: Unique identifier of the account
+          schema:
+            type: string
+        - name: deviceId
+          in: query
+          required: false
+          description: Unique identifier of the device
+          schema:
+            type: string
+        - name: paymentAccountId
+          in: query
+          required: false
+          description: Unique identifier of the payment account
+          schema:
+            type: string
+        - name: userId
+          in: query
+          required: false
+          description: Unique identifier of the user
+          schema:
+            type: string
+        - name: taxIdentifier
+          in: query
+          required: false
+          description: Tax identifier of the user
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response with the details of the consent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentDetails'
+        '400':
+          description: Bad request when the query parameters are missing or invalid.
+        '404':
+          description: A consent with the specified ID was not found.
+        '500':
+          description: Internal server error.
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:consents-<ENV>-getConsent/invocations"
+        passthroughBehavior: "when_no_match"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        type: "aws_proxy"
+
+  /consents/{consentId}/authorized:
+    patch:
+      summary: Authorize a consent
+      operationId: authorizeConsent
+      tags:
+        - Consents
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          description: Unique identifier of the consent
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                businessRuleData:
+                  $ref: '#/components/schemas/BusinessRuleData'
+                debtorAccount:
+                  $ref: '#/components/schemas/DebtorAccount'
+                creditorAccount:
+                  type: object
+                  properties:
+                    branch:
+                      type: string
+                metadata:
+                  type: string
+              required: [businessRuleData, debtorAccount, creditorAccount, metadata]
+      responses:
+        '200':
+          description: Consent successfully authorized.
+        '400':
+          description: Bad request with invalid input data.
+        '404':
+          description: A consent with the specified ID was not found.
+        '500':
+          description: Internal server error.
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:consents-<ENV>-patchConsentAuthorized/invocations"
+        passthroughBehavior: "when_no_match"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        type: "aws_proxy"
+
+  /consents/{consentId}/rejected:
+    patch:
+      summary: Reject a consent
+      operationId: rejectConsent
+      tags:
+        - Consents
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          description: Unique identifier of the consent
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: Code indicating the reason for rejection.
+                detail:
+                  type: string
+              required: [code, detail]
+      responses:
+        '200':
+          description: Consent successfully rejected.
+        '400':
+          description: Bad request with invalid input data.
+        '404':
+          description: A consent with the specified ID was not found.
+        '500':
+          description: Internal server error.
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:consents-<ENV>-patchConsentRejected/invocations"
+        passthroughBehavior: "when_no_match"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        type: "aws_proxy"
+
+components:
+  schemas:
+    ConsentDetails:
+      type: object
+      properties:
+        consentId:
+          type: string
+          description: Unique identifier of the consent.
+        accountId:
+          type: string
+          description: Unique identifier of the account.
+        status:
+          type: string
+          description: Current status of the consent.
+          enum: [active, inactive, revoked, expired]
+        creationDate:
+          type: string
+          format: date-time
+          description: The date and time when the consent was created.
+
+    BusinessRuleData:
+      type: object
+      properties:
+        userId:
+          type: string
+        accountId:
+          type: string
+        paymentAccountId:
+          type: string
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+            attempts:
+              type: integer
+        deviceId:
+          type: string
+        taxIdentifier:
+          type: string
+      required: [userId, accountId, paymentAccountId, authenticate, deviceId, taxIdentifier]
+
+    DebtorAccount:
+      type: object
+      properties:
+        ispb:
+          type: string
+        issuer:
+          type: string
+        number:
+          type: string
+        accountType:
+          type: string
+      required: [ispb, issuer, number, accountType]
+x-amazon-apigateway-request-validators:
+  basic:
+    validateRequestBody: true
+    validateRequestParameters: true
+x-amazon-apigateway-minimum-compression-size: 1024

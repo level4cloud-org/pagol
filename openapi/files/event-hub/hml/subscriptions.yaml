@@ -1,0 +1,94 @@
+openapi: 3.0.0
+info:
+  title: api-event-hub/hml/subscriptions
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+paths:
+  /subscription_updated:
+    post:
+      x-amazon-apigateway-request-validator: all
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/subscriptionUpdated"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "subscription_updated", "EventBusName": "hml-hub-bus", "Source": "hml.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+components:
+  schemas:
+    subscriptionUpdated:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+            cpf:
+              type: string
+          required:
+            - id
+            - cpf
+        subscription:
+          type: object
+          properties:
+            id:
+              type: string
+            core_payments_id:
+              type: string
+            new_plan_id:
+              type: string
+            old_plan_id:
+              type: string
+            update_reason:
+              type: string
+          required:
+            - id
+            - core_payments_id
+            - new_plan_id
+            - old_plan_id
+            - update_reason
+      required:
+        - metadata
+        - account
+        - subscription

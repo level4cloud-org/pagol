@@ -1,0 +1,809 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/transaction
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+tags:
+  - name: App-Transaction
+paths:
+  /pay-billet:
+    post:
+      summary: Pagamento de Boletos
+      requestBody:
+        content:
+          "text/plain":
+            schema:
+              $ref: "#/components/schemas/payBilletInput"
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+        - name: Accept
+          in: header
+          schema:
+            type: string
+        - name: Api-Access-Key
+          in: header
+          schema:
+            type: string
+        - name: Transaction-Hash
+          in: header
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/transaction/pay-billet
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  "/billet/{billetId}":
+    get:
+      summary: "Leitura de Boleto API"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+        - name: billetId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/transaction/billet/{billetId}
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.billetId: method.request.path.billetId
+  /pix-agency-account-transfer:
+    post:
+      summary: "PIX agência e conta"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/pixAgencyAccountTransfer"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/transaction/pix-agency-account-transfer
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  "/{transactionId}":
+    get:
+      tags:
+        - App-Transaction
+      summary: "[TEF] Get Details"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+        - name: transactionId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Content-Type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            Content-Length:
+              schema:
+                type: integer
+                example: "444"
+            ETag:
+              schema:
+                type: string
+                example: W/"1bc-F8phjTrJwXYUQNv50mM3ZPGOoMY"
+            Vary:
+              schema:
+                type: string
+                example: Accept-Encoding
+            Date:
+              schema:
+                type: string
+                example: Thu, 06 May 2021 18:38:39 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/objectResponse"
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/transaction/{transactionId}
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.transactionId: method.request.path.transactionId
+  "/{transactionId}/validate-hash":
+    post:
+      summary: Validate transaction hash
+      parameters:
+        - in: path
+          name: transactionId
+          schema:
+            type: string
+          description: ID of the transaction to validate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionValidateHashInput"
+      responses:
+        "200":
+          description: Transaction hash validation result
+        "401":
+          description: Unauthorized - Invalid or expired access token
+        "404":
+          description: Transaction not found
+        "500":
+          description: Internal server error
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/transaction/{transactionId}/validate-hash
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.transactionId: method.request.path.transactionId
+  /transfer:
+    post:
+      tags:
+        - App-Transaction
+      summary: "[TED] transfer"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/transferInput"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Content-Type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            Content-Length:
+              schema:
+                type: integer
+                example: "410"
+            ETag:
+              schema:
+                type: string
+                example: W/"19a-OoUBaoK02hTfkCuJRl3MBCUPKfU"
+            Vary:
+              schema:
+                type: string
+                example: Accept-Encoding
+            Date:
+              schema:
+                type: string
+                example: Wed, 05 May 2021 14:58:45 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/objectResponse"
+        "400":
+          description: Bad Request
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Content-Type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            Content-Length:
+              schema:
+                type: integer
+                example: "30"
+            ETag:
+              schema:
+                type: string
+                example: W/"1e-HTN8tNWomRStSYK94Ic4oenuobE"
+            Vary:
+              schema:
+                type: string
+                example: Accept-Encoding
+            Date:
+              schema:
+                type: string
+                example: Wed, 05 May 2021 15:01:54 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/objectResponse"
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/transaction/transfer
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+
+components:
+  schemas:
+    TransactionValidateHashInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            deviceInfo:
+              type: object
+              properties:
+                carrier:
+                  type: string
+                deviceId:
+                  type: string
+                deviceType:
+                  type: integer
+                platform:
+                  type: string
+                manufacturer:
+                  type: string
+                model:
+                  type: string
+                macAddress:
+                  type: string
+                ipAddress:
+                  type: string
+                deviceOSVersion:
+                  type: string
+                availableStorage:
+                  type: integer
+                appVersion:
+                  type: string
+        transaction:
+          type: object
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+            transactionHash:
+              type: string
+            timestamp:
+              type: string
+            attempts:
+              type: integer
+        fields:
+          type: array
+          items:
+            type: string
+    payBilletInput:
+      type: string
+    pixAgencyAccountTransfer:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            deviceInfo:
+              type: object
+              properties:
+                carrier:
+                  type: string
+                deviceId:
+                  type: string
+                deviceType:
+                  type: integer
+                platform:
+                  type: string
+                manufacturer:
+                  type: string
+                model:
+                  type: string
+                macAddress:
+                  type: string
+                ipAddress:
+                  type: string
+                deviceOSVersion:
+                  type: string
+                availableStorage:
+                  type: integer
+                appVersion:
+                  type: string
+            position:
+              type: object
+              properties:
+                timestamp:
+                  type: integer
+                mocked:
+                  type: boolean
+                provider:
+                  type: string
+                coords:
+                  type: object
+                  properties:
+                    speed:
+                      type: integer
+                    heading:
+                      type: integer
+                    altitude:
+                      type: integer
+                    accuracy:
+                      type: integer
+                    longitude:
+                      type: number
+                    altitudeAccuracy:
+                      type: integer
+                    latitude:
+                      type: number
+        isFavored:
+          type: boolean
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+            timestamp:
+              type: string
+            transactionHash:
+              type: string
+            attempts:
+              type: integer
+        transaction:
+          type: object
+          properties:
+            amount:
+              type: integer
+            pixAgencyInfo:
+              type: object
+              properties:
+                taxId:
+                  type: string
+                account:
+                  type: string
+                bankAccountDigit:
+                  type: string
+                branch:
+                  type: string
+                name:
+                  type: string
+                pspId:
+                  type: string
+      required:
+      - metadata
+      - isFavored
+      - authenticate
+      - transaction
+    getTransactionResponseOne:
+      type: object
+      properties:
+        summary:
+          type: string
+        value:
+          type: object
+          properties:
+            id:
+              type: string
+            bankId:
+              type: string
+            flow:
+              type: integer
+            type:
+              type: integer
+            transactionAt:
+              type: string
+            amount:
+              type: number
+            description:
+              type: string
+            payerId:
+              type: string
+            p2pInfo:
+              type: object
+              properties:
+                payeeId:
+                  type: string
+                payeeName:
+                  type: string
+                payeeTaxIdentifier:
+                  type: string
+                payerName:
+                  type: string
+                payerTaxIdentifier:
+                  type: string
+    getTransactionResponseTwo:
+      type: object
+      properties:
+        summary:
+          type: string
+        value:
+          type: object
+          properties:
+            id:
+              type: string
+            bankId:
+              type: string
+            flow:
+              type: integer
+            type:
+              type: integer
+            transactionAt:
+              type: string
+            amount:
+              type: number
+            description:
+              type: string
+            payerId:
+              type: string
+            pixInfo:
+              type: object
+              properties:
+                key:
+                  type: string
+                name:
+                  type: string
+                taxIdentifier:
+                  type: string
+                account:
+                  type: string
+                branch:
+                  type: string
+                accountType:
+                  type: integer
+                bankId:
+                  type: string
+                bank:
+                  type: string
+                endToEndId:
+                  type: string
+    getTransactionResponseThree:
+      type: object
+      properties:
+        summary:
+          type: string
+        value:
+          type: object
+          properties:
+            id:
+              type: string
+            bankId:
+              type: string
+            flow:
+              type: integer
+            type:
+              type: integer
+            transactionAt:
+              type: string
+            amount:
+              type: number
+            description:
+              type: string
+            payerId:
+              type: string
+            tedInfo:
+              type: object
+              properties:
+                name:
+                  type: string
+                taxIdentifier:
+                  type: string
+                personType:
+                  type: integer
+                bank:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                    branch:
+                      type: string
+                    account:
+                      type: string
+                    accountDigit:
+                      type: string
+                    accountType:
+                      type: integer
+                    userName:
+                      type: string
+    getTransactionResponse:
+      oneOf:
+        - $ref: "#/components/schemas/getTransactionResponseOne"
+        - $ref: "#/components/schemas/getTransactionResponseTwo"
+        - $ref: "#/components/schemas/getTransactionResponseThree"
+    400Response:
+      type: object
+      properties:
+        error:
+          type: string
+    transferInput:
+      type: object
+      properties:
+        transaction:
+          type: object
+          properties:
+            amount:
+              type: number
+            tedInfo:
+              type: object
+              properties:
+                name:
+                  type: string
+                taxIdentifier:
+                  type: string
+                personType:
+                  type: integer
+                bank:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                    branch:
+                      type: string
+                    account:
+                      type: string
+                    accountDigit:
+                      type: string
+                    accountType:
+                      type: integer
+                  required:
+                    - code
+                    - branch
+                    - account
+                    - accountDigit
+                    - accountType
+              required:
+                - name
+                - taxIdentifier
+                - personType
+                - bank
+          required:
+            - amount
+            - tedInfo
+      required:
+        - transaction
+    transferResponse:
+      type: object
+      properties:
+        bankId:
+          type: string
+        flow:
+          type: integer
+        type:
+          type: integer
+        transactionAt:
+          type: string
+        amount:
+          type: number
+        description:
+          type: string
+        payerId:
+          type: string
+        tedInfo:
+          type: object
+          properties:
+            name:
+              type: string
+            taxIdentifier:
+              type: string
+            personType:
+              type: integer
+            bank:
+              type: object
+              properties:
+                code:
+                  type: string
+                branch:
+                  type: string
+                account:
+                  type: string
+                accountDigit:
+                  type: string
+                accountType:
+                  type: integer
+              required:
+                - code
+                - branch
+                - account
+                - accountDigit
+                - accountType
+        id:
+          type: string
+    objectResponse:
+      type: object

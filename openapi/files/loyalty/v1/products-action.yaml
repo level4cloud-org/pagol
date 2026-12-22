@@ -1,0 +1,33 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/products-action
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+paths:
+  /available:
+    get:
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+        - name: productActionType
+          in: query
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/products-action/available
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"

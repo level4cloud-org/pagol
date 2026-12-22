@@ -1,0 +1,408 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/account
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+tags:
+  - name: Backoffice-Account
+  - name: App-Profile
+paths:
+  "/{accountId}/closure":
+    put:
+      tags:
+        - Backoffice-Account
+      summary: Closure
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/closureInput"
+      parameters:
+        - name: accountId
+          in: path
+          schema:
+            type: string
+          required: true
+          example: 1e44baa7-0d82-4fa9-9522-a5977080da6d
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/account/{accountId}/closure
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.accountId: method.request.path.accountId
+  "/{accountId}/manual-approval":
+    post:
+      tags:
+        - Backoffice-Account
+      summary: Manual Approve
+      requestBody:
+        content: {}
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: accountId
+          in: path
+          schema:
+            type: string
+          required: true
+          example: 05e5ebb4-dd71-42fd-ad46-bae5a1b0be28
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/account/{accountId}/manual-approval
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.accountId: method.request.path.accountId
+  "/{accountId}/validate-pin":
+    post:
+      summary: Validate PIN
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          description: ID da conta
+          schema:
+            type: string
+        - name: Device-Id
+          in: header
+          required: true
+          description: ID do dispositivo
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          required: true
+          description: Token de autorização
+          schema:
+            type: string
+        - name: Content-Type
+          in: header
+          required: true
+          description: Tipo de conteúdo da solicitação
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountValidatePinInput"
+      responses:
+        "200":
+          description: Sucesso
+        "401":
+          description: Não autorizado
+        "500":
+          description: Erro interno do servidor
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/account/{accountId}/validate-pin
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.accountId: method.request.path.accountId
+  "/{accountId}/profile":
+    put:
+      tags:
+        - App-Profile
+      summary: 2- Update Profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/profileInput"
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+        - name: accountId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/account/{accountId}/profile
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.accountId: method.request.path.accountId
+  /profile-photo:
+    get:
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/account/profile-photo
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /export-csv:
+    put:
+      tags:
+        - Backoffice-Account
+      summary: Export CSV
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/exportCSVInput"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/account/export-csv
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /request-closure:
+    post:
+      summary: request closure
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/objectInput"
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+        - name: device-id
+          in: header
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/account/request-closure
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /request-income-report:
+    post:
+      summary: Gerar informe de rendimentos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/requestIncomeReportInput"
+      parameters:
+        - name: Device-Id
+          in: header
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/account/request-income-report
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0" 
+
+components:
+  schemas:
+    AccountValidatePinInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            deviceInfo:
+              type: object
+              properties:
+                carrier:
+                  type: string
+                deviceId:
+                  type: string
+                deviceType:
+                  type: integer
+                platform:
+                  type: string
+                manufacturer:
+                  type: string
+                model:
+                  type: string
+                macAddress:
+                  type: string
+                ipAddress:
+                  type: string
+                deviceOSVersion:
+                  type: string
+                availableStorage:
+                  type: integer
+                appVersion:
+                  type: string
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+            transactionHash:
+              type: string
+            timestamp:
+              type: string
+            attempts:
+              type: integer
+    requestIncomeReportInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            deviceInfo:
+              type: object
+              properties:
+                carrier:
+                  type: string
+                deviceId:
+                  type: string
+                deviceType:
+                  type: integer
+                platform:
+                  type: string
+                manufacturer:
+                  type: string
+                model:
+                  type: string
+                macAddress:
+                  type: string
+                ipAddress:
+                  type: string
+                deviceOSVersion:
+                  type: string
+                availableStorage:
+                  type: integer
+                appVersion:
+                  type: string
+            position:
+              type: object
+              properties:
+                coords:
+                  type: object
+                  properties:
+                    longitude:
+                      type: number
+                    accuracy:
+                      type: integer
+                    altitude:
+                      type: integer
+                    speed:
+                      type: integer
+                    heading:
+                      type: integer
+                    latitude:
+                      type: number
+                    altitudeAccuracy:
+                      type: integer
+                timestamp:
+                  type: number
+              required:
+              - coords
+              - timestamp
+        year:
+          type: string
+    objectInput:
+      type: object
+    profileInput:
+      type: object
+      properties:
+        type:
+          type: integer
+        credential:
+          type: string
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+          required:
+            - pin
+      required:
+        - type
+        - credential
+        - authenticate
+    closureInput:
+      type: object
+      properties:
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+          required:
+            - pin
+      required:
+        - authenticate
+    exportCSVInput:
+      type: object
+      properties:
+        email:
+          type: string
+      required:
+        - email

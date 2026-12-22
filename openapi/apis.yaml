@@ -1,0 +1,1406 @@
+shared-services-us-east-1:
+  account: '839318532592'
+  region: us-east-1
+  variables: []
+  apis:
+    api-event-hub/dev/accounts:
+      file: files/event-hub/dev/accounts.yaml
+      type: regional
+      custom_domain: api-event-hub-dev.shared.pagol.com.br/accounts
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/dev/accumulate:
+      file: files/event-hub/dev/accumulate.yaml
+      type: regional
+      custom_domain: api-event-hub-dev.shared.pagol.com.br/accumulate
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/dev/card:
+      file: files/event-hub/dev/card.yaml
+      type: regional
+      custom_domain: api-event-hub-dev.shared.pagol.com.br/card
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/dev/messaging:
+      file: files/event-hub/dev/messaging.yaml
+      type: regional
+      custom_domain: api-event-hub-dev.shared.pagol.com.br/messaging
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/dev/subscriptions:
+      file: files/event-hub/dev/subscriptions.yaml
+      type: regional
+      custom_domain: api-event-hub-dev.shared.pagol.com.br/subscriptions
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/dev/solicitation:
+      file: files/event-hub/dev/solicitation.yaml
+      type: regional
+      custom_domain: api-event-hub-dev.shared.pagol.com.br/solicitation
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/dev/transaction:
+      file: files/event-hub/dev/transaction.yaml
+      type: regional
+      custom_domain: api-event-hub-dev.shared.pagol.com.br/transaction
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/dev/transactions:
+      file: files/event-hub/dev/transactions.yaml
+      type: regional
+      custom_domain: api-event-hub-dev.shared.pagol.com.br/transactions
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/hml/accounts:
+      file: files/event-hub/hml/accounts.yaml
+      type: regional
+      custom_domain: api-event-hub-hml.shared.pagol.com.br/accounts
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/hml/accumulate:
+      file: files/event-hub/hml/accumulate.yaml
+      type: regional
+      custom_domain: api-event-hub-hml.shared.pagol.com.br/accumulate
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/hml/card:
+      file: files/event-hub/hml/card.yaml
+      type: regional
+      custom_domain: api-event-hub-hml.shared.pagol.com.br/card
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/hml/messaging:
+      file: files/event-hub/hml/messaging.yaml
+      type: regional
+      custom_domain: api-event-hub-hml.shared.pagol.com.br/messaging
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/hml/subscriptions:
+      file: files/event-hub/hml/subscriptions.yaml
+      type: regional
+      custom_domain: api-event-hub-hml.shared.pagol.com.br/subscriptions
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/hml/solicitation:
+      file: files/event-hub/hml/solicitation.yaml
+      type: regional
+      custom_domain: api-event-hub-hml.shared.pagol.com.br/solicitation
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/hml/transactions:
+      file: files/event-hub/hml/transactions.yaml
+      type: regional
+      custom_domain: api-event-hub-hml.shared.pagol.com.br/transactions
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/hml/transaction:
+      file: files/event-hub/hml/transaction.yaml
+      type: regional
+      custom_domain: api-event-hub-hml.shared.pagol.com.br/transaction
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-event-hub-apis/4bb37d57-03c3-44cb-ac65-7850585d4462
+      vpc_endpoints: ''
+    api-event-hub/prod/accounts:
+      file: files/event-hub/prod/accounts.yaml
+      type: regional
+      custom_domain: api-event-hub.shared.pagol.com.br/accounts
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-ecs-shared-web-application/c385977c-b439-485b-8ced-9f54df72fd40
+      vpc_endpoints: ''
+    api-event-hub/prod/accumulate:
+      file: files/event-hub/prod/accumulate.yaml
+      type: regional
+      custom_domain: api-event-hub.shared.pagol.com.br/accumulate
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-ecs-shared-web-application/c385977c-b439-485b-8ced-9f54df72fd40
+      vpc_endpoints: ''
+    api-event-hub/prod/card:
+      file: files/event-hub/prod/card.yaml
+      type: regional
+      custom_domain: api-event-hub.shared.pagol.com.br/card
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-ecs-shared-web-application/c385977c-b439-485b-8ced-9f54df72fd40
+      vpc_endpoints: ''
+    api-event-hub/prod/solicitation:
+      file: files/event-hub/prod/solicitation.yaml
+      type: regional
+      custom_domain: api-event-hub.shared.pagol.com.br/solicitation
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-ecs-shared-web-application/c385977c-b439-485b-8ced-9f54df72fd40
+      vpc_endpoints: ''
+    api-event-hub/prod/messaging:
+      file: files/event-hub/prod/messaging.yaml
+      type: regional
+      custom_domain: api-event-hub.shared.pagol.com.br/messaging
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-ecs-shared-web-application/c385977c-b439-485b-8ced-9f54df72fd40
+      vpc_endpoints: ''
+    api-event-hub/prod/subscriptions:
+      file: files/event-hub/prod/subscriptions.yaml
+      type: regional
+      custom_domain: api-event-hub.shared.pagol.com.br/subscriptions
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-ecs-shared-web-application/c385977c-b439-485b-8ced-9f54df72fd40
+      vpc_endpoints: ''
+    api-event-hub/prod/transaction:
+      file: files/event-hub/prod/transaction.yaml
+      type: regional
+      custom_domain: api-event-hub.shared.pagol.com.br/transaction
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-ecs-shared-web-application/c385977c-b439-485b-8ced-9f54df72fd40
+      vpc_endpoints: ''
+    api-event-hub/prod/transactions:
+      file: files/event-hub/prod/transactions.yaml
+      type: regional
+      custom_domain: api-event-hub.shared.pagol.com.br/transactions
+      hosted_zone: shared.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:839318532592:regional/webacl/waf-ecs-shared-web-application/c385977c-b439-485b-8ced-9f54df72fd40
+      vpc_endpoints: ''
+
+apps-dev-us-east-1:
+  account: '262237450766'
+  region: us-east-1
+  variables:
+    <API_CONTA_AUTORIZADOR_URL>: https://autorizador-debito.dev.apps.pagol.com.br
+    <LOYALTY_APP_URL>: https://loyalty-app.dev.apps.pagol.com.br
+    <VPC_LINK>: bnuzls
+    <ACCOUNT_ID>: '262237450766'
+    <ENV>: dev
+  apis:
+    api-conta-autorizador/v1:
+      file: files/conta/autorizador/v1.yaml
+      type: regional    
+      custom_domain: api-conta-autorizador-debito.dev.apps.pagol.com.br/v1
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/:
+      file: files/loyalty/v1/root.yaml
+      type: regional    
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/conversion-packages:
+      file: files/loyalty/v1/conversion-packages.yaml
+      type: regional    
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/conversion-packages
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/coupon-plan:
+      file: files/loyalty/v1/coupon-plan.yaml
+      type: regional    
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/coupon-plan
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/conversion-limit:
+      file: files/loyalty/v1/conversion-limit.yaml
+      type: regional    
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/conversion-limit
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/discount-products:
+      file: files/loyalty/v1/discount-products.yaml
+      type: regional     
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/discount-products
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/health:
+      file: files/loyalty/v1/health.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/health
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/limit:
+      file: files/loyalty/v1/limit.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/limit
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/order:
+      file: files/loyalty/v1/order.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/order
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/cancel-order:
+      file: files/loyalty/v1/cancel-order.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/cancel-order
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/products:
+      file: files/loyalty/v1/products.yaml
+      type: regional    
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/products
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/products-action:
+      file: files/loyalty/v1/products-action.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/products-action
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/vouchers:
+      file: files/loyalty/v1/vouchers.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/vouchers
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-loyalty/v1/webhooks:
+      file: files/loyalty/v1/webhooks.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.dev.apps.pagol.com.br/v1/webhooks
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5
+    api-general-reportservices/v1:
+      file: files/report-services/example.yaml
+      type: private
+      vpc_endpoints: [vpce-05f101faa669dda40]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5 
+    api-rentativa_rendimento_milhass:
+      file: files/rentativa-milhas/rentativa-milhas.yaml
+      type: private
+      vpc_endpoints: [vpce-05f101faa669dda40]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5  
+    pix-callbacks:
+      file: files/pix/callbacks/v1/callbacks.yaml
+      type: edge 
+      custom_domain: pix-callbacks.dev.apps.pagol.com.br/v1
+      hosted_zone: dev.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:262237450766:regional/webacl/waf-dev-apps-web-application/5dab187e-3462-4334-abe8-53f50f91d1f5  
+
+apps-nonprod-us-east-1:
+  account: '136587780966'
+  region: us-east-1
+  # vpce_endpoint: 'vpce-0ce0d62f60dfcf540'
+  variables:
+    <API_CONTA_AUTORIZADOR_URL>: https://autorizador-debito.hml.apps.pagol.com.br
+    <LOYALTY_APP_URL>: https://loyalty-app.hml.apps.pagol.com.br
+    <LOYALTY_APP_BLUE_URL>: https://loyalty-app-blue.hml.apps.pagol.com.br:7443
+    <VPC_LINK>: 6nwqlp
+    <ACCOUNT_ID>: '136587780966'
+    <ENV>: hml
+  apis:
+    api-conta-autorizador/v1:
+      file: files/conta/autorizador/v1.yaml
+      type: regional    
+      custom_domain: api-conta-autorizador-debito.hml.apps.pagol.com.br/v1
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/:
+      file: files/loyalty/v1/root.yaml
+      type: regional    
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/conversion-limit:
+      file: files/loyalty/v1/conversion-limit.yaml
+      type: regional    
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/conversion-limit
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/coupon-plan:
+      file: files/loyalty/v1/coupon-plan.yaml
+      type: regional    
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/coupon-plan
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/conversion-packages:
+      file: files/loyalty/v1/conversion-packages.yaml
+      type: regional    
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/conversion-packages
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/discount-products:
+      file: files/loyalty/v1/discount-products.yaml
+      type: regional     
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/discount-products
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/health:
+      file: files/loyalty/v1/health.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/health
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/limit:
+      file: files/loyalty/v1/limit.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/limit
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/order:
+      file: files/loyalty/v1/order.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/order
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/cancel-order:
+      file: files/loyalty/v1/cancel-order.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/cancel-order
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/products:
+      file: files/loyalty/v1/products.yaml
+      type: regional    
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/products
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/products-action:
+      file: files/loyalty/v1/products-action.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/products-action
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/vouchers:
+      file: files/loyalty/v1/vouchers.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/vouchers
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-loyalty/v1/webhooks:
+      file: files/loyalty/v1/webhooks.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.hml.apps.pagol.com.br/v1/webhooks
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    api-general-reportservices/v1:
+      file: files/report-services/example.yaml
+      type: private
+      vpc_endpoints: [vpce-0ce0d62f60dfcf540]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40 
+    api-rentativa_rendimento_milhass:
+      file: files/rentativa-milhas/rentativa-milhas.yaml
+      type: private
+      vpc_endpoints: [vpce-0ce0d62f60dfcf540]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40     
+    pix-keys:
+      file: files/pix/keys/v1/keys.yaml
+      type: edge 
+      custom_domain: pix-keys.hml.apps.pagol.com.br/v1
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    pix-callbacks:
+      file: files/pix/callbacks/v1/callbacks.yaml
+      type: edge 
+      custom_domain: pix-callbacks.hml.apps.pagol.com.br/v1
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    pix-notifications:
+      file: files/pix/notifications/v1/notifications.yaml
+      type: edge 
+      custom_domain: pix-notifications.hml.apps.pagol.com.br/v1
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    pix-payments:
+      file: files/pix/payments/v1/payments.yaml
+      type: edge
+      custom_domain: pix-payments.hml.apps.pagol.com.br/v1
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40 
+    pix-limits:
+      file: files/pix/limits/v1/limits.yaml
+      type: edge
+      custom_domain: pix-my-limits.hml.apps.pagol.com.br/v1
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    pix-qrcode:
+      file: files/pix/qrcode/v1/qrcode.yaml
+      type: edge
+      custom_domain: pix-qrcode.hml.apps.pagol.com.br/v1
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    private-pix-qrcode:
+      file: files/pix/qrcode/v1/private-qrcode.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0ce0d62f60dfcf540]
+      # principal_arn: [arn:aws:iam::136587780966:role/payments-hml-us-east-1-lambdaRole]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+    private-pix-keys:
+      file: files/pix/keys/v1/private-keys.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0ce0d62f60dfcf540]
+      # principal_arn: [arn:aws:iam::136587780966:role/payments-hml-us-east-1-lambdaRole]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+    private-pix-payments:
+      file: files/pix/payments/v1/private-payments.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0ce0d62f60dfcf540]
+      # principal_arn: [arn:aws:iam::136587780966:role/payments-hml-us-east-1-lambdaRole]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+    private-pix-payments-job:
+      file: files/pix/payments/v1/private-payments-job.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0ce0d62f60dfcf540]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+    private-pix-limits-job:
+      file: files/pix/limits/v1/private-limits-job.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0ce0d62f60dfcf540]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+    openfinance-consents:
+      file: files/openfinance/consents/v1/consents.yaml
+      type: edge
+      custom_domain: consents.hml.apps.pagol.com.br/v1
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+    openfinance-payments:
+      file: files/openfinance/payments/v1/payments.yaml
+      type: edge
+      custom_domain: payments.hml.apps.pagol.com.br/v1
+      hosted_zone: hml.apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:136587780966:regional/webacl/waf-hml-apps-web-application/b186b235-0f1d-4a46-8625-3ad1e5a39e40
+
+apps-prod-us-east-1:
+  account: '445509378436'
+  region: us-east-1
+  variables:
+    <API_CONTA_AUTORIZADOR_URL>: https://autorizador-debito.apps.pagol.com.br
+    <LOYALTY_APP_URL>: https://loyalty-app.apps.pagol.com.br
+    <VPC_LINK>: a2gdiy
+    <ACCOUNT_ID>: '445509378436'
+    <ENV>: prd
+  apis:
+    api-conta-autorizador/v1:
+      file: files/conta/autorizador/v1.yaml
+      type: edge     
+      custom_domain: api-conta-autorizador-debito.apps.pagol.com.br/v1
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/:
+      file: files/loyalty/v1/root.yaml
+      type: edge     
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/conversion-packages:
+      file: files/loyalty/v1/conversion-packages.yaml
+      type: edge     
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/conversion-packages
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/coupon-plan:
+      file: files/loyalty/v1/coupon-plan.yaml
+      type: edge    
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/coupon-plan
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/discount-products:
+      file: files/loyalty/v1/discount-products.yaml
+      type: edge     
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/discount-products
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/health:
+      file: files/loyalty/v1/health.yaml
+      type: edge     
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/health
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/limit:
+      file: files/loyalty/v1/limit.yaml
+      type: edge     
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/limit
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/order:
+      file: files/loyalty/v1/order.yaml
+      type: edge     
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/order
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/cancel-order:
+      file: files/loyalty/v1/cancel-order.yaml
+      type: edge
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/cancel-order
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/products:
+      file: files/loyalty/v1/products.yaml
+      type: edge     
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/products
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/products-action:
+      file: files/loyalty/v1/products-action.yaml
+      type: regional 
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/products-action
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/vouchers:
+      file: files/loyalty/v1/vouchers.yaml
+      type: edge     
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/vouchers
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/webhooks:
+      file: files/loyalty/v1/webhooks.yaml
+      type: edge     
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/webhooks
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    api-loyalty/v1/conversion-limit:
+      file: files/loyalty/v1/conversion-limit.yaml
+      type: regional    
+      custom_domain: api-loyalty-loyalty-app.apps.pagol.com.br/v1/conversion-limit
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    # Pix-indireto APIs
+    pix-keys:
+      file: files/pix/keys/v1/keys.yaml
+      type: edge 
+      custom_domain: pix-keys.apps.pagol.com.br/v1
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    pix-callbacks:
+      file: files/pix/callbacks/v1/callbacks.yaml
+      type: edge 
+      custom_domain: pix-callbacks.apps.pagol.com.br/v1
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    pix-notifications:
+      file: files/pix/notifications/v1/notifications.yaml
+      type: edge 
+      custom_domain: pix-notifications.apps.pagol.com.br/v1
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    pix-payments:
+      file: files/pix/payments/v1/payments.yaml
+      type: edge
+      custom_domain: pix-payments.apps.pagol.com.br/v1
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    pix-limits:
+      file: files/pix/limits/v1/limits.yaml
+      type: edge
+      custom_domain: pix-my-limits.apps.pagol.com.br/v1
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    pix-qrcode:
+      file: files/pix/qrcode/v1/qrcode.yaml
+      type: edge
+      custom_domain: pix-qrcode.apps.pagol.com.br/v1
+      hosted_zone: apps.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:445509378436:regional/webacl/waf-prod-apps-web-application/40ca908b-db2f-4f01-990a-36ed0f4943e4
+    private-pix-qrcode:
+      file: files/pix/qrcode/v1/private-qrcode.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0555ff6335bbae42e]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+    private-pix-keys:
+      file: files/pix/keys/v1/private-keys.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0555ff6335bbae42e]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+    private-pix-payments:
+      file: files/pix/payments/v1/private-payments.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0555ff6335bbae42e]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+    private-pix-payments-job:
+      file: files/pix/payments/v1/private-payments-job.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0555ff6335bbae42e]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+    private-pix-limits-job:
+      file: files/pix/limits/v1/private-limits-job.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0555ff6335bbae42e]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+
+bankeiro-dev-us-east-1:
+  account: '714307783515'
+  region: us-east-1
+  variables: 
+    <API_APP_URL>: https://api-app.dev.bank.pagol.com.br
+    <API_BACKOFFICE_URL>: https://api-backoffice.dev.bank.pagol.com.br
+    <API_MILES_MONEY_CONVERTER_URL>: https://miles-money-converter.dev.bank.pagol.com.br
+    <API_MILHAS_URL>: https://api-compra-milhas.dev.bank.pagol.com.br
+    <KEYCLOAK_URL>: https://keycloak.dev.bank.pagol.com.br
+    <VPC_LINK>: dwg3pm
+    <ACCOUNT_ID>: '714307783515'
+    <ENV>: dev
+  apis:
+    api-conta-compra-milhas/auth:
+      file: files/conta/compra-milhas/auth.yaml
+      type: edge     
+      custom_domain: api-conta-compra-milhas.dev.bank.pagol.com.br/auth
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-compra-milhas/cashback-engine:
+      file: files/conta/compra-milhas/cashback-engine.yaml
+      type: edge     
+      custom_domain: api-conta-compra-milhas.dev.bank.pagol.com.br/cashback-engine
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-compra-milhas/webhook-vindi:
+      file: files/conta/compra-milhas/webhook-vindi.yaml
+      type: edge     
+      custom_domain: api-conta-compra-milhas.dev.bank.pagol.com.br/webhook-vindi
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/account:
+      file: files/conta/bankeiro/account.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/account
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/auth:
+      file: files/conta/bankeiro/auth.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/auth
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/cashback-engine:
+      file: files/conta/bankeiro/cashback-engine.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/cashback-engine
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/device:
+      file: files/conta/bankeiro/device.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/device
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/faq:
+      file: files/conta/bankeiro/faq.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/faq
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/favored-contact:
+      file: files/conta/bankeiro/favored-contact.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/favored-contact
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/limits:
+      file: files/conta/bankeiro/limits.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/limits
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/onboarding:
+      file: files/conta/bankeiro/onboarding.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/onboarding
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/payments:
+      file: files/conta/bankeiro/payments.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/payments
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/plans:
+      file: files/conta/bankeiro/plans.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/plans
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/:
+      file: files/conta/bankeiro/root.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/statement:
+      file: files/conta/bankeiro/statement.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/statement
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/subscription-webhook:
+      file: files/conta/bankeiro/subscription-webhook.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/subscription-webhook
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/transaction:
+      file: files/conta/bankeiro/transaction.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/transaction
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/transaction-limits:
+      file: files/conta/bankeiro/transaction-limits.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/transaction-limits
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/user-credential:
+      file: files/conta/bankeiro/user-credential.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/user-credential
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/user:
+      file: files/conta/bankeiro/user.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/user
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/util:
+      file: files/conta/bankeiro/util.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/util
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/v2:
+      file: files/conta/bankeiro/v2.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/v2
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/v3:
+      file: files/conta/bankeiro/v3.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/v3
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/webhooks:
+      file: files/conta/bankeiro/webhooks.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/webhooks
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    # api-conta-webhooks/pix-cash-in:
+    #   file: files/conta/webhooks/pix-cash-in.yaml
+    #   type: edge     
+    #   custom_domain: api-conta-webhooks.dev.bank.pagol.com.br
+    #   hosted_zone: api-conta-webhooks.dev.bank.pagol.com.br
+    #   waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/pix-baas-bmp-transactions:
+      file: files/conta/webhooks/pix-baas-bmp-transactions.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/webhooks/pix-baas-bmp-transactions
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-conta-bankeiro/pix-baas-bmp-handshake:
+      file: files/conta/auth/pix-baas-bmp-handshake.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.dev.bank.pagol.com.br/auth/handshake-bmp
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-credito-bankeiro/card:
+      file: files/credito/card.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.dev.bank.pagol.com.br/card
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-credito-bankeiro/:
+      file: files/credito/root.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.dev.bank.pagol.com.br
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-credito-bankeiro/v2:
+      file: files/credito/v2.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.dev.bank.pagol.com.br/v2
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-credito-bankeiro/webhooks:
+      file: files/credito/webhooks.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.dev.bank.pagol.com.br/webhooks
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-bill-cancelation:
+      file: files/bill-cancelation/bill-cancelation.yaml
+      type: private
+      vpc_endpoints: [vpce-0b3387cbf9385ffc7]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-flagsmith-app:
+      file: files/flagsmith/webhookfarol-app.yaml
+      type: regional     
+      custom_domain: api-flagsmith-app.dev.bank.pagol.com.br
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-flagsmith-backoffice:
+      file: files/flagsmith/webhookfarol-backoffice.yaml
+      type: regional     
+      custom_domain: api-flagsmith-backoffice.dev.bank.pagol.com.br
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-flagsmith-compra-milhas:
+      file: files/flagsmith/webhookfarol-compra-milhas.yaml
+      type: regional     
+      custom_domain: api-flagsmith-compra-milhas.dev.bank.pagol.com.br
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+    api-flagsmith-miles-money-converter:
+      file: files/flagsmith/webhookfarol-miles-money-converter.yaml
+      type: regional     
+      custom_domain: api-flagsmith-miles-money-converter.dev.bank.pagol.com.br
+      hosted_zone: dev.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:714307783515:regional/webacl/waf-dev-apps-web-application/91328787-88e7-4c28-8fb0-be0662ac7fb8
+
+bankeiro-nonprod-us-east-1:
+  account: '355430234621'
+  region: us-east-1
+  variables: 
+    <API_APP_URL>: https://api-app.hml.bank.pagol.com.br
+    <API_BACKOFFICE_URL>: https://api-backoffice.hml.bank.pagol.com.br
+    <API_MILES_MONEY_CONVERTER_URL>: https://miles-money-converter.hml.bank.pagol.com.br
+    <API_MILHAS_URL>: https://api-compra-milhas.hml.bank.pagol.com.br
+    <KEYCLOAK_URL>: https://keycloak.hml.bank.pagol.com.br
+    <VPC_LINK>: tfom4j
+    <ACCOUNT_ID>: '355430234621'
+    <ENV>: hml
+  apis: 
+    api-conta-compra-milhas/auth:
+      file: files/conta/compra-milhas/auth.yaml
+      type: edge     
+      custom_domain: api-conta-compra-milhas.hml.bank.pagol.com.br/auth
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-compra-milhas/cashback-engine:
+      file: files/conta/compra-milhas/cashback-engine.yaml
+      type: edge     
+      custom_domain: api-conta-compra-milhas.hml.bank.pagol.com.br/cashback-engine
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-compra-milhas/webhook-vindi:
+      file: files/conta/compra-milhas/webhook-vindi.yaml
+      type: edge     
+      custom_domain: api-conta-compra-milhas.hml.bank.pagol.com.br/webhook-vindi
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/account:
+      file: files/conta/bankeiro/account.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/account
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/auth:
+      file: files/conta/bankeiro/auth.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/auth
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/cashback-engine:
+      file: files/conta/bankeiro/cashback-engine.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/cashback-engine
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/device:
+      file: files/conta/bankeiro/device.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/device
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/faq:
+      file: files/conta/bankeiro/faq.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/faq
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/favored-contact:
+      file: files/conta/bankeiro/favored-contact.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/favored-contact
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/limits:
+      file: files/conta/bankeiro/limits.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/limits
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/onboarding:
+      file: files/conta/bankeiro/onboarding.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/onboarding
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/payments:
+      file: files/conta/bankeiro/payments.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/payments
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/plans:
+      file: files/conta/bankeiro/plans.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/plans
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/:
+      file: files/conta/bankeiro/root.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/statement:
+      file: files/conta/bankeiro/statement.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/statement
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/subscription-webhook:
+      file: files/conta/bankeiro/subscription-webhook.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/subscription-webhook
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/transaction:
+      file: files/conta/bankeiro/transaction.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/transaction
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/transaction-limits:
+      file: files/conta/bankeiro/transaction-limits.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/transaction-limits
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/user-credential:
+      file: files/conta/bankeiro/user-credential.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/user-credential
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/user:
+      file: files/conta/bankeiro/user.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/user
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/util:
+      file: files/conta/bankeiro/util.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/util
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/v2:
+      file: files/conta/bankeiro/v2.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/v2
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/v3:
+      file: files/conta/bankeiro/v3.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/v3
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/webhooks:
+      file: files/conta/bankeiro/webhooks.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/webhooks
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-webhooks/pix-cash-in:
+      file: files/conta/webhooks/pix-cash-in.yaml
+      type: edge     
+      custom_domain: api-conta-webhooks.hml.bank.pagol.com.br
+      hosted_zone: api-conta-webhooks.hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/pix-baas-bmp-transactions:
+      file: files/conta/webhooks/pix-baas-bmp-transactions.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/webhooks/pix-baas-bmp-transactions
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-conta-bankeiro/pix-baas-bmp-handshake:
+      file: files/conta/auth/pix-baas-bmp-handshake.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.hml.bank.pagol.com.br/auth/handshake-bmp
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-credito-bankeiro/card:
+      file: files/credito/card.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.hml.bank.pagol.com.br/card
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-credito-bankeiro/:
+      file: files/credito/root.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.hml.bank.pagol.com.br
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-credito-bankeiro/v2:
+      file: files/credito/v2.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.hml.bank.pagol.com.br/v2
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-credito-bankeiro/webhooks:
+      file: files/credito/webhooks.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.hml.bank.pagol.com.br/webhooks
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    card-status-sync-hml:
+      file: files/credito/cardstatussync.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.hml.bank.pagol.com.br/v1
+      hosted_zone: hml.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    api-bill-cancelation:
+      file: files/bill-cancelation/bill-cancelation.yaml
+      type: private    
+      vpc_endpoints: [vpce-0a470ac7bd507d865]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:355430234621:regional/webacl/waf-hml-apps-web-application/43191fd8-c938-4706-9af8-fc00d80fc743
+    restrictive-list:
+      file: files/lista-restritiva/check-restriction.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0a470ac7bd507d865]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+
+bankeiro-prod-us-east-1:
+  account: '449647456576'
+  region: us-east-1
+  variables: 
+    <API_APP_URL>: https://api-app.bank.pagol.com.br
+    <API_BACKOFFICE_URL>: https://api-backoffice.bank.pagol.com.br
+    <API_MILES_MONEY_CONVERTER_URL>: https://miles-money-converter.bank.pagol.com.br
+    <API_MILHAS_URL>: https://api-compra-milhas.bank.pagol.com.br
+    <KEYCLOAK_URL>: https://keycloak.bank.pagol.com.br
+    <VPC_LINK>: 0xu16f
+    <ACCOUNT_ID>: '449647456576'
+    <ENV>: prd
+  apis:
+    api-conta-compra-milhas/webhook-vindi:
+      file: files/conta/compra-milhas/webhook-vindi.yaml
+      type: edge     
+      custom_domain: api-conta-compra-milhas.bank.pagol.com.br/webhook-vindi
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-compra-milhas/auth:
+      file: files/conta/compra-milhas/auth.yaml
+      type: edge     
+      custom_domain: api-conta-compra-milhas.bank.pagol.com.br/auth
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-compra-milhas/cashback-engine:
+      file: files/conta/compra-milhas/cashback-engine.yaml
+      type: edge     
+      custom_domain: api-conta-compra-milhas.bank.pagol.com.br/cashback-engine
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/account:
+      file: files/conta/bankeiro/account.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/account
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/auth:
+      file: files/conta/bankeiro/auth.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/auth
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/cashback-engine:
+      file: files/conta/bankeiro/cashback-engine.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/cashback-engine
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/device:
+      file: files/conta/bankeiro/device.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/device
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/faq:
+      file: files/conta/bankeiro/faq.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/faq
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/favored-contact:
+      file: files/conta/bankeiro/favored-contact.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/favored-contact
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/limits:
+      file: files/conta/bankeiro/limits.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/limits
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/onboarding:
+      file: files/conta/bankeiro/onboarding.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/onboarding
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/payments:
+      file: files/conta/bankeiro/payments.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/payments
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/plans:
+      file: files/conta/bankeiro/plans.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/plans
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/:
+      file: files/conta/bankeiro/root.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/statement:
+      file: files/conta/bankeiro/statement.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/statement
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/subscription-webhook:
+      file: files/conta/bankeiro/subscription-webhook.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/subscription-webhook
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/transaction:
+      file: files/conta/bankeiro/transaction.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/transaction
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/transaction-limits:
+      file: files/conta/bankeiro/transaction-limits.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/transaction-limits
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/user-credential:
+      file: files/conta/bankeiro/user-credential.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/user-credential
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/user:
+      file: files/conta/bankeiro/user.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/user
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/util:
+      file: files/conta/bankeiro/util.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/util
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/v2:
+      file: files/conta/bankeiro/v2.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/v2
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/v3:
+      file: files/conta/bankeiro/v3.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/v3
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/webhooks:
+      file: files/conta/bankeiro/webhooks.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/webhooks
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-api-bankeiro-webhook/6ab8b747-cd16-4301-949b-66ae7145ce3d
+    api-conta-bankeiro/pix-baas-bmp-transactions:
+      file: files/conta/webhooks/pix-baas-bmp-transactions.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/webhooks/pix-baas-bmp-transactions
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-bankeiro/pix-baas-bmp-handshake:
+      file: files/conta/auth/pix-baas-bmp-handshake.yaml
+      type: edge     
+      custom_domain: api-conta-bankeiro.bank.pagol.com.br/auth/handshake-bmp
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-conta-webhooks/pix-cash-in:
+      file: files/conta/webhooks/pix-cash-in.yaml
+      type: edge     
+      custom_domain: api-conta-webhooks.bank.pagol.com.br
+      hosted_zone: api-conta-webhooks.bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-credito-bankeiro/card:
+      file: files/credito/card.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.bank.pagol.com.br/card
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-credito-bankeiro/:
+      file: files/credito/root.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.bank.pagol.com.br
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-credito-bankeiro/v2:
+      file: files/credito/v2.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.bank.pagol.com.br/v2
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-credito-bankeiro/webhooks:
+      file: files/credito/webhooks.yaml
+      type: edge     
+      custom_domain: api-credito-bankeiro.bank.pagol.com.br/webhooks
+      hosted_zone: bank.pagol.com.br
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    api-bill-cancelation:
+      file: files/bill-cancelation/bill-cancelation.yaml
+      type: PRIVATE    
+      vpc_endpoints: [vpce-0ec8892f4d1df962a]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:449647456576:regional/webacl/waf-prod-apps-web-application/c003ce9b-3889-4581-a256-a4a07345088b
+    restrictive-list:
+      file: files/lista-restritiva/check-restriction-prod.yaml
+      type: PRIVATE
+      vpc_endpoints: [vpce-0ec8892f4d1df962a]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: ''
+      
+matera-nonprod-us-east-1:
+  account: '934385601246'
+  region: us-east-1
+  variables: []
+  apis: []
+
+matera-prod-us-east-1:
+  account: '449017856916'
+  region: us-east-1
+  variables: []
+  apis: []
+
+funcao-nonprod-us-east-1:
+  account: '501793939592'
+  region: us-east-1
+  variables: []
+  apis: []
+
+funcao-prod-us-east-1:
+  account: '058999017419'
+  region: us-east-1
+  variables: []
+  apis: []
+
+antecipacao-dev-us-east-1:
+  account: '866535463725'
+  region: us-east-1
+  variables:
+    <ACCOUNT_ID>: '866535463725'
+    <ENV>: dev
+  apis: []
+
+antecipacao-nonprod-us-east-1:
+  account: '674699586558'
+  region: us-east-1
+  variables:
+    <ACCOUNT_ID>: '674699586558'
+    <ENV>: hml
+  apis:
+    nfe-receptor:
+      file: files/antecipacao/nfe-receptor/v1/nfe-receptor.yaml
+      type: private    
+      vpc_endpoints: [vpce-0b2e75fce86689058]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:674699586558:regional/webacl/waf-webacl-antecipacao-hml-apigateway/8fadd4eb-fd17-4e12-82ab-674aef251fcf
+    payment-processor:
+      file: files/antecipacao/payment-processor/v1/payment-processor.yaml
+      type: private    
+      vpc_endpoints: [vpce-0b2e75fce86689058]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:674699586558:regional/webacl/waf-webacl-antecipacao-hml-apigateway/8fadd4eb-fd17-4e12-82ab-674aef251fcf
+    report:
+      file: files/antecipacao/report/v1/report.yaml
+      type: private    
+      vpc_endpoints: [vpce-0b2e75fce86689058]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:674699586558:regional/webacl/waf-webacl-antecipacao-hml-apigateway/8fadd4eb-fd17-4e12-82ab-674aef251fcf
+
+antecipacao-prod-us-east-1:
+  account: '365339066021'
+  region: us-east-1
+  variables:
+    <ACCOUNT_ID>: '365339066021'
+    <ENV>: prd
+  apis:
+    nfe-receptor:
+      file: files/antecipacao/nfe-receptor/v1/nfe-receptor.yaml
+      type: private    
+      vpc_endpoints: [vpce-0170f4831fb8989d7]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:365339066021:regional/webacl/waf-webacl-antecipacao-prod-apigateway/c33004bc-b5e0-4910-b110-7e9f6fbeaa26
+    payment-processor:
+      file: files/antecipacao/payment-processor/v1/payment-processor.yaml
+      type: private    
+      vpc_endpoints: [vpce-0170f4831fb8989d7]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:365339066021:regional/webacl/waf-webacl-antecipacao-prod-apigateway/c33004bc-b5e0-4910-b110-7e9f6fbeaa26
+    report:
+      file: files/antecipacao/report/v1/report.yaml
+      type: private    
+      vpc_endpoints: [vpce-0170f4831fb8989d7]
+      custom_domain: ''
+      hosted_zone: ''
+      waf: arn:aws:wafv2:us-east-1:365339066021:regional/webacl/waf-webacl-antecipacao-prod-apigateway/c33004bc-b5e0-4910-b110-7e9f6fbeaa26

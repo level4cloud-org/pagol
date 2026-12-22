@@ -1,0 +1,9 @@
+- name: private-restrictive-list
+  type: rest
+  api_id: pba2y6cdib
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:355430234621:certificate/bdf54e31-90f2-4185-bb72-08289bd5b4fa
+  domains:
+    - name: private-restrictive-list.hml.bank.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true

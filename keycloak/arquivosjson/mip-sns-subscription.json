@@ -1,0 +1,177 @@
+{
+    "AWSTemplateFormatVersion": "2010-09-09",
+    "Description" : "Subscriptions das filas do Meios de Pagamento e do Addressing nos Topicos do MIP",
+    "Parameters":{
+        "MipDictTopicArn": {
+            "Description" : "Arn do topico MIP-DICT_TOPIC do MIP",
+            "Type" : "String",
+            "Default" : ""            
+        },
+        "CredTransactionResultSuccessArn": {
+            "Description" : "Arn do topico CRED-TRANSACTION-RESULT-SUCCESS do MIP",
+            "Type" : "String",
+            "Default" : ""            
+        },
+        "DebtTransactionResultSuccessArn": {
+            "Description" : "Arn do topico DEBT-TRANSACTION-RESULT-SUCCESS do MIP",
+            "Type" : "String",
+            "Default" : ""            
+        },
+        "DebtTransactionResultRejectArn": {
+            "Description" : "Arn do topico DEBT-TRANSACTION-RESULT-REJECT do MIP",
+            "Type" : "String",
+            "Default" : ""            
+        },
+        "AddressingReceivedQueue": {
+            "Description" : "Arn da fila AddressingReceivedQueue",
+            "Type" : "String",
+            "Default" : ""            
+        },
+        "InstantPaymentReceiveTransactionSuccessQueue": {
+            "Description" : "Arn da fila InstantPaymentReceiveTransactionSuccessQueue (fila de recebimento Pix prioritário)",
+            "Type" : "String",
+            "Default" : ""            
+        },
+        "InstantPaymentSentSuccessQueue": {
+            "Description" : "Arn da fila InstantPaymentSentSuccessQueue (fila de confirmação de pagamento com sucesso de Pix prioritário)",
+            "Type" : "String",
+            "Default" : ""            
+        },
+        "InstantPaymentSentRejectedQueue": {
+            "Description" : "Arn da fila InstantPaymentSentRejectedQueue (fila de confirmação de pagamento com rejeitado de Pix prioritário)",
+            "Type" : "String",
+            "Default" : ""            
+        },
+        "InstantPaymentNonPriorityReceiveTransactionSuccessQueue": {
+            "Description" : "Arn da fila InstantPaymentNonPriorityReceiveTransactionSuccessQueue (fila de recebimento Pix NÃO prioritário)",
+            "Type" : "String",
+            "Default" : ""            
+        },
+        "InstantPaymentNonPrioritySentSuccessQueue": {
+            "Description" : "Arn da fila InstantPaymentNonPrioritySentSuccessQueue (fila de confirmação de pagamento com sucesso de Pix NÃO prioritário)",
+            "Type" : "String",
+            "Default" : ""            
+        },
+        "InstantPaymentNonPrioritySentRejectedQueue": {
+            "Description" : "Arn da fila InstantPaymentNonPrioritySentRejectedQueue (fila de confirmação de pagamento com rejeitado de NÃO Pix prioritário)",
+            "Type" : "String",
+            "Default" : ""            
+        }
+    },
+    "Resources": {
+        "AddressingReceivedQueueMipDictTopicSubscription" : {
+            "Type" : "AWS::SNS::Subscription",
+            "Properties" : {
+              "Endpoint" : {"Ref":"AddressingReceivedQueue"},
+              "Protocol" : "sqs",
+              "TopicArn" : {"Ref":"MipDictTopicArn"},
+              "RawMessageDelivery": true
+            }
+        },
+        "InstantPaymentReceiveTransactionSuccessQueueCredTransactionResultSuccessSubscription" : {
+            "Type" : "AWS::SNS::Subscription",
+            "Properties" : {
+              "Endpoint" : {"Ref":"InstantPaymentReceiveTransactionSuccessQueue"},
+              "Protocol" : "sqs",
+              "TopicArn" : {"Ref":"CredTransactionResultSuccessArn"},
+              "RawMessageDelivery": true,
+              "FilterPolicy": {
+                "instructionType": [
+                  {
+                    "exists": false
+                  },
+                  {
+                    "anything-but": [
+                      "PAGAGD"
+                    ]
+                  }
+                ]
+              }
+            }
+        },
+        "InstantPaymentSentSuccessQueueDebtTransactionResultSuccessSubscription" : {
+            "Type" : "AWS::SNS::Subscription",
+            "Properties" : {
+              "Endpoint" : {"Ref":"InstantPaymentSentSuccessQueue"},
+              "Protocol" : "sqs",
+              "TopicArn" : {"Ref":"DebtTransactionResultSuccessArn"},
+              "RawMessageDelivery": true,
+              "FilterPolicy": {
+                "instructionType": [
+                  {
+                    "exists": false
+                  },
+                  {
+                    "anything-but": [
+                      "PAGAGD"
+                    ]
+                  }
+                ]
+              }
+            }
+        },
+        "InstantPaymentSentRejectedQueueDebtTransactionResultRejectSubscription" : {
+            "Type" : "AWS::SNS::Subscription",
+            "Properties" : {
+              "Endpoint" : {"Ref":"InstantPaymentSentRejectedQueue"},
+              "Protocol" : "sqs",
+              "TopicArn" : {"Ref":"DebtTransactionResultRejectArn"},
+              "RawMessageDelivery": true,
+              "FilterPolicy": {
+                "instructionType": [
+                  {
+                    "exists": false
+                  },
+                  {
+                    "anything-but": [
+                      "PAGAGD"
+                    ]
+                  }
+                ]
+              }
+            }
+        },
+        "InstantPaymentNonPriorityReceiveTransactionSuccessQueueCredTransactionResultSuccessSubscription" : {
+            "Type" : "AWS::SNS::Subscription",
+            "Properties" : {
+              "Endpoint" : {"Ref":"InstantPaymentNonPriorityReceiveTransactionSuccessQueue"},
+              "Protocol" : "sqs",
+              "TopicArn" : {"Ref":"CredTransactionResultSuccessArn"},
+              "RawMessageDelivery": true,
+              "FilterPolicy": {
+                "instructionType": [
+                  "PAGAGD"
+                ]
+              }
+            }
+        },
+        "InstantPaymentNonPrioritySentSuccessQueueDebtTransactionResultSuccessSubscription" : {
+            "Type" : "AWS::SNS::Subscription",
+            "Properties" : {
+              "Endpoint" : {"Ref":"InstantPaymentNonPrioritySentSuccessQueue"},
+              "Protocol" : "sqs",
+              "TopicArn" : {"Ref":"DebtTransactionResultSuccessArn"},
+              "RawMessageDelivery": true,
+              "FilterPolicy": {
+                "instructionType": [
+                  "PAGAGD"
+                ]
+              }
+            }
+        },
+        "InstantPaymentNonPrioritySentRejectedQueueDebtTransactionResultRejectSubscription" : {
+            "Type" : "AWS::SNS::Subscription",
+            "Properties" : {
+              "Endpoint" : {"Ref":"InstantPaymentNonPrioritySentRejectedQueue"},
+              "Protocol" : "sqs",
+              "TopicArn" : {"Ref":"DebtTransactionResultRejectArn"},
+              "RawMessageDelivery": true,
+              "FilterPolicy": {
+                "instructionType": [
+                  "PAGAGD"
+                ]
+              }
+            }
+        }
+    }
+}

@@ -1,0 +1,6 @@
+[profile default]
+sso_start_url = https://d-9067458e83.awsapps.com/start
+sso_region = us-east-1
+sso_account_id = 922692570731
+sso_role_name = AdministratorAccess
+region = us-east-1

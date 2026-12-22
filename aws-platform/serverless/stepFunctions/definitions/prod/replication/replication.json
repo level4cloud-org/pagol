@@ -1,0 +1,99 @@
+{
+  "Comment": "A description of my state machine",
+  "StartAt": "DataLakeCreateCluster",
+  "States": {
+    "DataLakeCreateCluster": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::states:startExecution.sync:2",
+      "Parameters": {
+        "StateMachineArn": "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-create-cluster:LATEST",
+        "Input": {
+          "database.$": "$.database",
+          "table.$": "$.table",
+          "path.$": "$.path",
+          "date_processing.$": "$.date_processing",
+          "business_unit.$": "$.business_unit",
+          "execution_id.$": "$.execution_id"
+        },
+        "Name.$": "$$.Execution.Name"
+      },
+      "Next": "DataLakeReplication",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "DataLakeDeleteCluster",
+          "ResultPath": "$.Error"
+        }
+      ],
+      "ResultPath": "$.CreateCluster"
+    },
+    "DataLakeReplication": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::states:startExecution.sync:2",
+      "Parameters": {
+        "StateMachineArn": "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-replication-processing:LATEST",
+        "Input": {
+          "database.$": "$.database",
+          "table.$": "$.table",
+          "path.$": "$.path",
+          "date_processing.$": "$.date_processing",
+          "business_unit.$": "$.business_unit",
+          "execution_id.$": "$.execution_id"
+        },
+        "Name.$": "$$.Execution.Name"
+      },
+      "Next": "DataLakeDeleteCluster",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.Error",
+          "Next": "DataLakeDeleteCluster"
+        }
+      ],
+      "ResultPath": "$.JobReplication"
+    },
+    "DataLakeDeleteCluster": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::states:startExecution.sync:2",
+      "Parameters": {
+        "StateMachineArn": "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-delete-cluster:LATEST",
+        "Input": {
+          "database.$": "$.database",
+          "table.$": "$.table",
+          "path.$": "$.path",
+          "date_processing.$": "$.date_processing",
+          "business_unit.$": "$.business_unit",
+          "execution_id.$": "$.execution_id"
+        },
+        "Name.$": "$$.Execution.Name"
+      },
+      "Next": "AdjustedSucess",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "AdjustedFail"
+        }
+      ]
+    },
+    "AdjustedSucess": {
+      "Type": "Pass",
+      "Next": "Success"
+    },
+    "Success": {
+      "Type": "Succeed"
+    },
+    "AdjustedFail": {
+      "Type": "Pass",
+      "Next": "Fail"
+    },
+    "Fail": {
+      "Type": "Fail"
+    }
+  }
+}

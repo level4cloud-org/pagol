@@ -1,0 +1,190 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/statement
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+tags:
+  - name: App-Transaction
+paths:
+  /create-pdf:
+    post:
+      tags:
+        - App-Transaction
+      summary: Send Extract By Email
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              $ref: "#/components/schemas/createPDFInput"
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: 1D352CB4-9369-4EE6-9B6A-B9DD37097130
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/statement/create-pdf
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    createPDFInput:
+      type: string
+    createPDFResponseOne:
+      type: object
+      properties:
+        summary:
+          type: string
+        value:
+          type: object
+          properties:
+            id:
+              type: string
+            bankId:
+              type: string
+            flow:
+              type: integer
+            type:
+              type: integer
+            transactionAt:
+              type: string
+            amount:
+              type: number
+            description:
+              type: string
+            payerId:
+              type: string
+            p2pInfo:
+              type: object
+              properties:
+                payeeId:
+                  type: string
+                payeeName:
+                  type: string
+                payeeTaxIdentifier:
+                  type: string
+                payerName:
+                  type: string
+                payerTaxIdentifier:
+                  type: string
+    createPDFResponseTwo:
+      type: object
+      properties:
+        summary:
+          type: string
+        value:
+          type: object
+          properties:
+            id:
+              type: string
+            bankId:
+              type: string
+            flow:
+              type: integer
+            type:
+              type: integer
+            transactionAt:
+              type: string
+            amount:
+              type: number
+            description:
+              type: string
+            payerId:
+              type: string
+            pixInfo:
+              type: object
+              properties:
+                key:
+                  type: string
+                name:
+                  type: string
+                taxIdentifier:
+                  type: string
+                account:
+                  type: string
+                branch:
+                  type: string
+                accountType:
+                  type: integer
+                bankId:
+                  type: string
+                bank:
+                  type: string
+                endToEndId:
+                  type: string
+    createPDFResponseThree:
+      type: object
+      properties:
+        summary:
+          type: string
+        value:
+          type: object
+          properties:
+            id:
+              type: string
+            bankId:
+              type: string
+            flow:
+              type: integer
+            type:
+              type: integer
+            transactionAt:
+              type: string
+            amount:
+              type: number
+            description:
+              type: string
+            payerId:
+              type: string
+            tedInfo:
+              type: object
+              properties:
+                name:
+                  type: string
+                taxIdentifier:
+                  type: string
+                personType:
+                  type: integer
+                bank:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                    branch:
+                      type: string
+                    account:
+                      type: string
+                    accountDigit:
+                      type: string
+                    accountType:
+                      type: integer
+                    userName:
+                      type: string
+    createPDFResponse:
+      oneOf:
+        - $ref: "#/components/schemas/createPDFResponseOne"
+        - $ref: "#/components/schemas/createPDFResponseTwo"
+        - $ref: "#/components/schemas/createPDFResponseThree"
+    objectResponse:
+      type: object

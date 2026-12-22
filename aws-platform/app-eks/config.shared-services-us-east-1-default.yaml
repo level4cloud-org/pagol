@@ -1,0 +1,91 @@
+aws_region: us-east-1
+aws_account_id: 839318532592
+shared_account_id: 839318532592
+organization_name: pagol
+create_cluster: true
+name: shared-services
+version: "1.30"
+number_of_subnets: 3
+aws_auth:
+  roles:
+    - rolearn: "arn:aws:iam::839318532592:role/AWSReservedSSO_AdministratorAccess_fa622b264409c065" # https://repost.aws/knowledge-center/eks-configure-sso-user
+      username: "Administrator"
+      groups:
+        - system:masters
+  users: []
+  accounts: []
+cluster_security_group_additional_rules: []
+endpoint_public_access_cidrs: ["0.0.0.0/0"]
+karpenter:
+  enabled: false
+  ami_node:
+    ami: amazon-eks-node-1.24-v*
+    architecture: x86_64
+  volume_size: 50
+  volume_type: gp3
+  delete_on_termination: true
+  tags: {}
+fargate:
+  enabled: false
+  profiles:
+    Fargate:
+      selectors:
+        - namespace: kube-system
+log_types: []
+tags:
+  account: shared-services
+  environment: default
+node_groups:
+  - name: default
+    desired_size: 1
+    min_size: 1
+    max_size: 1
+    capacity_type: SPOT
+    volume_size: 50
+    volume_type: "gp3"
+    delete_on_termination: true
+    instance_types:
+      - t3.large
+      - t3a.large
+    labels:
+      Name: eks-default-node-shared-services
+    taints: {}
+    tags: {}
+  - name: monitoring
+    desired_size: 2
+    min_size: 2
+    max_size: 2
+    capacity_type: SPOT
+    volume_size: 50
+    volume_type: "gp3"
+    delete_on_termination: true
+    instance_types:
+      - t3.large
+      - t3a.large
+    labels:
+      Name: eks-monitoring-node-shared-services
+      appstype: monitoringx86
+    taints:
+      appstype:
+        key: appstype
+        value: monitoringx86
+        effect: NO_SCHEDULE
+    tags: {}
+  - name: general
+    desired_size: 1
+    min_size: 1
+    max_size: 15
+    capacity_type: SPOT
+    volume_size: 50
+    volume_type: "gp3"
+    delete_on_termination: true
+    instance_types:
+      - t3.xlarge
+      - t3a.xlarge
+      - c6a.2xlarge
+      - m7a.2xlarge
+    labels:
+      Name: eks-general-node-shared-services
+      appstype: generalx86
+    taints: {}
+    tags: {}

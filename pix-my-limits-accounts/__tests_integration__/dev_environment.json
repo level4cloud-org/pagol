@@ -1,0 +1,15 @@
+{
+  "id": "e68859d5-4f4d-4176-9eb0-d45b9221328f",
+  "name": "dev",
+  "values": [
+    {
+      "key": "url_newman",
+      "value": "https://i079xtwtm6.execute-api.us-east-1.amazonaws.com/dev",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2023-09-13T16:19:09.092Z",
+  "_postman_exported_using": "Postman/10.17.5"
+}

@@ -1,0 +1,21 @@
+resource "aws_cloudwatch_metric_alarm" "asg_high_cpu" {
+  for_each = { for asg in var.asg : asg.name => asg if length(var.alarm_sns_topics) > 0 && (var.alarm_asg_high_cpu_threshold != 0) }
+
+  alarm_name                = "${var.alarm_prefix}-${var.environment_name}-${each.value.name}-asg-high-cpu"
+  comparison_operator       = "GreaterThanOrEqualToThreshold"
+  evaluation_periods        = "3"
+  metric_name               = "CPUUtilization"
+  namespace                 = "AWS/EC2"
+  period                    = "120"
+  statistic                 = "Average"
+  threshold                 = var.alarm_asg_high_cpu_threshold
+  alarm_description         = "ASG CPU above threshold"
+  alarm_actions             = var.alarm_sns_topics
+  ok_actions                = var.alarm_sns_topics
+  insufficient_data_actions = []
+  treat_missing_data        = "ignore"
+
+  dimensions = {
+    AutoScalingGroupName = aws_autoscaling_group.asg[each.key].name
+  }
+}

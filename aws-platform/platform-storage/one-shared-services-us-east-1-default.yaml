@@ -1,0 +1,321 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  shared-services-us-east-1-default:
+    aws_region: us-east-1
+    aws_account_id: "839318532592"
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: shared-services
+    account_alias: false # Create account alias using account_name as value
+    environment_name: shared
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    redis_create_custom_kms:
+      enabled: false    
+    sqs_kms_policies: []
+    sqs: []
+    redis: []
+    opensearch: []
+      # - domain: monitoring
+      #   name: monitoring
+      #   username: pagol
+      #   version: "OpenSearch_2.3"
+      #   volume_size: 500
+      #   public_access: true
+      #   dedicated_master_count: 3
+      #   dedicated_master_enabled: true  
+      #   dedicated_master_type: m6g.large.search
+      #   instance_type: m6g.xlarge.search
+      #   override_main_response_version: false
+      #   allow_security_group_ids: []
+      #   allow_cidrs: []
+      #   volume_type: gp3
+      #   zone_awareness_enabled: true
+      #   zone_awareness_config:
+      #     - availability_zone_count: 3
+      #   az_count: 3
+      #   instance_count: 3
+      #   encrypt: true
+      #   allow_from_ecs_clusters: []
+      #   auto_tune_config: 
+      #     - maintance: daily
+      #       auto_tune_start_at: "2022-12-01T01:00:00Z"
+      #       auto_tune_duration_days: "2"
+      #       auto_tune_cron: "cron(0 1 * * ? *)"
+      #   log_publishing_options: 
+      #     - name: app-log
+      #       log_type: ES_APPLICATION_LOGS
+      #     - name: audit-log
+      #       log_type: AUDIT_LOGS
+      #   ebs_iops: 3000
+    dynamodb:
+      - name: pagol_miles_yield_rules_table        
+        billing_mode: PROVISIONED
+        read_capacity: 20   
+        write_capacity: 20
+        hash_key: processId
+        range_key: day
+        autoscale:
+          enabled: true
+          min: 20
+          max: 2000
+          target: 70          
+        attribute:
+          - name: processId
+            type: S
+          - name: day
+            type: S                                                           
+      - name: pagol_miles_yield_exception_days_table
+        billing_mode: PROVISIONED
+        read_capacity: 20   
+        write_capacity: 20
+        hash_key: date
+        range_key: null
+        autoscale:
+          enabled: true
+          min: 20
+          max: 2000      
+          target: 70            
+        attribute:
+          - name: date
+            type: S      
+      - name: pagol_miles_yield_journey_table
+        billing_mode: PROVISIONED
+        read_capacity: 20   
+        write_capacity: 20
+        hash_key: processId
+        range_key: timestamp
+        autoscale:
+          enabled: true
+          min: 20
+          max: 2000        
+          target: 70
+        attribute:
+          - name: processId
+            type: S
+          - name: timestamp
+            type: S                                                   
+    s3:
+      - bucket: pagol-miles-yield-input-s3-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies:
+          - Effect: Allow
+            Principal:
+              AWS: "839318532592"
+            Action:
+              - "S3:*"
+            Resource: 
+              - "arn:aws:s3:::pagol-miles-yield-input-s3-hml"
+              - "arn:aws:s3:::pagol-miles-yield-input-s3-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: pagol-miles-yield-output-s3-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "839318532592"
+            Action:
+              - "S3:*"
+            Resource: 
+              - "arn:aws:s3:::pagol-miles-yield-output-s3-hml"
+              - "arn:aws:s3:::pagol-miles-yield-output-s3-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: pagol-miles-emr-s3-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "839318532592"
+            Action:
+              - "S3:*"
+            Resource: 
+              - "arn:aws:s3:::pagol-miles-emr-s3-hml"
+              - "arn:aws:s3:::pagol-miles-emr-s3-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: nexus-pagol
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: false
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "839318532592"
+            Action:
+              - "S3:*"
+            Resource: 
+              - "arn:aws:s3:::nexus-pagol"
+              - "arn:aws:s3:::nexus-pagol/*"     
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true  
+      - bucket: pagol-falcao
+        acl: private
+        object_ownership: BucketOwnerPreferred
+        kms_master_key_id: 
+        sse_algorithm: AES256
+        versioning_enabled: false
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Sid: Access-from-specific-VPCE
+            Effect: Allow
+            Principal: "*"
+            Action:
+              - "s3:GetObject"
+              - "s3:PutObject"
+              - "s3:ListBucket"
+            Resource: 
+              - "arn:aws:s3:::pagol-falcao"
+              - "arn:aws:s3:::pagol-falcao/*"
+            Condition:
+              StringEquals:
+                aws:sourceVpce:
+                  - "vpce-0d0a1a2eb9a11d4bd"
+          - Effect: Allow
+            Principal:
+              AWS: "arn:aws:iam::839318532592:root"
+            Action:
+              - "S3:*"
+            Resource: 
+              - "arn:aws:s3:::pagol-falcao"
+              - "arn:aws:s3:::pagol-falcao/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: pagol-logo
+        acl: public-read
+        object_ownership: BucketOwnerPreferred
+        versioning_enabled: false
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "*"
+            Action:
+              - "s3:GetObject"
+              #- "s3:ListBucket"
+            Resource: 
+              - "arn:aws:s3:::pagol-logo"
+              - "arn:aws:s3:::pagol-logo/*"
+        public_access_block:
+          block_public_acls: false
+          block_public_policy: false
+          ignore_public_acls: false
+          restrict_public_buckets: false
+      - bucket: pagol-commomns-layers
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies:
+          - Effect: Allow
+            Principal:
+              AWS: "839318532592"
+            Action:
+              - "S3:*"
+            Resource:
+              - "arn:aws:s3:::pagol-commomns-layers"
+              - "arn:aws:s3:::pagol-commomns-layers/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: pagol-checkov
+        acl: private
+        object_ownership: BucketOwnerPreferred
+        kms_master_key_id: 
+        sse_algorithm: AES256
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies:
+          - Sid: Access-from-specific-VPCE
+            Effect: Allow
+            Principal: "*"
+            Action:
+              - "s3:GetObject"
+              - "s3:PutObject"
+              - "s3:ListBucket"
+            Resource: 
+              - "arn:aws:s3:::pagol-checkov"
+              - "arn:aws:s3:::pagol-checkov/*"
+            Condition:
+              StringEquals:
+                aws:sourceVpce:
+                  - "vpce-0d0a1a2eb9a11d4bd"
+          - Effect: Allow
+            Principal:
+              AWS: "839318532592"
+            Action:
+              - "S3:*"
+            Resource:
+              - "arn:aws:s3:::pagol-checkov"
+              - "arn:aws:s3:::pagol-checkov/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+    emr:
+      - name: miles
+        description: miles emr
+        release_label: emr-6.7.0
+        type: Spark
+        initial_capacity_type: Executor
+        worker_count: 1
+        worker_configuration_cpu: 2 vCPU
+        worker_configuration_disk: 50 GB
+        worker_configuration_memory: 4 GB
+        maximum_capacity_cpu: 8 vCPU
+        maximum_capacity_disk: 100 GB
+        maximum_capacity_memory: 8 GB
+        auto_start_configuration_enabled: true
+        auto_stop_configuration_auto_stop_configuration: true
+        auto_stop_configuration_idle_timeout_minutes: 15
+    rds_proxy: []

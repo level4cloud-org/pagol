@@ -1,0 +1,82 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/transaction-limits
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+tags:
+  - name: App-Transaction-Limits
+paths:
+  /pix:
+    put:
+      summary: PIX BAAS UPDATE LIMIT
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/pixPut"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/transaction-limits/pix
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+    get:
+      summary: PIX BAAS GET LIMIT
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/transaction-limits/pix
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        
+components:
+  schemas:
+    pixPut:
+      type: object
+      properties:
+        ownershipType: 
+          type: integer
+        periodType: 
+          type: integer
+        accountType: 
+          type: integer
+        amount:
+          type: number
+        nightLimitType: 
+          type: integer

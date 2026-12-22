@@ -1,0 +1,373 @@
+openapi: 3.0.0
+info:
+  version: 1.0.0
+  title: Swagger pix-my-limits-accounts
+paths:
+  /limits:
+    put:
+      tags:
+        - pix-my-limits-accounts
+      summary: Change the pix limits
+      operationId: Pixlimit
+      requestBody:
+        description: Request body for PixLimit
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PixLimit"
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: A message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      tags:
+        - pix-my-limits-accounts
+      summary: create the pix limits account
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: A message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    get:
+      tags:
+        - pix-my-limits-accounts
+      summary: Get pix limits
+      operationId: GetPixlimit
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: A message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /limits/ownership:
+    get:
+      summary: Get limits by ownership type
+      tags:
+        - pix-my-limits-accounts
+      parameters:
+        - name: ownershipType
+          in: query
+          description: The ownership type
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: A message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+        - BearerAuth: []
+  /job/limits:
+    post:
+      tags:
+        - pix-my-limits-accounts
+      summary: Create Job Limits
+      description: Create job limits with a specified limit.
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        "200":
+          description: Null response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /limits/period:
+    put:
+      tags:
+        - pix-my-limits-accounts
+      summary: Change the start of the pix night period
+      operationId: limitPeriod
+      requestBody:
+        description: Request body for NightPeriod
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NightPeriod"
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: A message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /limits/period/change:
+    post:
+      tags:
+        - pix-my-limits-accounts
+      summary: Change period limit
+      parameters:
+        - name: limit
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Null response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /secure-contact/{id}:
+    get:
+      tags:
+        - pix-my-limits-accounts
+      summary: Get secure contact information
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: The ID of the secure contact
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Null response
+        "400":
+          description: BadRequest
+        "500":
+          description: Internal Server Error
+    delete:
+      tags:
+        - pix-my-limits-accounts
+      summary: Delete a secure contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The ID of the secure contact to delete
+      security:
+        - BearerAuth: []
+      responses:
+        "204":
+          description: Successfully deleted
+        "401":
+          description: Unauthorized
+        "404":
+          description: Secure contact not found
+        "500":
+          description: Internal Server Error
+  /secure-contact:
+    get:
+      summary: Retrieve Secure Contact Information
+      tags:
+        - pix-my-limits-accounts
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Null response
+        "400":
+          description: BadRequest
+        "500":
+          description: Internal Server Error
+    post:
+      summary: Create a secure contact
+      tags:
+        - pix-my-limits-accounts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                agency:
+                  type: string
+                bankAccountType:
+                  type: string
+                bankName:
+                  type: string
+                taxIdentifier:
+                  type: string
+                paymentSource:
+                  type: string
+                type:
+                  type: string
+                name:
+                  type: string
+                key:
+                  type: string
+                account:
+                  type: string
+      responses:
+        "200":
+          description: Success
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "500":
+          description: Internal Server Error
+      security:
+        - BearerAuth: []
+components:
+  schemas:
+    NightPeriod:
+      type: object
+      required:
+        - period
+      properties:
+        period:
+          type: integer
+          format: int64
+          enum: [1, 2]
+    PixLimit:
+      type: object
+      required:
+        - periodType
+        - limit
+        - ownershipType
+      properties:
+        periodType:
+          type: integer
+          format: int64
+          enum: [1, 2]
+        limit:
+          type: number
+          format: double
+        ownershipType:
+          type: integer
+          format: int64
+          enum: [1, 2, 3, 4]
+        personType:
+          type: integer
+          format: int64
+          enum: [1, 2]
+    Response:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+        message:
+          type: string
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+  securitySchemes:
+    BearerAuth:
+      type: apiKey
+      in: header
+      name: Authorization

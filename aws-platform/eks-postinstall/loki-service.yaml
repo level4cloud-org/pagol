@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    meta.helm.sh/release-name: loki
+    meta.helm.sh/release-namespace: monitoring
+  creationTimestamp: "2023-12-26T19:36:52Z"
+  labels:
+    app.kubernetes.io/instance: loki
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/version: 2.9.1
+    helm.sh/chart: loki-5.26.0
+  name: loki
+  namespace: monitoring
+  resourceVersion: "73349876"
+  uid: dd48725c-4ad9-4cb9-a3b0-1e8a48085ff4
+spec:
+  clusterIP: 172.20.249.133
+  clusterIPs:
+  - 172.20.249.133
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http-metrics
+    port: 3100
+    protocol: TCP
+    targetPort: http-metrics
+  - name: grpc
+    port: 9095
+    protocol: TCP
+    targetPort: grpc
+  selector:
+    app.kubernetes.io/component: single-binary
+    app.kubernetes.io/instance: loki
+    app.kubernetes.io/name: loki
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}

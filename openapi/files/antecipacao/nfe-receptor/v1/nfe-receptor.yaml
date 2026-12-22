@@ -1,0 +1,61 @@
+openapi: 3.0.1
+info:
+  title: nfe-receptor
+  version: 1.0.0
+servers:
+- url: "https://nfe-receptor.hml.antecipacao.pagol.com.br/{basePath}"
+  variables:
+    basePath:
+      default: "v1"
+paths:
+  /get-remittance:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/nfereApiGa6hE3xYolk5YE"
+        required: true
+      x-amazon-apigateway-request-validator: "basic"
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:nfe-receptor-<ENV>-getRemittanceFile/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+  /pay-nfe:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/nfereApiGaufQ730iC2tAJ"
+        required: true
+      x-amazon-apigateway-request-validator: "basic"
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:nfe-receptor-<ENV>-payNfe/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+components:
+  schemas:
+    nfereApiGa6hE3xYolk5YE:
+      required:
+      - "path"
+      type: "object"
+      properties:
+        path:
+          type: "string"
+    nfereApiGaufQ730iC2tAJ:
+      required:
+      - "path"
+      type: "object"
+      properties:
+        path:
+          type: "string"
+x-amazon-apigateway-request-validators:
+  basic:
+    validateRequestParameters: true
+    validateRequestBody: true
+x-amazon-apigateway-minimum-compression-size: 1024

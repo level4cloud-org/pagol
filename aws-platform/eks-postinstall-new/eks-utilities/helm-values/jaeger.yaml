@@ -1,0 +1,13 @@
+storage: 
+  type: cassandra
+collector: 
+  service: 
+    zipkin: 
+      port: 9411
+cassandra: 
+  persistence: 
+    enabled: true
+    storageClass: gp2
+    commitStorageClass: gp2
+    size: 10Gi
+    commitLogsize: 2Gi

@@ -1,0 +1,25 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/discount-products
+  description: Pagol Loyalty App Discount Product Available
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+paths:
+  /available:
+    get:
+      summary: Discount Products Available
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/discount-products/available
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"

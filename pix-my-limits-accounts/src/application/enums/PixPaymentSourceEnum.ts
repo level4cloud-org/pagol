@@ -1,0 +1,6 @@
+export enum PixPaymentSourceEnum {
+  KEYS = 'KEYS',
+  STATIC_QR_CODE = 'STATIC_QR_CODE',
+  DYNAMIC_QR_CODE = 'DYNAMIC_QR_CODE',
+  AGENCY_ACCOUNT = 'AGENCY_ACCOUNT',
+}

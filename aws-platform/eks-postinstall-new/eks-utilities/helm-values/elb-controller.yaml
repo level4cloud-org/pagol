@@ -1,0 +1,9 @@
+vpcId: ${vpc_id}
+clusterName: ${eks_name}
+rbac: 
+  create: true
+serviceAccount: 
+  create: true
+  name: aws-alb-ingress-controller
+  annotations: 
+    "eks.amazonaws.com/role-arn": ${elb_controller_role}

@@ -1,0 +1,34 @@
+openapi: 3.0.1
+info:
+  title: payment-processor
+  version: 1.0.0
+paths:
+  /process-payment-nfe:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/paymenApiGaqMH52RDpphES"
+        required: true
+      x-amazon-apigateway-request-validator: "basic"
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:payment-processor-<ENV>-processPayment/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+components:
+  schemas:
+    paymenApiGaqMH52RDpphES:
+      required:
+      - "path"
+      type: "object"
+      properties:
+        path:
+          type: "string"
+x-amazon-apigateway-request-validators:
+  basic:
+    validateRequestBody: true
+    validateRequestParameters: true
+x-amazon-apigateway-minimum-compression-size: 1024

@@ -1,0 +1,14 @@
+.terraform
+.terraform-plan*
+.env
+.env.assume
+.env.auth
+.env.oni-auth
+.one
+output.json
+show.json
+.terraform-show*.json
+generated/*
+*.pem
+.vscode
+config.fsx

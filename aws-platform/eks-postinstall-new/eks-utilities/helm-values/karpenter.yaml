@@ -1,0 +1,7 @@
+clusterName: ${eks_name}
+clusterEndpoint: ${eks_endpoint}
+serviceAccount: 
+  create: true
+  name: karpenter
+  annotations: 
+    "eks.amazonaws.com/role-arn": ${karpenter_role}

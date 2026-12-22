@@ -1,0 +1,274 @@
+openapi: 3.0.0
+info:
+  title: api-event-hub/prod/solicitation
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+paths:
+  /solicitation_failed:
+    post:
+      x-amazon-apigateway-request-validator: all
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/solicitationFailedInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "solicitation_failed", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+  /refund_request_financial_fail:
+    post:
+      x-amazon-apigateway-request-validator: all
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/refundRequestFinancialFailInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "refund_request_financial_fail", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+  /refund_request_financial_success:
+    post:
+      x-amazon-apigateway-request-validator: all
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/refundRequestFinancialSuccessInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "refund_request_financial_success", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+  /refund_request:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/refundRequestInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "refund_request", "EventBusName": "prod-hub-bus", "Source": "prod.compras.milhas"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+components:
+  schemas:
+    solicitationFailedInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        solicitation:
+          type: object
+          properties:
+            id:
+              type: string
+          required:
+            - id
+        message:
+          type: string
+      required:
+        - metadata
+        - solicitation
+        - message
+    refundRequestFinancialSuccessInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        solicitation:
+          type: object
+          properties:
+            id:
+              type: string
+          required:
+            - id
+      required:
+        - metadata
+        - solicitation
+    refundRequestFinancialFailInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        solicitation:
+          type: object
+          properties:
+            id:
+              type: string
+          required:
+            - id
+        message:
+          type: string
+      required:
+        - metadata
+        - solicitation
+        - message
+    refundRequestInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        solicitation:
+          type: object
+          properties:
+            id:
+              type: string
+          required:
+            - id
+        user_account:
+          type: object
+          properties:
+            name:
+              type: string
+            external_id:
+              type: string
+            cpf:
+              type: string
+            email:
+              type: string
+        transaction:
+          type: object
+          properties:
+            core_bank_id:
+              type: string
+            value:
+              type: number
+            date:
+              type: string
+            partial:
+              type: boolean
+        points_transaction:
+          type: object
+          properties:
+            core_points_id:
+              type: string
+            value:
+              type: number
+            date:
+              type: string
+          required:
+            - metadata
+            - solicitation
+            - user_account
+            - transaction
+            - points_transaction

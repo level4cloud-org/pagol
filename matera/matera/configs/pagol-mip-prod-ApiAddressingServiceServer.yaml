@@ -1,0 +1,54 @@
+spring.datasource.driver-class-name: oracle.jdbc.driver.OracleDriver
+spring.datasource.url: jdbc:oracle:thin:@10.148.118.123:1521:matera
+spring.datasource.username: sdbanco
+spring.datasource.password: {{SECRET1}}
+
+# #
+# # Usando ambiente integrado do MIP - Apontamento para Addressing(Direto)
+# #
+instant-payments.addressing.generic-service-url: http://addressing-backend-48176336.mip.bpp.com.br
+instant-payments.addressing.oauth.access-token-url: https://keycloak.mip.bpp.com.br/auth/realms/48176336/protocol/openid-connect/token
+instant-payments.addressing.oauth.client-id: addressing
+instant-payments.addressing.oauth.client-secret: {{SECRET2}}
+
+# #
+# # Envio de Email
+# #
+application.client.name: "Pagol"
+#application.client.email-from: pix-no-reply@pagol.com.br
+#application.smtp.mail-from: pix-no-reply@pagol.com.br
+#application.smtp.host: smtp.office365.com
+#application.smtp.port: 587
+#application.smtp.protocol: smtp
+#application.smtp.ssl: true
+#application.smtp.username: pix-no-reply@pagol.com.br
+#application.smtp.password: Woc89907
+
+#  #servidor smtp
+application.smtp.host: email-smtp.us-east-1.amazonaws.com
+application.smtp.mail-from: pix-no-reply@pagol.com.br
+application.smtp.port: 2587
+application.smtp.protocol: smtp
+application.smtp.ssl: true
+application.smtp.username: AKIAWRC4MYOKDBTGGM4I
+application.smtp.password: {{SECRET3}}
+
+# #
+# # Envio de SMS
+# #
+application.sms.activated: true
+application.sms.smsPattern: '{codigo} é o seu código de ativação'
+application.sms.username: matera
+application.sms.password: matera
+application.sms.from: 12345
+application.sms.text: "Pagol - Codigo para validacao celular"
+application.sms.provider: "Pagol"
+application.sms.infobip.address: https://pix-notifications.apps.pagol.com.br/v1/webhook
+
+#
+# Templates Envio de Email
+#
+application.storage.provider: s3
+instant-payments.storage.template-bucket-name: pagol-mp-prod-templates
+instant-payments.register.subject-template: Código Pix para validação do email - cadastro
+instant-payments.claim.subject-template: Código Pix para validação do email - reivindicação

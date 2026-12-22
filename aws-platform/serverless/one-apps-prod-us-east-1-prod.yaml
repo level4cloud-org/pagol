@@ -1,0 +1,1676 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  apps-prod-us-east-1-prod:
+    aws_region: us-east-1
+    aws_account_id: 445509378436
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: apps-prod
+    environment_name: prod
+    network_name: apps
+    shared_account_id: 839318532592
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    route53: []
+    cloudwatch:
+      enabled: true
+      custom_log_groups:
+        - name: reconciliation
+    iam_instance_profiles:
+      - name: aws-iam-role-emr-instance-profile
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "dynamodb:BatchGetItem"
+              - "kms:Decrypt"
+              - "dynamodb:PutItem"
+              - "dynamodb:GetItem*"
+              - "kms:GenerateDataKey"
+              - "kms:GenerateDataKeyPair"
+            Resource:
+              - "arn:aws:dynamodb:us-east-1:445509378436:table/pagol-datalake"
+              - "arn:aws:dynamodb:us-east-1:445509378436:table/pagol-saldo-gera-milhas"
+              - "arn:aws:kms:us-east-1:445509378436:key/8ff5309e-faea-452d-951f-47d0ccd18837"
+              - "arn:aws:kms:us-east-1:445509378436:key/ae201a1c-7d33-4b22-9603-fbea9a9a3701"
+              - "arn:aws:kms:us-east-1:445509378436:key/fc5207db-b603-4586-8dcc-7402273fb6e1"
+          - Effect: Allow
+            Action:
+              - glue:SearchTables
+              - glue:BatchCreatePartition
+              - ssm:SendCommand
+              - ssm:ResumeSession
+              - ssm:ListCommands
+              - glue:GetTableOptimizer
+              - glue:GetTableVersions
+              - glue:GetPartitions
+              - s3:GetObjectVersionTagging
+              - glue:DeleteTableOptimizer
+              - glue:UpdateTable
+              - glue:DeleteTable
+              - ssm:GetParameter
+              - ssm:StartSession
+              - ssm:UpdateAssociationStatus
+              - ssm:UpdateInstanceInformation
+              - glue:BatchGetTableOptimizer
+              - glue:GetColumnStatisticsForTable
+              - s3:PutObjectTagging
+              - glue:GetUserDefinedFunctions
+              - glue:UpdateDatabase
+              - ssm:GetConnectionStatus
+              - glue:CreateTable
+              - glue:GetTables
+              - s3:GetObjectAttributes
+              - ssm:GetParameters
+              - s3:PutObject
+              - s3:GetObject
+              - glue:GetPartition
+              - glue:BatchDeleteTable
+              - glue:DeletePartition
+              - s3:GetBucketTagging
+              - glue:DeleteDatabase
+              - s3:ListBucketVersions
+              - s3:GetBucketLogging
+              - glue:BatchDeletePartition
+              - glue:DeleteTableVersion
+              - ssmmessages:OpenControlChannel
+              - s3:ListBucket
+              - ssm:TerminateSession
+              - s3:ListTagsForResource
+              - glue:GetTableVersion
+              - ssmmessages:OpenDataChannel
+              - glue:UpdateColumnStatisticsForTable
+              - s3:GetObjectTagging
+              - glue:CreateTableOptimizer
+              - glue:CreatePartition
+              - ssm:GetParametersByPath
+              - glue:UpdatePartition
+              - glue:UpdateTableOptimizer
+              - ssm:GetPatchBaseline
+              - ssm:DescribeInstanceProperties
+              - glue:BatchUpdatePartition
+              - ssm:GetParameterHistory
+              - ssm:DescribeSessions
+              - s3:PutObjectVersionTagging
+              - glue:BatchGetPartition
+              - ssmmessages:CreateControlChannel
+              - s3:GetBucketVersioning
+              - glue:DeleteColumnStatisticsForTable
+              - glue:GetDatabases
+              - glue:GetTable
+              - ssmmessages:CreateDataChannel
+              - glue:GetDatabase
+              - s3:ListAllMyBuckets
+              - ssm:DescribeInstanceInformation
+              - glue:CreateDatabase
+              - glue:BatchDeleteTableVersion
+              - s3:GetBucketLocation
+              - s3:GetObjectVersion
+              - ssm:UpdateInstanceAssociationStatus
+              - glue:GetColumnStatisticsForPartition
+              - secretsmanager:GetSecretValue
+              - kms:*
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - s3:DeleteObject
+              - s3:DeleteObjectVersion
+            Resource:
+              - arn:aws:s3:::aws-s3-pagol-datalake-*
+      - name: aws-iam-role-emr-service-profile
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: elasticmapreduce.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "iam:PassRole"
+            Resource:
+              - "arn:aws:iam::445509378436:role/*"
+            Condition:  
+              StringLike:
+                iam:PassedToService: 
+                  - ec2.amazonaws.com
+          - Effect: Allow
+            Action:
+              - "ec2:DescribeInstances"
+              - "ec2:ModifyVolumeAttribute"
+              - "ec2:MonitorInstances"
+              - "ec2:DescribeVolumesModifications"
+              - "ec2:DescribeClientVpnConnections"
+              - "ec2:DescribeSnapshots"
+              - "ec2:ReportInstanceStatus"
+              - "ec2:AssociateRouteTable"
+              - "ec2:DescribeInternetGateways"
+              - "ec2:DeleteVolume"
+              - "ec2:DescribeVolumeStatus"
+              - "ec2:StartInstances"
+              - "ec2:CreateNetworkInterfacePermission"
+              - "ec2:DescribeLocalGatewayRouteTableVpcAssociations"
+              - "ec2:DescribeVolumes"
+              - "ec2:DescribeAccountAttributes"
+              - "ec2:DescribeNetworkInterfacePermissions"
+              - "ec2:DescribeReservedInstances"
+              - "ec2:DescribeKeyPairs"
+              - "ec2:DescribeNetworkAcls"
+              - "ec2:DescribeRouteTables"
+              - "ec2:DetachVolume"
+              - "ec2:DescribeCapacityReservations"
+              - "ec2:ModifyVolume"
+              - "ec2:CreateTags"
+              - "ec2:DescribeVpnConnections"
+              - "ec2:DescribeVpcPeeringConnections"
+              - "ec2:ResetNetworkInterfaceAttribute"
+              - "ec2:ModifyNetworkInterfaceAttribute"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:DescribeFleetInstances"
+              - "ec2:RunInstances"
+              - "ec2:DescribeClientVpnTargetNetworks"
+              - "ec2:DescribeVpcEndpointServiceConfigurations"
+              - "ec2:StopInstances"
+              - "ec2:DescribePrefixLists"
+              - "ec2:DisassociateRouteTable"
+              - "ec2:DescribeVolumeAttribute"
+              - "ec2:CreateVolume"
+              - "ec2:CreateNetworkInterface"
+              - "ec2:CreateReplaceRootVolumeTask"
+              - "ec2:DescribeSecurityGroupRules"
+              - "ec2:DescribeScheduledInstances"
+              - "ec2:DescribeImageAttribute"
+              - "ec2:DescribeInstanceTypes"
+              - "ec2:DescribeFleets"
+              - "ec2:DescribeVpcEndpoints"
+              - "ec2:DescribeSubnets"
+              - "ec2:DescribeVpnGateways"
+              - "ec2:AttachVolume"
+              - "ec2:DescribeAddresses"
+              - "ec2:ImportVolume"
+              - "ec2:DeleteTags"
+              - "ec2:RunScheduledInstances"
+              - "ec2:DescribeInstanceAttribute"
+              - "ec2:DescribeRegions"
+              - "ec2:DescribeVpcEndpointServices"
+              - "ec2:GetSubnetCidrReservations"
+              - "ec2:DescribeSpotInstanceRequests"
+              - "ec2:DescribeAddressesAttribute"
+              - "ec2:DescribeVpcAttribute"
+              - "ec2:DescribeInstanceTypeOfferings"
+              - "ec2:DeleteNetworkInterfacePermission"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeTransitGatewayRouteTables"
+              - "ec2:DescribeAvailabilityZones"
+              - "ec2:DescribeNetworkInterfaceAttribute"
+              - "ec2:GetSecurityGroupsForVpc"
+              - "ec2:DescribeLocalGatewayRouteTables"
+              - "ec2:DescribeInstanceStatus"
+              - "ec2:RebootInstances"
+              - "ec2:TerminateInstances"
+              - "ec2:DetachNetworkInterface"
+              - "ec2:DescribeLocalGatewayRouteTablePermissions"
+              - "ec2:DescribeIamInstanceProfileAssociations"
+              - "ec2:DescribeTags"
+              - "ec2:DescribeReplaceRootVolumeTasks"
+              - "ec2:DescribeClassicLinkInstances"
+              - "ec2:DescribeNatGateways"
+              - "ec2:DescribeCustomerGateways"
+              - "ec2:DescribeLocalGateways"
+              - "ec2:DescribeVpcEndpointConnectionNotifications"
+              - "ec2:DescribeSecurityGroups"
+              - "ec2:DescribeStoreImageTasks"
+              - "ec2:DescribeHosts"
+              - "ec2:DescribeImages"
+              - "ec2:DescribeSpotFleetInstances"
+              - "ec2:DescribeSecurityGroupReferences"
+              - "ec2:DescribeVpcs"
+              - "ec2:DescribeClientVpnAuthorizationRules"
+              - "ec2:AttachNetworkInterface"
+              - "ec2:DescribeStaleSecurityGroups"
+              - "ec2:AuthorizeSecurityGroupIngress"
+              - "ec2:AuthorizeSecurityGroupEgress"
+              - "kms:GenerateDataKeyWithoutPlaintext"
+              - "kms:CreateGrant"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "s3:*"
+            Resource:
+              - "arn:aws:s3:::aws-s3-pagol-datalake-*"
+          - Effect: Allow
+            Action:
+              - "kms:*"
+            Resource:
+              - "arn:aws:kms:us-east-1:445509378436:key/fc5207db-b603-4586-8dcc-7402273fb6e1"
+          - Effect: Allow
+            Action:
+              - "elasticmapreduce:*"
+            Resource:
+              - "*"
+    iam_roles:
+      - name: replication-materaRoleForEventBridge
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions: 
+          - Effect: Allow
+            Action:
+              - "states:StartExecution"
+            Resource:
+              - "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-replication-matera"
+              - "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-replication-matera:LATEST"
+      - name: saldogeramilhasRoleForEventBridge
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions: 
+          - Effect: Allow
+            Action:
+              - "states:StartExecution"
+            Resource:
+              - "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas"
+              - "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas:LATEST"
+      - name: IntegrationSmilesRoleForEventBridge
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions: 
+          - Effect: Allow
+            Action:
+              - "states:StartExecution"
+            Resource:
+              - "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-integration-smiles"
+              - "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-integration-smiles:LATEST"      
+      - name: node-freshdesk-prod-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions: 
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+            Resource:
+              - "arn:aws:kms:us-east-1:449647456576:key/1dbcc1ce-ad66-417b-a74a-de16f211dd91" # KMS secretsmanager
+              - "arn:aws:kms:us-east-1:445509378436:key/1f9e4777-0155-4d1d-ad38-9aba0f8cbad5" # KMS secretsmanager
+              - "arn:aws:kms:us-east-1:445509378436:key/bdd5d516-4e5f-4e24-a89a-ec8f746bdad6" # KMS aws/secretsmanager
+              - "arn:aws:kms:us-east-1:445509378436:key/0cf4181c-2fb0-4723-b1e9-de551995960f" # KMS sqs-apps
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "arn:aws:secretsmanager:us-east-1:449647456576:secret:/aws/rds-proxy-bankeiro-*"
+              - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/bankeiro/rds-proxy-token-*"
+              - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/freshdesk/account/app-*"
+          - Effect: Allow
+            Action:
+              - "sqs:ReceiveMessage"
+              - "sqs:DeleteMessage"
+              - "sqs:GetQueueAttributes"
+            Resource:
+              - "arn:aws:sqs:us-east-1:445509378436:freshdesk-contacts-queue"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:449647456576:dbuser:prx-05ac45fd53222f345/*" # Proxy Bankeiro
+      - name: pix-qrcode-prod-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:DescribeLogStreams"
+              -  "logs:TagResource"
+              -  "logs:CreateLogStream"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:445509378436:log-group:*"
+              - "arn:aws:logs:us-east-1:445509378436:log-group:/aws/lambda/pix-qrcode-prd*:*:*"
+              - "arn:aws:logs:us-east-1:445509378436:log-group:app-config:log-stream:*"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:355430234621:dbuser:prx-03ef13dfc83658006/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+            Resource:
+              - "*"
+      - name: pix-payments-prod-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+              -  "logs:CreateLogStream"
+              -  "logs:DescribeLogStreams"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:445509378436:log-group:*"
+              - "arn:aws:logs:us-east-1:445509378436:log-group:/aws/lambda/pix-payments-prd*:*:*"
+              - "arn:aws:logs:us-east-1:445509378436:log-group:app-config:log-stream"
+          # - Effect: Allow
+          #   Action:
+          #     -  "logs:CreateLogStream"
+          #     -  "logs:DescribeLogStreams"
+          #     -  "logs:FilterLogEvents"
+          #     -  "logs:PutLogEvents"
+          #   Resource:
+          #     - "arn:aws:logs:us-east-1:445509378436:log-group:/aws/lambda/pix-payments-prd*:*:*"
+          #     - "arn:aws:logs:us-east-1:445509378436:log-group:app-config:log-stream"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:355430234621:dbuser:prx-03ef13dfc83658006/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:ReceiveMessage"
+              - "sqs:DeleteMessage"
+              - "sqs:GetQueueAttributes"
+            Resource:
+              - "arn:aws:sqs:us-east-1:445509378436:payment_Order_Schedule.fifo"
+      - name: pix-notifications-prod-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+              -  "logs:CreateLogStream"
+              -  "logs:DescribeLogStreams"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:445509378436:log-group:*"
+              - "arn:aws:logs:us-east-1:445509378436:log-group:/aws/lambda/pix-notifications-prd*:*:*"
+              - "arn:aws:logs:us-east-1:445509378436:log-group:app-config:log-stream"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:355430234621:dbuser:prx-03ef13dfc83658006/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+              - "sqs:ReceiveMessage"
+              - "sqs:DeleteMessage"
+              - "sqs:GetQueueAttributes"
+            Resource:
+              - "*"
+      - name: pix-my-limits-prod-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+            Resource:
+              - "arn:aws:logs:us-east-1:445509378436:log-group:*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogStream"
+              -  "logs:DescribeLogStreams"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:445509378436:log-group:/aws/lambda/pix-my-limits-prd*:*:*"
+              - "arn:aws:logs:us-east-1:445509378436:log-group:app-config:log-stream"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:355430234621:dbuser:prx-03ef13dfc83658006/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+            Resource:
+              - "*"
+      - name: pix-keys-prod-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions: 
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+            Resource:
+              - "arn:aws:logs:us-east-1:445509378436:log-group:*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogStream"
+              -  "logs:DescribeLogStreams"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:445509378436:log-group:/aws/lambda/pix-keys-prd*:*:*"
+              - "arn:aws:logs:us-east-1:445509378436:log-group:app-config:log-stream"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:355430234621:dbuser:prx-03ef13dfc83658006/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+            Resource:
+              - "*"
+      - name: pix-callbacks-prod-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncryptTo"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+            Resource:
+              - "arn:aws:logs:us-east-1:445509378436:log-group:*"
+          - Effect: Allow
+            Action:
+              - "logs:CreateLogStream"
+              - "logs:DescribeLogStreams"
+              - "logs:FilterLogEvents"
+              - "logs:PutLogEvents"
+              - "logs:CreateLogStream"
+            Resource:
+              - "arn:aws:logs:us-east-1:445509378436:log-group:/aws/lambda/aws-lambda-pix-callbacks-prd*:*:*"
+              - "arn:aws:logs:us-east-1:445509378436:log-group:app-config:log-stream:*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+              - "sqs:ReceiveMessage"
+              - "sqs:DeleteMessage"
+              - "sqs:GetQueueAttributes"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+      - name: reconciliation-prod-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncryptTo"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "logs:CreateLogGroup"
+              - "logs:DescribeLogGroups"
+              - "logs:UpdateRequestLogGroup"
+              - "logs:DeleteRequestLogGroup"
+              - "logs:CreateLogStream"
+              - "logs:DescribeLogStreams"
+            Resource:
+              - "arn:aws:logs:us-east-1:445509378436:log-group:/aws/lambda/reconciliation-prd*:*"
+              - "arn:aws:logs:us-east-1:445509378436:log-group:reconciliation*:*"
+          - Effect: Allow
+            Action:
+              - "logs:DescribeLogGroups"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "logs:PutLogEvents"
+              - "logs:FilterLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:445509378436:log-group:/aws/lambda/reconciliation-prd*:*:*"
+              - "arn:aws:logs:us-east-1:445509378436:log-group:reconciliation*:*:*"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:445509378436:dbuser:prx-087bd4f2ea06c1976/*"  
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "appconfig:GetConfiguration"
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/prod/loyalty/database/rds-proxy*"
+              - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/loyalty/sqs/reconciliacao*"
+              - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/vindi/vp*"
+              - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/vindi/vr*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+              - "sqs:ReceiveMessage"
+              - "sqs:DeleteMessage"
+              - "sqs:GetQueueAttributes"
+            Resource:
+              - "arn:aws:sqs:us-east-1:445509378436:retroativo-conciliacao.fifo"
+    step_functions: 
+      - name: aws-step-pagol-datalake-create-cluster
+        json_name: create_cluster
+        policies_permissions: 
+          - Action: lambda:InvokeFunction
+            Effect: Allow
+            Resource: arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-create-cluster:LATEST
+            Sid: VisualEditor0
+          - Action:
+            - logs:CreateLogStream
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            Effect: Allow
+            Resource: "*"
+      - name: aws-step-pagol-datalake-delete-cluster
+        json_name: delete_cluster
+        policies_permissions: 
+          - Action: lambda:InvokeFunction
+            Effect: Allow
+            Resource: arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-delete-cluster:LATEST
+            Sid: VisualEditor0
+          - Action:
+            - logs:CreateLogStream
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            Effect: Allow
+            Resource: "*" 
+      - name: aws-step-pagol-datalake-integration-smiles
+        json_name: integration_smiles
+        log_group_arn: "arn:aws:logs:us-east-1:445509378436:log-group:/aws/states/aws-step-pagol-datalake-integration-smiles-Logs:*"
+        log_level: "ALL"
+        log_include_execution_data: true
+        policies_permissions: 
+          - Sid: VisualEditor0
+            Effect: Allow
+            Action:
+            - elasticmapreduce:DescribeStep
+            - logs:CreateLogStream
+            - elasticmapreduce:ListSteps
+            - elasticmapreduce:AddJobFlowSteps
+            - elasticmapreduce:RunJobFlow
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            - elasticmapreduce:DescribeJobFlows
+            - elasticmapreduce:CancelSteps
+            Resource: "*"
+          - Sid: VisualEditor1
+            Effect: Allow
+            Action: 
+            - states:DescribeExecution
+            - lambda:InvokeFunction
+            - states:StartExecution
+            - states:StopExecution
+            - states:StartSyncExecution
+            Resource:
+            - "arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-get-cluster:LATEST"
+            - "arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-flagsmith-verify:LATEST"
+            - "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas-processing:LATEST"
+            - "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas-processing"
+            - "arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-generate-date-processing:LATEST"
+            - "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-delete-cluster*"
+            - "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-create-cluster*"
+            - "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-integration-smiles-processing*"
+          - Effect: Allow
+            Action:
+            - events:PutTargets
+            - events:PutRule
+            - events:DescribeRule
+            Resource:
+            - "*"
+          - Effect: Allow
+            Sid: "VisualEditor2"
+            Action:
+            - "logs:CreateLogDelivery"
+            - "logs:CreateLogStream"
+            - "logs:GetLogDelivery"
+            - "logs:UpdateLogDelivery"
+            - "logs:DeleteLogDelivery"
+            - "logs:ListLogDeliveries"
+            - "logs:PutLogEvents"
+            - "logs:PutResourcePolicy"
+            - "logs:DescribeResourcePolicies"
+            - "logs:DescribeLogGroups"
+            Resource:
+            - "*"  
+      - name: aws-step-pagol-datalake-integration-smiles-processing
+        json_name: delete_cluster
+        policies_permissions: 
+          - Sid: VisualEditor0
+            Effect: Allow
+            Action:
+            - states:DescribeExecution
+            - lambda:InvokeFunction
+            - states:StartExecution
+            - states:StopExecution
+            - states:StartSyncExecution
+            Resource:
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-create-cluster:LATEST
+            - arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-get-cluster*
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas-processing:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-delete-cluster:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-create-cluster
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas-processing
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-delete-cluster
+            - arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-generate-date-processing:LATEST
+            - arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-flagsmith-verify:LATEST
+          - Sid: VisualEditor1
+            Effect: Allow
+            Action:
+            - events:PutEvents
+            - events:PutTargets
+            - logs:CreateLogStream
+            - events:DescribeRule
+            - events:PutRule
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            - elasticmapreduce:*
+            Resource: "*"
+      - name: aws-step-pagol-datalake-replication-matera-processing
+        json_name: replication_matera_processing
+        policies_permissions: 
+          - Sid: VisualEditor0
+            Effect: Allow
+            Action:
+            - elasticmapreduce:DescribeStep
+            - logs:CreateLogStream
+            - elasticmapreduce:ListSteps
+            - elasticmapreduce:AddJobFlowSteps
+            - elasticmapreduce:RunJobFlow
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            - elasticmapreduce:DescribeJobFlows
+            - elasticmapreduce:CancelSteps
+            Resource: "*"
+          - Sid: VisualEditor1
+            Effect: Allow
+            Action: lambda:InvokeFunction
+            Resource: arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-get-cluster:LATEST       
+      - name: aws-step-pagol-datalake-replication
+        json_name: replication
+        policies_permissions: 
+          - Sid: VisualEditor0
+            Effect: Allow
+            Action:
+            - events:PutEvents
+            - events:PutTargets
+            - logs:CreateLogStream
+            - events:DescribeRule
+            - events:PutRule
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            Resource: "*"
+          - Sid: VisualEditor1
+            Effect: Allow
+            Action:
+            - states:DescribeExecution
+            - states:StartExecution
+            - states:StopExecution
+            - states:StartSyncExecution
+            Resource:
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-create-cluster:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-replication-processing:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-delete-cluster:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-create-cluster
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-replication-processing
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-delete-cluster
+      - name: aws-step-pagol-datalake-replication-matera
+        json_name: replication_matera
+        policies_permissions: 
+          - Sid: VisualEditor0
+            Effect: Allow
+            Action:
+            - events:PutEvents
+            - events:PutTargets
+            - logs:CreateLogStream
+            - events:DescribeRule
+            - events:PutRule
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            Resource: "*"
+          - Sid: VisualEditor1
+            Effect: Allow
+            Action:
+            - lambda:InvokeFunction
+            - states:DescribeExecution
+            - states:StartExecution
+            - states:StopExecution
+            - states:StartSyncExecution
+            Resource:
+            - arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-generate-date-processing:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-create-cluster:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-replication-matera-processing:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-delete-cluster:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-create-cluster
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-replication-matera-processing
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-delete-cluster
+      - name: aws-step-pagol-datalake-replication-processing
+        json_name: replication_processing
+        policies_permissions: 
+          - Sid: VisualEditor0
+            Effect: Allow
+            Action:
+            - elasticmapreduce:DescribeStep
+            - logs:CreateLogStream
+            - elasticmapreduce:ListSteps
+            - elasticmapreduce:AddJobFlowSteps
+            - elasticmapreduce:RunJobFlow
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            - elasticmapreduce:DescribeJobFlows
+            - elasticmapreduce:CancelSteps
+            Resource: "*"
+          - Sid: VisualEditor1
+            Effect: Allow
+            Action: lambda:InvokeFunction
+            Resource: arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-get-cluster:LATEST
+      - name: aws-step-pagol-datalake-saldogeramilhas
+        json_name: saldogeramilhas
+        log_group_arn: "arn:aws:logs:us-east-1:445509378436:log-group:/aws/states/aws-step-pagol-datalake-saldogeramilhas-Logs:*"
+        log_level: "ALL"
+        log_include_execution_data: true
+        policies_permissions: 
+          - Sid: VisualEditor0
+            Effect: Allow
+            Action:
+            - states:DescribeExecution
+            - lambda:InvokeFunction
+            - states:StartExecution
+            - states:StopExecution
+            - states:StartSyncExecution
+            Resource:
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-create-cluster:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas-processing:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-delete-cluster:LATEST
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-create-cluster
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas-processing
+            - arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-delete-cluster
+            - arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-generate-date-processing:LATEST
+            - arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-flagsmith-verify:LATEST
+          - Sid: VisualEditor1
+            Effect: Allow
+            Action:
+            - events:PutEvents
+            - events:PutTargets
+            - logs:CreateLogStream
+            - events:DescribeRule
+            - events:PutRule
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            Resource: "*"
+          - Sid: VisualEditor2
+            Effect: Allow
+            Action:
+            - "logs:CreateLogDelivery"
+            - "logs:CreateLogStream"
+            - "logs:GetLogDelivery"
+            - "logs:UpdateLogDelivery"
+            - "logs:DeleteLogDelivery"
+            - "logs:ListLogDeliveries"
+            - "logs:PutLogEvents"
+            - "logs:PutResourcePolicy"
+            - "logs:DescribeResourcePolicies"
+            - "logs:DescribeLogGroups"
+            Resource: "*"  
+      - name: aws-step-pagol-datalake-saldogeramilhas-processing
+        json_name: saldogeramilhas_processing
+        policies_permissions: 
+          - Sid: VisualEditor0
+            Effect: Allow
+            Action:
+            - elasticmapreduce:DescribeStep
+            - logs:CreateLogStream
+            - elasticmapreduce:ListSteps
+            - elasticmapreduce:AddJobFlowSteps
+            - elasticmapreduce:RunJobFlow
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            - elasticmapreduce:DescribeJobFlows
+            - elasticmapreduce:CancelSteps
+            Resource: "*"
+          - Sid: VisualEditor1
+            Effect: Allow
+            Action: lambda:InvokeFunction
+            Resource: arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-get-cluster:LATEST
+      - name: aws-step-pagol-balancemonitor
+        #json_name: integration_smiles
+        log_group_arn: "arn:aws:logs:us-east-1:445509378436:log-group:/aws/states/aws-step-pagol-balancemonitor:*"
+        log_level: "ALL"
+        log_include_execution_data: true
+        policies_permissions: 
+          - Sid: VisualEditor0
+            Effect: Allow
+            Action:
+            - events:PutEvents
+            - events:PutTargets
+            - logs:CreateLogStream
+            - events:DescribeRule
+            - events:PutRule
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            - lambda:InvokeFunction
+            - states:DescribeExecution
+            - states:StartExecution
+            - states:StopExecution
+            - states:StartSyncExecution
+            - elasticmapreduce:DescribeStep
+            - logs:CreateLogStream
+            - elasticmapreduce:ListSteps
+            - elasticmapreduce:AddJobFlowSteps
+            - elasticmapreduce:RunJobFlow
+            - logs:CreateLogGroup
+            - logs:PutLogEvents
+            - elasticmapreduce:DescribeJobFlows
+            - elasticmapreduce:CancelSteps
+            Resource:
+            - "*"    
+          - Sid: VisualEditor2
+            Effect: Allow
+            Action:
+            - "logs:CreateLogDelivery"
+            - "logs:CreateLogStream"
+            - "logs:GetLogDelivery"
+            - "logs:UpdateLogDelivery"
+            - "logs:DeleteLogDelivery"
+            - "logs:ListLogDeliveries"
+            - "logs:PutLogEvents"
+            - "logs:PutResourcePolicy"
+            - "logs:DescribeResourcePolicies"
+            - "logs:DescribeLogGroups"
+            Resource: "*"    
+      # - name: aws-step-pagol-datalake-delete-cluster
+      #   json_name: delete_cluster
+      #   policies_permissions: 
+      #     - Action: lambda:InvokeFunction
+      #       Effect: Allow
+      #       Resource: arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-delete-cluster:LATEST
+      #       Sid: VisualEditor0
+      #     - Action:
+      #       - logs:CreateLogStream
+      #       - logs:CreateLogGroup
+      #       - logs:PutLogEvents
+      #       Effect: Allow
+      #       Resource: "*" 
+    custom_sg:
+      - name: aws-sg-emr-master
+        rules: []
+        tags:
+          EC2Subnet: subnet-0ede8c66b3b4853dd 
+          EC2SecurityGroup: MASTER
+      - name: aws-sg-emr-service
+        rules: []
+        tags:
+          EC2Subnet: subnet-0ede8c66b3b4853dd 
+          EC2SecurityGroup: SERVICE
+      - name: aws-sg-emr-slave
+        rules: []
+        tags:
+          EC2Subnet: subnet-0ede8c66b3b4853dd
+          EC2SecurityGroup: SLAVE  
+      - name: pix-callbacks
+        rules: []
+        tags: []
+      - name: pix-keys
+        rules: []
+        tags: []
+      - name: pix-qrcode
+        rules: []
+        tags: []
+      - name: pix-my-limits
+        rules:
+        - name: allow
+          from_port: 0
+          to_port: 0
+          cidr_blocks: ["0.0.0.0/0"]
+          protocol: -1
+        tags: []
+      - name: pix-payments
+        rules: []
+        tags: []
+      - name: pix-notifications
+        rules: []
+        tags: []
+      - name: reconciliation
+        rules: []
+        tags: []
+    lambdas: []
+      # - name: pagol_miles_yield_main_lambda
+      #   description: Main lambda function for miles
+      #   filename: miles_main_prod.zip
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: main.handler
+      #   layers:
+      #     - layer_name: boto3
+      #       file_name: boto3.zip
+      #       description: boto3
+      #       compatible_architectures:
+      #         - "x86_64"
+      #   publish: true
+      #   timeout: 5
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: python3.9
+      #   environment:
+      #     #- variables:
+      #     ACCOUNTS_FILENAME:	accounts
+      #     BUCKET:	loyalty-miles-yield-input-prod
+      #     BUCKET_OUT:	loyalty-miles-yield-output-prod
+      #     DATES_TABLE:	pagol_miles_yield_exception_days_table
+      #     EMR_APPLICATION_ID:	00f54r3jih5n1c09
+      #     EMR_EXECUTOR_ARN:	arn:aws:iam::445509378436:role/miles20221028143622481400000001
+      #     EMR_SCRIPT_LOCATION:	s3://miles-emr-s3-prod/main.py
+      #     JOURNEY_TABLE:	pagol_miles_yield_journey_table
+      #     LOGS_BUCKET:	miles-emr-s3-prod
+      #     PLANS_FILENAME:	plans
+      #     TRANSACTIONS_FILENAME: transactions
+      #   #example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   memory_size: 128
+      #   #file_system_config:
+      #   retention_log_days: 7
+      #   enable_subnet: false
+      #   s3_trigger: 
+      #     - name: input
+      #       bucket_id: loyalty-miles-yield-input-prod
+      #       events: [s3:ObjectCreated:*]
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "emr-serverless:StopApplication"
+      #         - "emr-serverless:ListTagsForResource"
+      #         - "emr-serverless:GetApplication"
+      #         - "emr-serverless:StartJobRun"
+      #         - "emr-serverless:ListJobRuns"
+      #         - "emr-serverless:StartApplicatio"
+      #       Resource: 
+      #         - "arn:aws:emr-serverless:*:*:/applications/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "emr-serverless:ListTagsForResource"
+      #         - "emr-serverless:GetJobRun"
+      #         - "emr-serverless:CancelJobRun"
+      #       Resource: 
+      #         - "arn:aws:emr-serverless:*:*:/applications/*/jobruns/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "dynamodb:*"
+      #       Resource: 
+      #         - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:PutObject"
+      #         - "s3:GetObject"
+      #         - "s3:ListBucket"
+      #         - "s3:DeleteObject"
+      #       Resource: 
+      #         - "arn:aws:s3:::loyalty-miles-yield-input-prod"
+      #         - "arn:aws:s3:::loyalty-miles-yield-input-prod/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "kms:Decrypt"
+      #         - "kms:DescribeKey"
+      #         - "kms:Encrypt"    
+      #         - "kms:GenerateDataKey"
+      #       Resource: 
+      #         - "arn:aws:kms:us-east-1:445509378436:key/fc5207db-b603-4586-8dcc-7402273fb6e1"  
+      #         - "arn:aws:kms:us-east-1:445509378436:key/ae201a1c-7d33-4b22-9603-fbea9a9a3701"
+      #     - Effect: Allow
+      #       Action:
+      #         - "iam:PassRole"
+      #       Resource: 
+      #         - "arn:aws:iam::445509378436:role/miles20221028143622481400000001"       
+      # - name: pagol_miles_yield_notify_lambda
+      #   description: Notification lambda function for miles
+      #   filename: miles_notify.zip
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: handler.handler
+      #   layers: []
+      #   publish: true
+      #   timeout: 5
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: python3.9
+      #   #example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   memory_size: 128
+      #   #file_system_config:
+      #   enable_outgoing_traffic: true
+      #   retention_log_days: 7
+      #   environment:
+      #     "JOURNEY_TABLE": "pagol_miles_yield_journey_table"
+      #     "NOTIFY_URL": "https://loyalty-backoffice.apps.pagol.com.br/yield-orders/save-file"
+      #   enable_subnet: true
+      #   s3_trigger: 
+      #     - name: output
+      #       bucket_id: loyalty-miles-yield-output-prod
+      #       events: [s3:ObjectCreated:Copy]
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "dynamodb:*"
+      #       Resource: 
+      #         - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:PutObject"
+      #         - "s3:GetObject"
+      #         - "s3:ListBucket"
+      #         - "s3:DeleteObject"
+      #       Resource: 
+      #         - "arn:aws:s3:::loyalty-miles-yield-output-prod"
+      #         - "arn:aws:s3:::loyalty-miles-yield-output-prod/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "kms:Decrypt"
+      #         - "kms:DescribeKey"
+      #         - "kms:Encrypt"    
+      #         - "kms:GenerateDataKey"
+      #       Resource: 
+      #         - "arn:aws:kms:us-east-1:445509378436:key/fc5207db-b603-4586-8dcc-7402273fb6e1"  
+      #         - "arn:aws:kms:us-east-1:445509378436:key/ae201a1c-7d33-4b22-9603-fbea9a9a3701"
+      #     - Effect: Allow
+      #       Action:
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:DescribeInstances"
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:AttachNetworkInterface"
+      #         - "ec2:DescribeNetworkInterfaces"
+      #         - "ec2:DeleteNetworkInterface"
+      #       Resource: 
+      #         - "*"
+      #   service_principals:
+      #     - lambda.amazonaws.com
+      #     - edgelambda.amazonaws.com
+      # - name: report_service_backend_lambda
+      #   description: Report Service lambda that performs queries in database
+      #   # filename:
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: lambda_fucntion.lambda_handler
+      #   layers: []
+      #   #   - layer_name: boto3
+      #   #     file_name: boto3.zip
+      #   #     description: boto3
+      #   #     compatible_architectures:
+      #   #       - "x86_64"
+      #   publish: true
+      #   timeout: 5
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: python3.9
+      #   environment:
+      #     TESTE: TESTE
+      #   example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   memory_size: 128
+      #   #file_system_config:
+      #   retention_log_days: 7
+      #   enable_subnet: true
+      #   # s3_trigger: 
+      #   #   - name: input
+      #   #     bucket_id: reports-hml
+      #   #     events: [s3:ObjectCreated:*]
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "ec2:*"
+      #       Resource: 
+      #         - "arn:aws:ec2:us-east-1:934385601246:instance/i-0703820e5360bc100"
+      #     - Effect: Allow
+      #       Action:
+      #         - "rds:*"
+      #       Resource: 
+      #         - "arn:aws:rds:us-east-1:449647456576:db:prod-bankeiro"
+      #     - Effect: Allow
+      #       Action:
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:DescribeInstances"
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:AttachNetworkInterface"
+      #         - "ec2:DescribeNetworkInterfaces"
+      #         - "ec2:DeleteNetworkInterface"
+      #       Resource: 
+      #         - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:*"
+      #       Resource: 
+      #         - "arn:aws:s3:::pagol-reports-prod"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:PutObject"
+      #         - "s3:GetObject"
+      #         - "s3:ListBucket"
+      #         - "s3:DeleteObject"
+      #       Resource: 
+      #         - "arn:aws:s3:::pagol-reports-prod"
+      #         - "arn:aws:s3:::pagol-reports-prod/*"
+      #     # - Effect: Allow
+      #     #   Action:
+      #     #     - "iam:PassRole"
+      #     #   Resource: 
+      #     #     - "arn:aws:iam::934385601246:role/pagol-mp-hml-backoffice"       
+      # - name: report_service_api_lambda
+      #   description: Report Service lambda to handle API requests and access S3 
+      #   # filename:
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: lambda_fucntion.lambda_handler
+      #   layers: []
+      #   #   - layer_name: boto3
+      #   #     file_name: boto3.zip
+      #   #     description: boto3
+      #   #     compatible_architectures:
+      #   #       - "x86_64"
+      #   publish: true
+      #   timeout: 5
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: python3.9
+      #   environment: 
+      #     TESTE: TESTE
+      #   example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   memory_size: 128
+      #   #file_system_config:
+      #   retention_log_days: 7
+      #   enable_subnet: false
+      #   # s3_trigger: 
+      #   #   - name: input
+      #   #     bucket_id: reports-hml
+      #   #     events: [s3:ObjectCreated:*]
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:*"
+      #       Resource: 
+      #         - "arn:aws:s3:::pagol-reports-prod"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:PutObject"
+      #         - "s3:GetObject"
+      #         - "s3:ListBucket"
+      #         - "s3:DeleteObject"
+      #       Resource: 
+      #         - "arn:aws:s3:::pagol-reports-prod"
+      #         - "arn:aws:s3:::pagol-reports-prod/*"
+      # - name: update_names_lambda
+      #   description: Lambda to access event-hub (accountUpdated) and bucket updateNames
+      #   # filename:
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: lambda_fucntion.lambda_handler
+      #   layers: []
+      #   #   - layer_name: boto3
+      #   #     file_name: boto3.zip
+      #   #     description: boto3
+      #   #     compatible_architectures:
+      #   #       - "x86_64"
+      #   publish: true
+      #   timeout: 30
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: nodejs14.x
+      #   environment: {}
+      #   example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   memory_size: 128
+      #   #file_system_config:
+      #   retention_log_days: 7
+      #   enable_subnet: true
+      #   enable_outgoing_traffic: true
+      #   # s3_trigger: 
+      #   #   - name: input
+      #   #     bucket_id: reports-prod
+      #   #     events: [s3:ObjectCreated:*]
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:DescribeInstances"
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:AttachNetworkInterface"
+      #         - "ec2:DescribeNetworkInterfaces"
+      #         - "ec2:DeleteNetworkInterface"
+      #       Resource: 
+      #         - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:*"
+      #       Resource: 
+      #         - "arn:aws:s3:::update-names-prod"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:PutObject"
+      #         - "s3:GetObject"
+      #         - "s3:ListBucket"
+      #         - "s3:DeleteObject"
+      #       Resource: 
+      #         - "arn:aws:s3:::update-names-prod"
+      #         - "arn:aws:s3:::update-names-prod/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "kms:Decrypt"
+      #         - "kms:DescribeKey"
+      #         - "kms:Encrypt"    
+      #         - "kms:GenerateDataKey"
+      #       Resource:
+      #         - arn:aws:kms:us-east-1:445509378436:key/fc5207db-b603-4586-8dcc-7402273fb6e1
+      #     - Effect: Allow
+      #       Action:
+      #         - "rds-db:connect"
+      #       Resource:
+      #         - "arn:aws:rds-db:us-east-1:445509378436:dbuser:db-2RZX2DSYLRX43HASMDCKVIWGOY/*" # loyalty db
+      #         - "arn:aws:rds-db:us-east-1:445509378436:dbuser:prx-087bd4f2ea06c1976/*"
+    lambda_config:
+      trigger:
+        - name: retroativo-conciliacao-eventbridge-trigger
+          resource: eventbridge
+          lambda_name: reconciliation-prd-getOrders
+          rule_name: retroativo-conciliacao-rule
+        - name: reconciliation-trigger
+          resource: sqs
+          lambda_name: reconciliation-prd-reconciliate
+          sqs_name: retroativo-conciliacao.fifo
+          batch_size: 1
+      policy: []
+    event_hub:
+      enabled: true
+    event_bridge: []
+    eventbridge:
+      rules:
+        retroativo_conciliacao:
+          description: ""
+          schedule_expression: "cron(*/30 * ? * * *)"
+          enabled: ENABLED
+        aws-pagol-replication-matera:
+          description: ""
+          schedule_expression: "cron(15 3 * * ? *)"
+          enabled: ENABLED
+        aws-pagol-replication-dms:  
+          description: ""
+          schedule_expression: "cron(1 3 * * ? *)"
+          enabled: ENABLED
+        aws-pagol-saldogeramilhas:  
+          description: ""
+          schedule_expression: "cron(0 6 ? * MON-FRI *)"
+          enabled: ENABLED
+        aws-pagol-integration-smiles:  
+          description: ""
+          schedule_expression: "cron(1 9 ? * MON-FRI *)"
+          enabled: ENABLED  
+      targets:
+        retroativo_conciliacao: 
+          - name: cron-retroativo-conciliacao
+            arn: arn:aws:lambda:us-east-1:445509378436:function:reconciliation-prd-getOrders
+        aws-pagol-replication-matera:   
+          - name: aws-pagol-replication-matera
+            arn: arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-replication-matera:LATEST
+            attach_role_arn: "arn:aws:iam::445509378436:role/replication-materaRoleForEventBridge"
+        aws-pagol-replication-dms: 
+          - name: aws-pagol-replication-dms
+            arn: arn:aws:lambda:us-east-1:445509378436:function:start-dms-replication-tasks
+        aws-pagol-saldogeramilhas: 
+          - name: aws-pagol-saldogeramilhas
+            arn: arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas:LATEST
+            attach_role_arn: "arn:aws:iam::445509378436:role/saldogeramilhasRoleForEventBridge"
+        aws-pagol-integration-smiles: 
+          - name: aws-pagol-integration-smiles
+            arn: arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-integration-smiles:LATEST
+            attach_role_arn: "arn:aws:iam::445509378436:role/IntegrationSmilesRoleForEventBridge"    
+    sqs: []
+    ssm:
+      strings: {}
+      secured_strings: []
+        # - /prod/common/FAROL_KEY_CLIENT
+        # - /prod/common/FAROL_KEY_ADM
+        # - /prod/flagsmith/FLAGSMITH_URL
+        # - /prod/loyalty-app/APPLICATION_BACKEND_APP_URL
+        # - /prod/loyalty-motor/APPLICATION_BACKEND_APP_URL
+        # - /prod/loyalty-backoffice/APPLICATION_BACKEND_APP_URL
+        # - /prod/loan-bff/APPLICATION_BACKEND_APP_URL
+        # - /prod/prospect/SEND_GRID_URL
+        # - /prod/prospect/SEND_GRID_API_KEY
+        # - /prod/prospect/SEND_GRID_LIST_CONTACT_KEY
+        # - ecs-cwagent
+        # - /prod/prospect/SEND_GRID_URL
+        # - /prod/prospect/SEND_GRID_API_KEY
+        # - /prod/prospect/SEND_GRID_LIST_CONTACT_KEY
+        # - /prod/credito/saque-fgts/BANKEIRO_BASE_URL
+        # - /prod/credito/saque-fgts/IDENTITYSERVER_BASE_URL
+        # - /prod/credito/saque-fgts/IDENTITYSERVER_REALM
+        # - /prod/credito/saque-fgts/IDENTITYSERVER_CLIENT_ID
+        # - /prod/credito/saque-fgts/IDENTITYSERVER_SECRET
+        # - /prod/credito/saque-fgts/TWILIO_EMAIL_SENDER
+        # - /prod/credito/saque-fgts/TWILIO_SENDGRID_API_URL
+        # - /prod/credito/saque-fgts/TWILIO_SENDGRID_API_KEY
+        # - /prod/credito/saque-fgts/TWILIO_SENDGRID_TEMPLATE_ID
+        # - /prod/credito/saque-fgts/BUSINESS_EMAIL_TO_NOTIFICATE
+        # - /prod/credito/saque-fgts/DB_HOST
+        # - /prod/credito/saque-fgts/DB_NAME
+        # - /prod/credito/saque-fgts/DB_USER
+        # - /prod/credito/saque-fgts/AWS_REGION
+        # - /prod/credito/saque-fgts/DB_REGION
+    secrets: []
+      # - name: /prod/loyalty/app
+      # - name: /prod/loyalty/backoffice
+      # - name: /prod/loyalty/motor
+      # - name: /prod/loan/bff
+      # - name: /prod/loan/dc
+      # - name: /prod/loyalty/miles-yield-api
+      # - name: /prod/credito/rds

@@ -1,0 +1,28 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/coupon-plan
+  description: API de Validacao de Cupom
+  version: 1.0.0
+paths:
+  "/validate/{code}":
+    get:
+      summary: Valida o cupom inserido
+      parameters:
+        - name: code
+          in: path
+          description: Codigo do cupom a ser validado.
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Sucesso na obtenção do limite de conversão disponível
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/coupon-plan/validate/{code}
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.code: method.request.path.code

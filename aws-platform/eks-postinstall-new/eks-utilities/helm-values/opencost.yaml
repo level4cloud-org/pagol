@@ -1,0 +1,12 @@
+serviceAccount:
+  create: true
+  name: opencost
+  annotations: 
+    "eks.amazonaws.com/role-arn": ${opencost_role}
+opencost:
+  prometheus:
+    internal:
+      enabled: true
+      serviceName: kube-prometheus-stack-prometheus
+      namespaceName: monitoring
+      port: 9090

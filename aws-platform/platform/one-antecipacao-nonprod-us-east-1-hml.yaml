@@ -1,0 +1,255 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  antecipacao-nonprod-us-east-1-hml:
+    aws_region: us-east-1
+    aws_account_id: "674699586558"
+    org_name: pagol # Name of this organization (slug)
+    org_id: "o-8ecwon9a3k"
+    account_name: antecipacao-nonprod
+    environment_name: hml
+    shared_account_id: "839318532592"
+    account_alias: false # Create account alias using account_name as value
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    domain:
+      enabled: true
+      zones:
+        - route53_domain: hml.antecipacao.pagol.com.br
+          private: false
+    network:
+      enabled: true
+      name: antecipacao
+      vpc_cidr: 10.46.0.0/16
+      vpc_newbits: 4 # size of subnets:  16 + 4 = /20
+      multi_nat: false
+      transit_subnet: false
+      create_nat: false
+      vpc_endpoints:
+        - execute-api
+    transit-gateway: 
+      enabled: true
+      vpc_attachments: []
+      nacls: # Adiciona regras no NACL para permitir o tráfego entre as VPCs do transit
+        private:
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5000
+            protocol: -1
+        secure:
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5000
+            protocol: -1
+      routes: # required to create route to tgw
+        private:
+          - name: shared
+            destination_cidr_block: 0.0.0.0/0
+        secure:
+          - name: shared
+            destination_cidr_block: 10.27.0.0/16
+    vpn:
+      enabled: false # requires network.enabled
+    vpn_client:
+      enabled: false
+    elb: []
+    mblabs:
+      enabled: false
+      builds: []
+      static_builds: []
+    eks:
+      enabled: false
+    ecs:
+      libs: []
+      create_iam_service_linked_role: false
+      clusters: []
+      efs_aps: []
+      apps_v2: []
+      apps: []
+      workers: []                                           
+    frontend:
+      hosted_zones: []
+      s3: []
+      cf: []
+      s3_pipeline: []
+    lambdas: []
+    rds:
+      serverless_dbs: []
+      aurora_dbs:
+        - name: antecipacao
+          serverless: true
+          serverlessMinCapacity: 0.5
+          serverlessMaxCapacity: 4
+          environment_name: hml
+          ecs_cluster_names: []
+          user: master
+          retention: 3
+          instance_class: "db.serverless"
+          engine: "aurora-postgresql"
+          port: 5432
+          engine_version: "15.4"
+          family: aurora-postgresql15
+          create_db_parameter_group: true
+          parameter_group_name: antecipacao
+          secret_method: secretsmanager
+          allocated_storage: 10
+          apply_immediately: true
+          skip_final_snapshot: true
+          monitoring_interval: 0
+          snapshot_identifier: ""
+          shutdown_schedule: # Shuts down the DB at night to save costs (use only on non-production)
+            enabled: true
+            cron_stop: "0 22 ? * MON-FRI *"
+            cron_start: "0 11 ? * MON-FRI *"
+          backup: false
+          storage_encrypted: true # t2.micro does not support encryption
+          allow_cidrs:
+            - 10.27.0.0/16
+            - 10.46.80.0/20
+            - 10.46.96.0/20
+            - 10.46.112.0/20
+      dbs: []     
+      sql_dbs: []
+    iam_roles:
+      - name: api-gateway-cloudwatch-access
+        is_name_prefix: false
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions: []
+        managed_policies:
+          - arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs
+      - name: apigateway-invoke-lambda-role 
+        is_name_prefix: false
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions: []
+        managed_policies:
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaRole
+    ecr:
+      trust_account_ids:
+        - 839318532592
+      repositories: []
+    ssm:
+      strings: {}
+      secured_strings: []
+    secrets:
+      - name: /sftp/vibra
+      - name: /antecipacao/daily-report-config
+      - name: /antecipacao/nfe-payment-processor-config
+      - name: /antecipacao/nfe-receptor-config
+    bankeiro:
+      enabled: false
+    backups:
+      enabled: false
+      name: "hml"
+      rule_schedule: "cron(0 12 * * ? *)" # 12:00pm UTC -> 10:00pm AEST (http://crontab.org/)
+    log_exporter:
+      enabled: false
+      cloudwatch_logs_export_bucket: "pagol-audit-logs-us-east-1"
+    codepipeline:
+      enabled: false
+      bucket_public_access_block:
+        block_public_acls: true
+        block_public_policy: true
+        ignore_public_acls: true
+        restrict_public_buckets: true
+      bucket_policy:
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: "674699586558"
+            Action:
+              - "S3:*"
+            Resource: "*"
+    app_codecommit_user:
+      enabled: false
+    worker_codecommit_user:
+      enabled: false
+    gitlab_runner:
+      infra_deploy:
+        enabled: false
+      ci_deploy:
+        enabled: false
+    waf: 
+      - name: antecipacao-hml-apigateway
+        enabled: true
+        scope: REGIONAL
+        cluster_name: []
+        rules:
+          managed_count_rule_groups: []
+          managed_block_rule_groups:
+            - AWSManagedRulesAmazonIpReputationList
+            - AWSManagedRulesSQLiRuleSet
+            - AWSManagedRulesLinuxRuleSet
+            - AWSManagedRulesKnownBadInputsRuleSet
+          rate_limit_rule: 0
+        alb_association:
+          create_alb_association: false
+        cloudwatch:
+          cloudwatch_logging: true
+          cloudwatch_retention: 3
+    waf_white_list: []
+    event_hub:
+      enabled: false
+    enable_openapi_deploy: true
+    external_ec2_shutdown_scheduler: []
+    ec2: []
+    ec2_asg: []
+    fsx:
+      enabled: false
+    sftp:
+      enabled: false
+      identity_provider_type: SERVICE_MANAGED    
+      protocols:  ["SFTP"]
+      domain: "S3"  
+      endpoint_type: "PUBLIC"
+      hostname_create: true
+      hosted_zone: hml.antecipacao.pagol.com.br
+      hostname: sftp-vibra.hml.antecipacao.pagol.com.br
+      force_destroy: false
+      security_policy_name: "TransferSecurityPolicy-2018-11"
+      endpoint_details: []
+      logging_enabled: true
+      s3_kms_key_arn: arn:aws:kms:us-east-1:674699586558:key/4280846b-0821-4437-9e95-9ffc6b44c0e5
+      users:
+        - name: lambda.nfe
+          home_directory_mappings:
+            - name: "lambda.nfe"
+              entry: /
+              target: /sftp-antecipacao-hml
+          public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICuAScRHYD94MKw70CrgRZxiDcVouSvM1L1xxYS5BZaD lambda.nfe"
+        - name: vibra
+          home_directory_mappings:
+            - name: "vibra"
+              entry: /
+              target: /sftp-antecipacao-hml
+          public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICxX0NKLTL0nmI1LgaRD3Q1YDF9RTiC0GJolG6najbAg vibra"
+        - name: joao.cardoso
+          home_directory_mappings:
+            - name: "joao.cardoso"
+              entry: /
+              target: /sftp-antecipacao-hml
+          public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILxLcob8hWr566Zbz8Q/kM7hC4HCG0YtggBAVSc7iLMY nfe-receptor-dev"
+        - name: esmael.filho
+          home_directory_mappings:
+            - name: "esmael.filho"
+              entry: /
+              target: /sftp-antecipacao-hml
+          public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFk3zMDGEZQGoo5UI2sjNbhouZCMKA+tKSsXjsUbujey esmael.filho@dnxbrasil.com"
+    shared_grafana:
+      enabled: false
+      service_enabled: false
+      trust_account_id: 839318532592
+    vpc_links_http: []
+    vpc_links_rest: []
+    appconfig: []

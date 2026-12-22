@@ -1,0 +1,70 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/payments
+  version: 1.0.0
+tags:
+  - name: Payments
+paths:
+  /mine:
+    get:
+      tags:
+        - Payments
+      summary: Get Profiles
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/payments/mine
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /link-profile:
+    put:
+      tags:
+        - Payments
+      summary: Link Profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/linkProfileInput"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/payments/link-profile
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    linkProfileInput:
+      type: object
+      properties:
+        alias:
+          type: string
+        gatewayToken:
+          type: string
+      required:
+        - alias
+        - gatewayToken

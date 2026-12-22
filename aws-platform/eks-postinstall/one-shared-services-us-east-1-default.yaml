@@ -1,0 +1,106 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  azure: dnxsolutions/docker-aws-azure-ad:1.0.0
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  shared-services-us-east-1-default: # one workspace per EKS cluster
+    aws:
+      account_id: 839318532592
+      role: InfraDeployAccess
+    aws_region: us-east-1
+    aws_account_id: 839318532592
+    environment_name: shared-services
+    create_certficate: true
+    cluster_name: monitoring
+    # eks_sg: 
+    # eks_role: 
+    oidc_provider_arn: arn:aws:iam::839318532592:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/DF90F03DA34D2054BE00942C36D5AF75    
+    # certificate_arn: arn:aws:acm:us-east-1:044393292664:certificate/56b39dac-2001-471c-9a04-86276081375f 
+    domain: shared.pagol.com.br
+    efs:
+      enabled: true
+      version: 2.3.2
+      throughput_mode: provisioned
+      provisioned_throughput_in_mibps: 10
+    loki:
+      enabled: true
+      version: 5.26.0
+      replication_factor: 3
+      storage_type: s3
+      hostname: loki-gateway.shared.pagol.com.br
+      load_balance_type: internal
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+    mimir:
+      enabled: true   
+    logging-operator:
+      enabled: false
+      version: 3.17.9  
+      output_loki: []
+      output_s3: []
+      flow: []
+    prometheus:
+      enabled: true
+      grafana_hostname: grafana-eks.shared.pagol.com.br
+      cpu: 1500m
+      memory: 3Gi
+      storage: 100Gi
+      grafana_cpu: 250m
+      grafana_memory: 256Mi
+      grafana_storage: 10Gi
+      version: 46.0.0
+      load_balance_type: internal 
+    argocd:
+      enable: false
+      hostname: argocd.shared.pagol.com.br
+      cd_version: 5.0.0
+      rollouts_version: 2.21.1
+      load_balance_type: internal       
+    rancher:
+      enabled: false
+      hostname: rancher.shared.pagol.com.br
+      replicas: 1
+      version: 2.7.0
+      load_balance_type: internal      
+    cluster_autoscaler:
+      enabled: false
+      version: 9.21.0
+    load_balancer_controller:
+      enabled: true
+      version: 1.4.6
+    metrics_server:
+      enabled: true
+      version: 3.8.2
+    node_termination_handler:
+      enabled: true
+      version: 0.18.5
+    external_dns:
+      enabled: true
+      version: 6.11.3
+      hostzone_id: shared.pagol.com.br
+      domain:
+        - shared.pagol.com.br
+    kubeseal:
+      enabled: true
+      version: 2.7.2
+    runner:
+      enabled: false
+      name: runner
+      cache_bucket_prefix: paylivrec
+      environment: nonprod
+      cache_expiration_days: 1
+      version: 0.40.1
+      runnerRegistrationToken: KRSxd3d1AzUFng2zfADs
+      tags: "kube-eks"
+      gitlab_url: "https://git.paylivre.com/"
+    kyverno:
+      enabled: false
+      version: 2.6.5

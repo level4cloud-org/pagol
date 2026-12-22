@@ -1,0 +1,19 @@
+- name: eks-headlamp
+  mfa_configuration: "ON"
+  username_attributes: ["email"]
+  software_token_mfa_configuration:
+    enabled: true
+  admin_create_user_config:
+    allow_admin_create_user_only: true
+  account_recovery_setting:
+    recovery_mechanism:
+      - name: "verified_email"
+        priority: 1
+  clients:
+    - name: headlamp
+      allowed_oauth_flows: ["code"]
+      allowed_oauth_scopes: ["email", "openid","profile"]
+      callback_urls: ["https://headlamp.shared.pagol.com.br/oidc-callback"]
+      generate_secret: true
+      supported_identity_providers: ["COGNITO"]
+  domain: eks-pagol-shared-services

@@ -1,0 +1,21 @@
+swagger: "2.0"
+info:
+  version: 1.0.0
+  title: lambda-integration
+paths:
+  /:
+    get:
+      responses:
+        "200":
+          description: 200 response
+      x-amazon-apigateway-integration:
+        type: aws
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:136587780966:function:teste/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::136587780966:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_templates
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: ""

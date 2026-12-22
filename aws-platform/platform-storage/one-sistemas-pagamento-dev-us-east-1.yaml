@@ -1,0 +1,80 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  sistemas-pagamento-dev-us-east-1:
+    aws_region: us-east-1
+    aws_account_id: "339713067359"
+    org_name: pagol # Name of this organization (slug)
+    org_id: "o-8ecwon9a3k"
+    account_name: sistemas-pagamento
+    environment_name: dev
+    account_alias: false # Create account alias using account_name as value
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    redis_create_custom_kms:
+      enabled: false
+    sqs_kms_policies:
+      - Effect: Allow
+        Action:
+          - "kms:*"
+        Resource: "*"      
+        Principal:
+          AWS: "arn:aws:iam::339713067359:root"
+      - Effect: Allow
+        Action:
+          - "kms:Encrypt*"
+          - "kms:Decrypt*"
+          - "kms:ReEncrypt*"
+          - "kms:GenerateDataKey*"
+          - "kms:Describe*"
+        Resource: "*"      
+        Principal:
+          Service: "sns.amazonaws.com"
+        Condition:
+          ArnEquals:
+            aws:SourceArn: arn:aws:sns:us-east-1:839318532592:dev-sns-event-hub-test
+    sqs:
+      - name: account-sync
+        sns_subscribers: 
+          - arn:aws:sns:us-east-1:839318532592:dev-sns-event-hub-test
+        policy:
+          enabled: true
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service: sns.amazonaws.com
+              Action:
+                - SQS:SendMessage
+              Resource: arn:aws:sqs:us-east-1:339713067359:account-sync
+              Condition:
+                ArnEquals:
+                  aws:SourceArn: arn:aws:sns:us-east-1:839318532592:dev-sns-event-hub-test
+        sqs_dlq:
+          enabled: false
+      - name: subscription-sync
+        sns_subscribers: 
+          - arn:aws:sns:us-east-1:839318532592:dev-sns-event-hub-test
+        policy:
+          enabled: true
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service: sns.amazonaws.com
+              Action:
+                - SQS:SendMessage
+              Resource: arn:aws:sqs:us-east-1:339713067359:subscription-sync
+              Condition:
+                ArnEquals:
+                  aws:SourceArn: arn:aws:sns:us-east-1:839318532592:dev-sns-event-hub-test
+        sqs_dlq:
+          enabled: false
+    redis: []
+    dynamodb: []
+    s3: []
+    emr: []
+    opensearch: []
+    rds_proxy: []

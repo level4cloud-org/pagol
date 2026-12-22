@@ -1,0 +1,169 @@
+aws_region: us-east-1
+aws_account_id: 839318532592
+shared_account_id: 839318532592
+organization_name: pagol
+bucket_backend_region: us-east-1
+vpn:
+  name: vpn-pritunl
+  domain: shared.pagol.com.br
+  use_default_domain: true
+  use_default_certificate: true
+  instance_config:
+    ingress_rules:
+      - name: web
+        from_port: 0
+        to_port: 0
+        protocol: -1
+        cidr_blocks: ["0.0.0.0/0"]
+        security_group_ids: []
+    cloud_init_file:
+      enabled: false
+      name: linux.tpl
+    instance_type: c5.xlarge
+    volume_size: 100
+    volume_type: gp3
+    create_key_pair: false
+    managed_policies:
+      - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+    monitoring: true
+    tags:
+      Backup: false
+      Group: vpn
+      Name: vpn-pritunl
+      OS: linux
+      account: prod
+      environment: prod
+  load_balance_config:
+    name: vpn-pritunl
+    type: network
+    enable_cross_zone_load_balancing: true
+    internet_access: true
+    env: prod
+    ingress_rules: []
+    targets:
+      - name: pritunl-web
+        listener_protocol: TLS
+        target_port: 443
+        target_protocol: TLS
+        target_type: ip
+      - name: pritunl-vpn
+        listener_protocol: UDP
+        target_port: 11000
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn1
+        listener_protocol: UDP
+        target_port: 11001
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn2
+        listener_protocol: UDP
+        target_port: 11002
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn3
+        listener_protocol: UDP
+        target_port: 11003
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn4
+        listener_protocol: UDP
+        target_port: 11004
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn5
+        listener_protocol: UDP
+        target_port: 11005
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn6
+        listener_protocol: UDP
+        target_port: 11006
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn7
+        listener_protocol: UDP
+        target_port: 11007
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn8
+        listener_protocol: UDP
+        target_port: 11008
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn9
+        listener_protocol: UDP
+        target_port: 11009
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn10
+        listener_protocol: UDP
+        target_port: 11010
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn11
+        listener_protocol: UDP
+        target_port: 11011
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn12
+        listener_protocol: UDP
+        target_port: 11012
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn13
+        listener_protocol: UDP
+        target_port: 11013
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn14
+        listener_protocol: UDP
+        target_port: 11014
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn15
+        listener_protocol: UDP
+        target_port: 11015
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn16
+        listener_protocol: UDP
+        target_port: 11016
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn17
+        listener_protocol: UDP
+        target_port: 11017
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn18
+        listener_protocol: UDP
+        target_port: 11018
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn19
+        listener_protocol: UDP
+        target_port: 11019
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn20
+        listener_protocol: UDP
+        target_port: 11020
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn21
+        listener_protocol: UDP
+        target_port: 11021
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn22
+        listener_protocol: UDP
+        target_port: 11022
+        target_protocol: UDP
+        target_type: ip
+      - name: pritunl-vpn23
+        listener_protocol: UDP
+        target_port: 11023
+        target_protocol: UDP
+        target_type: ip

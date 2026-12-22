@@ -1,0 +1,345 @@
+openapi: 3.0.1
+info:
+  title: api-credito-bankeiro/card
+  description: API bankeiro utilizada pelo app Pagol para o fluxo de cartão virtual.
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+paths:
+  /names:
+    get:
+      summary: Embossing Name
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: integer
+          example: "5519997970455"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/card/names
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /verify:
+    get:
+      description: Verify Card Exists
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: integer
+          example: "5519997970455"
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/card/verify
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  "/{cardId}/unblock":
+    put:
+      description: unblock the card
+      parameters:
+        - name: cardId
+          in: path
+          description: card id to be unblocked
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/unblockCardInput"
+      responses:
+        "204":
+          description: unblocked card
+          content: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/card/{cardId}/unblock
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.cardId: method.request.path.cardId
+  "/{cardId}/block":
+    put:
+      description: Block the card.
+      parameters:
+        - name: cardId
+          in: path
+          description: card id to be block
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Blocked card
+          content: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/card/{cardId}/block
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.cardId: method.request.path.cardId
+  "/{cardId}/cancel":
+    delete:
+      description: cancel card
+      parameters:
+        - name: cardId
+          in: path
+          description: card id to be canceled
+          required: true
+          schema:
+            type: string
+        - name: description
+          in: query
+          description: action description
+          required: false
+          schema:
+            type: string
+        - name: reason
+          in: query
+          description: card cancel reason
+          required: false
+          schema:
+            type: string
+      responses:
+        "204":
+          description: pin changed
+          content: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/card/{cardId}/cancel
+        httpMethod: DELETE
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.cardId: method.request.path.cardId
+components:
+  schemas:
+    physicalInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            _U:
+              type: integer
+            _V:
+              type: integer
+            _W:
+              type: object
+              properties:
+                deviceInfo:
+                  type: object
+                  properties:
+                    carrier:
+                      type: string
+                    deviceId:
+                      type: string
+                    deviceType:
+                      type: integer
+                    platform:
+                      type: string
+                    manufacturer:
+                      type: string
+                    model:
+                      type: string
+                    macAddress:
+                      type: string
+                    ipAddress:
+                      type: string
+                    deviceOSVersion:
+                      type: string
+                    availableStorage:
+                      type: integer
+                    appVersion:
+                      type: string
+                position:
+                  type: object
+                  properties:
+                    timestamp:
+                      type: number
+                    coords:
+                      type: object
+                      properties:
+                        altitude:
+                          type: integer
+                        altitudeAccuracy:
+                          type: integer
+                        latitude:
+                          type: number
+                        speed:
+                          type: integer
+                        heading:
+                          type: integer
+                        longitude:
+                          type: number
+                        accuracy:
+                          type: integer
+            _X:
+              type: string
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+        card:
+          type: object
+          properties:
+            embossingName:
+              type: string
+            password:
+              type: string
+            type:
+              type: integer
+            account:
+              type: object
+            address:
+              type: object
+              properties:
+                id:
+                  type: string
+                createdBy:
+                  type: string
+                createdAt:
+                  type: string
+                updatedBy:
+                  type: "null"
+                updatedAt:
+                  type: string
+                deletedBy:
+                  type: "null"
+                deletedAt:
+                  type: "null"
+                accountId:
+                  type: string
+                alias:
+                  type: string
+                zipCode:
+                  type: string
+                country:
+                  type: string
+                state:
+                  type: string
+                city:
+                  type: string
+                neighborhood:
+                  type: string
+                street:
+                  type: string
+                addressNumber:
+                  type: string
+                complement:
+                  type: string
+            deliveryAddress:
+              type: object
+              properties:
+                id:
+                  type: string
+                createdBy:
+                  type: string
+                createdAt:
+                  type: string
+                updatedBy:
+                  type: "null"
+                updatedAt:
+                  type: string
+                deletedBy:
+                  type: "null"
+                deletedAt:
+                  type: "null"
+                accountId:
+                  type: string
+                alias:
+                  type: string
+                zipCode:
+                  type: string
+                country:
+                  type: string
+                state:
+                  type: string
+                city:
+                  type: string
+                neighborhood:
+                  type: string
+                street:
+                  type: string
+                addressNumber:
+                  type: string
+                complement:
+                  type: string
+    getNamesResponse:
+      type: array
+      items:
+        type: string
+    Boolean:
+      type: boolean
+    Card:
+      type: object
+      properties:
+        bizCardId:
+          type: string
+        bizAccountId:
+          type: string
+        status:
+          type: number
+        id:
+          type: string
+        embossingName:
+          type: string
+        cardNumber:
+          type: string
+        expirationDate:
+          type: string
+        cvv:
+          type: string
+        type:
+          type: number
+        function:
+          type: number
+    NewCard:
+      type: object
+      properties:
+        embossingName:
+          type: string
+        password:
+          type: string
+        type:
+          type: number
+    unblockCardInput:
+      type: object
+      properties:
+        cvv:
+          type: string
+      required:
+        - cvv

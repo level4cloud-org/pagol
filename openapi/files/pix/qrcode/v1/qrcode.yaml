@@ -1,0 +1,503 @@
+openapi: 3.0.0
+info:
+  title: pix-qrcode
+  version: 1.0.0
+tags:
+  - name: QR-CODE > Create Static QR-CODE
+paths:
+  /pix/qr-code/generate/static:
+    post:
+      tags:
+        - QR-CODE > Create Static QR-CODE
+      summary: 1. Create Static QR-CODE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestGenerateStaticQRCode'
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '57'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 13:38:10 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                document: 'some document generate'
+                image:
+                  buffer: base64-encoded-image-data
+                  mimeType: image/png
+                  width: 400
+                account:
+                  name: some name
+                  alias: some alias
+                  bankBranch: some bankBranch
+                  taxIdMasked: some taxIdMasked
+        '400':
+          description: Bad Request
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '134'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 14:11:10 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                example-0:
+                  summary: Erro de conta não encontrada
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operação.
+                    errorCode: ACCOUNT_NOT_FOUND
+                example-1:
+                  summary: Erro de conta sem estar ilimitada
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operação.
+                    errorCode: ACCOUNT_IS_NOT_UNLIMITED
+        '460':
+          description: unknown
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '188'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 14:06:41 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                data:
+                  error_code: 460
+                  developer_message: FUNCIONALIDADE INDISPONIVEL
+                  user_message: Serviço indisponível
+                  created_at: '2023-09-11T14:06:41.218Z'
+                  origin: pix-keys
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-qrcode-<ENV>-qrCodeGenerateStatic/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+        responses:
+          default:
+            statusCode: '200'
+            responseTemplates:
+              application/json: ''
+
+  /pix/qr-code:
+    post:
+      tags:
+        - QR-CODE > Decode an QR-CODE
+      summary: 1. Decode and QR-CODE
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '57'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 13:38:10 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                document: 'DYNAMIC_QR_CODE|STATIC_QR_CODE'
+                name: some name
+                alias: some alias key
+                description: some description
+                city: some city
+                originalAmount: some amount
+        '400':
+          description: Bad Request
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '134'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 14:11:10 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                example-0:
+                  summary: Erro ao decodificar o qr-code
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operação.
+                    errorCode: INVALID_QR_CODE_PROCESSING
+                example-1:
+                  summary: QR-CODE inválido
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operação.
+                    errorCode: INVALID_QR_CODE
+        '460':
+          description: unknown
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '188'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 14:06:41 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                data:
+                  error_code: 460
+                  developer_message: FUNCIONALIDADE INDISPONIVEL
+                  user_message: Serviço indisponível
+                  created_at: '2023-09-11T14:06:41.218Z'
+                  origin: pix-qrcode
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-qrcode-<ENV>-qrCodeDecode/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+        responses:
+          default:
+            statusCode: '200'
+            responseTemplates:
+              application/json: ''
+  /pix/qr-code/cleaner:
+    delete:
+      tags:
+        - QR-CODE > Clear database
+      summary: 1. Clear database
+      responses:
+        '204':
+          description: OK
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '57'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 13:38:10 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+        '400':
+          description: Bad Request
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '134'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 14:11:10 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                example-0:
+                  summary: Erro ao decodificar o qr-code
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: INVALID_QR_CODE_PROCESSING
+                example-1:
+                  summary: QR-CODE invÃ¡lido
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: INVALID_QR_CODE
+        '460':
+          description: unknown
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '188'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 14:06:41 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                data:
+                  error_code: 460
+                  developer_message: FUNCIONALIDADE INDISPONIVEL
+                  user_message: Serviço indisponivel
+                  created_at: '2023-09-11T14:06:41.218Z'
+                  origin: pix-qrcode
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-qrcode-<ENV>-clearQrCode/invocations
+        httpMethod: POST
+        type: aws_proxy
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        responses:
+          default:
+            statusCode: '204'
+            responseTemplates:
+              application/json: ''
+components:
+  securitySchemes:
+    bearerAuth:
+      type: apiKey
+      name: Authorization
+      in: header
+      x-amazon-apigateway-authtype: custom
+      x-amazon-apigateway-authorizer:
+        authorizerUri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:custom-authorizer-<ENV>-appAuthorizer/invocations
+        authorizerCredentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        authorizerResultTtlInSeconds: 300
+        type: token
+  schemas:
+    RequestGenerateStaticQRCode:
+      type: object
+      properties:
+        key:
+          type: string
+        keyType:
+          type: string
+          enum:
+            - TAX_ID
+            - EMAIL
+            - PHONE
+            - EVP
+        amount:
+          type: number
+        description:
+          type: string
+      required:
+        - key
+        - keyType
+    PaymentDetails:
+      type: object
+      properties:
+        paymentSource:
+          type: string
+          enum:
+            - STATIC_QR_CODE
+            - DYNAMIC_QR_CODE
+        name:
+          type: string
+        taxIdentifier:
+          type: string
+        alias:
+          type: string
+        city:
+          type: string
+        description:
+          type: string
+        paymentDescription:
+          type: string
+        amount:
+          type: number
+        originalAmount:
+          type: string
+        dueDate:
+          type: string
+        expirationDate:
+          type: string
+        interest:
+          type: number
+        fine:
+          type: number
+        fees:
+          type: string
+        discount:
+          type: number
+        address:
+          type: string
+      required:
+        - paymentSource
+        - alias
+        - city
+        - description
+x-amazon-apigateway-request-validators:
+  basic:
+    validateRequestBody: true
+    validateRequestParameters: true
+x-amazon-apigateway-minimum-compression-size: 1024

@@ -1,0 +1,444 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/v2
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+tags:
+  - name: Backoffice-Account
+  - name: App-Balance
+  - name: App-User
+  - name: App-FavoredContact
+paths:
+  /user-credential/change-credential:
+    put:
+      tags:
+        - App-User-Credential
+      summary: 3. Change Credential
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/changeCredentialInput"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+      responses:
+        "204":
+          description: No Content
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Date:
+              schema:
+                type: string
+                example: Thu, 06 May 2021 14:04:24 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/v2/user-credential/change-credential
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  "/account/{id}/approve":
+    post:
+      tags:
+        - Backoffice-Account
+      summary: Approve
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/accountApproveInput"
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+          example: "{{accountId}}"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/v2/account/{id}/approve
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.id: method.request.path.id
+  /account/balance:
+    get:
+      tags:
+        - App-Balance
+      summary: Get Balance
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+        - name: payment-account-id
+          in: header
+          schema:
+            type: string
+          example: "{{paymentAccountId}}"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Content-Type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            Content-Length:
+              schema:
+                type: integer
+                example: "826"
+            ETag:
+              schema:
+                type: string
+                example: W/"33a-Q+OW4Vm0e5xFlxHvBy4cqYTrwgs"
+            Vary:
+              schema:
+                type: string
+                example: Accept-Encoding
+            Date:
+              schema:
+                type: string
+                example: Thu, 06 May 2021 13:54:28 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/objectResponse"
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/v2/account/balance
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /user/me:
+    get:
+      tags:
+        - App-User
+      summary: Get Me
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+        - name: origin
+          in: query
+          schema:
+            type: string
+          example: onboard
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/v2/user/me
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  "/user/{id}/counter-login":
+    post:
+      summary: Count Login
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/v2/user/{id}/counter-login
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.id: method.request.path.id
+  /favored-contact:
+    get:
+      tags:
+        - App-FavoredContact
+      summary: Get All
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+        - name: offset
+          in: query
+          schema:
+            type: integer
+          example: "0"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+          example: "20"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/v2/favored-contact
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    accountApproveInput:
+      type: object
+      properties:
+        accountType:
+          type: integer
+      required:
+        - accountType
+    accountBalanceResponse:
+      type: object
+      properties:
+        balance:
+          type: object
+          properties:
+            available:
+              type: number
+            blocked:
+              type: number
+            overdraft:
+              type: number
+        transactions:
+          type: array
+          items:
+            type: object
+            properties:
+              iconUrl:
+                type: string
+              flow:
+                type: integer
+              title:
+                type: string
+              description:
+                type: string
+              amount:
+                type: number
+              transactionAt:
+                type: string
+    favoredContactResponse:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              createdBy:
+                type: string
+              createdAt:
+                type: string
+              updatedBy:
+                type: string
+              updatedAt:
+                type: string
+              deletedBy:
+                type: string
+              deletedAt:
+                type: string
+              userId:
+                type: string
+              accountFavoredId:
+                type: string
+              alias:
+                type: string
+              taxIdentifier:
+                type: string
+              bankUserName:
+                type: string
+              bankCode:
+                type: string
+              bankAgency:
+                type: string
+              bankAccount:
+                type: string
+              bankAccountDigit:
+                type: string
+              isFavorite:
+                type: boolean
+              accountType:
+                type: integer
+        count:
+          type: integer
+    objectResponse:
+      type: object
+    changeCredentialInput:
+      type: object
+      properties:
+        type:
+          type: integer
+        credential:
+          type: string
+        token:
+          type: string
+      required:
+        - type
+        - credential
+        - token
+    StringResponse:
+      type: string

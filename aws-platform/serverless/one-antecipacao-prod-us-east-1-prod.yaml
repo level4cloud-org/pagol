@@ -1,0 +1,345 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  antecipacao-prod-us-east-1-prod:
+    aws_region: us-east-1
+    aws_account_id: 365339066021
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: antecipacao-prod
+    environment_name: prod
+    network_name: antecipacao
+    vpc_id: vpc-0f9ef073195675c00 # antecipacao-prod
+    shared_account_id: 839318532592
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    route53: []
+    cloudwatch:
+      enabled: true
+      custom_log_groups:
+        - name: /aws/events/new-nfe
+        - name: /aws/events/payment-voucher-included
+        - name: /aws/events/new-remittance-file
+        - name: /aws/events/daily-report
+        - name: /aws/events/vibra-report
+        - name: ANTECIPACAO-APPLICATION
+        - name: ANTECIPACAO-RESULTS
+    iam_roles:
+      - name: orram-s3-access
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              AWS: arn:aws:iam::365339066021:user/orram
+            Action: sts:AssumeRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Encrypt*"
+              - "kms:Decrypt*"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey*"
+              - "kms:Describe*"
+            Resource:
+              - "arn:aws:kms:us-east-1:365339066021:key/9cb3b11e-4509-49eb-972c-69b0da38517f" # KMS s3-apps
+          - Effect: Allow
+            Action:
+              - "s3:ListBucket"
+              - "s3:PutObject"
+              - "s3:GetObject"
+              - "s3:DeleteObject"
+            Resource:
+              - "arn:aws:s3:::antecipacao-envionfe-prod"
+              - "arn:aws:s3:::antecipacao-envionfe-prod/*"
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-prod*"
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-prod*/*"
+      - name: nfe-receptor-prod-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions: 
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "arn:aws:kms:us-east-1:365339066021:key/9cb3b11e-4509-49eb-972c-69b0da38517f" # KMS s3-apps
+              - "arn:aws:kms:us-east-1:365339066021:key/17475ea3-aace-41e8-96dc-0025ced864bf" # KMS aws/secretsmanager
+              - "arn:aws:kms:us-east-1:365339066021:key/a28ca7c9-2b69-4736-bafb-7192cd151ee3" # KMS secretsmanager
+          - Effect: Allow
+            Action:
+              - "logs:DescribeLogStreams"
+              - "logs:DescribeLogGroups"
+            Resource:
+              - "arn:aws:logs:us-east-1:365339066021:log-group:*"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:365339066021:dbuser:prx-06c686a70a01d8ece/*"
+          - Effect: Allow
+            Action:
+              - "events:PutEvents"
+            Resource:
+              - "arn:aws:events:us-east-1:365339066021:event-bus/default"
+          - Effect: Allow
+            Action:
+              - "s3:ListBucket"
+              - "s3:PutObject"
+              - "s3:GetObject"
+              - "s3:DeleteObject"
+            Resource:
+              - "arn:aws:s3:::antecipacao-data-prod"
+              - "arn:aws:s3:::antecipacao-data-prod/*"
+              - "arn:aws:s3:::antecipacao-envionfe-prod"
+              - "arn:aws:s3:::antecipacao-envionfe-prod/*"
+              - "arn:aws:s3:::sftp-antecipacao-prod"
+              - "arn:aws:s3:::sftp-antecipacao-prod/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "arn:aws:secretsmanager:us-east-1:365339066021:secret:/antecipacao/database/rds-proxy*"
+              - "arn:aws:secretsmanager:us-east-1:365339066021:secret:/antecipacao/nfe-receptor-config*"
+              - "arn:aws:secretsmanager:us-east-1:365339066021:secret:/sftp/vibra*"
+      - name: payment-processor-prod-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "arn:aws:kms:us-east-1:365339066021:key/9cb3b11e-4509-49eb-972c-69b0da38517f" # KMS s3-apps
+              - "arn:aws:kms:us-east-1:365339066021:key/17475ea3-aace-41e8-96dc-0025ced864bf" # KMS aws/secretsmanager
+              - "arn:aws:kms:us-east-1:365339066021:key/a28ca7c9-2b69-4736-bafb-7192cd151ee3" # KMS secretsmanager
+          - Effect: Allow
+            Action:
+              - "logs:DescribeLogStreams"
+              - "logs:DescribeLogGroups"
+            Resource:
+              - "arn:aws:logs:us-east-1:365339066021:log-group:*"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:365339066021:dbuser:prx-06c686a70a01d8ece/*"
+          - Effect: Allow
+            Action:
+              - "events:PutEvents"
+            Resource:
+              - "arn:aws:events:us-east-1:365339066021:event-bus/default"
+          - Effect: Allow
+            Action:
+              - "s3:ListBucket"
+              - "s3:PutObject"
+              - "s3:GetObject"
+            Resource:
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-prod*"
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-prod*/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "arn:aws:secretsmanager:us-east-1:365339066021:secret:/antecipacao/database/rds-proxy*"
+              - "arn:aws:secretsmanager:us-east-1:365339066021:secret:/antecipacao/nfe-payment-processor-config*"
+      - name: report-prod-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "arn:aws:kms:us-east-1:365339066021:key/9cb3b11e-4509-49eb-972c-69b0da38517f" # KMS s3-apps
+              - "arn:aws:kms:us-east-1:365339066021:key/17475ea3-aace-41e8-96dc-0025ced864bf" # KMS aws/secretsmanager
+              - "arn:aws:kms:us-east-1:365339066021:key/a28ca7c9-2b69-4736-bafb-7192cd151ee3" # KMS secretsmanager
+          - Effect: Allow
+            Action:
+              - "logs:DescribeLogStreams"
+              - "logs:DescribeLogGroups"
+            Resource:
+              - "arn:aws:logs:us-east-1:365339066021:log-group:*"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:365339066021:dbuser:prx-06c686a70a01d8ece/*"
+          - Effect: Allow
+            Action:
+              - "events:PutEvents"
+            Resource:
+              - "arn:aws:events:us-east-1:365339066021:event-bus/default"
+          - Effect: Allow
+            Action:
+              - "s3:ListBucket"
+              - "s3:PutObject"
+              - "s3:GetObject"
+            Resource:
+              - "arn:aws:s3:::antecipacao-pagador-prod"
+              - "arn:aws:s3:::antecipacao-pagador-prod/*"
+              - "arn:aws:s3:::sftp-antecipacao-prod"
+              - "arn:aws:s3:::sftp-antecipacao-prod/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "arn:aws:secretsmanager:us-east-1:365339066021:secret:/antecipacao/database/rds-proxy*"
+              - "arn:aws:secretsmanager:us-east-1:365339066021:secret:/antecipacao/daily-report-config*"
+              - "arn:aws:secretsmanager:us-east-1:365339066021:secret:/sftp/vibra*"
+    step_functions: []
+    custom_sg:
+      - name: nfe-receptor
+        rules: []
+        tags: []
+      - name: payment-processor
+        rules: []
+        tags: []
+      - name: daily-report
+        rules: []
+        tags: []
+    lambdas: []
+    lambda_config:
+      trigger:
+        - name: nfe-receptor-prod-payNfe-eventbridge-trigger
+          resource: eventbridge
+          lambda_name: nfe-receptor-prd-payNfe
+          rule_name: nfe-receptor-prod-new-nfe-rule
+        - name: payment-processor-prod-processPayment-eventbridge-trigger
+          resource: eventbridge
+          lambda_name: payment-processor-prd-processPayment
+          rule_name: payment-processor-prod-payment-voucher-included-rule
+        - name: nfe-receptor-prod-getRemittanceFile-eventbridge-trigger
+          resource: eventbridge
+          lambda_name: nfe-receptor-prd-getRemittanceFile
+          rule_name: nfe-receptor-new-remittance-file-rule
+        - name: report-prod-dailyReport-eventbridge-trigger
+          resource: eventbridge
+          lambda_name: report-prd-dailyReport
+          rule_name: report-prod-dailyReport-rule
+        - name: report-prod-vibraReport-eventbridge-trigger
+          resource: eventbridge
+          lambda_name: report-prd-vibraReport
+          rule_name: report-prod-vibraReport-rule
+        - name: nfe-receptor-prd-checkNfeSentForPayment-eventbridge-trigger
+          resource: eventbridge
+          lambda_name: nfe-receptor-prd-checkNfeSentForPayment
+          rule_name: nfe-receptor-prd-checkNfeSentForPayment-rule
+      policy: []
+    event_hub:
+      enabled: false
+    event_bridge: []
+    eventbridge:
+      rules:
+        nfe-receptor-prod-new-nfe:
+          description: "Evento para trigger da lambda nfe-receptor-payNfe"
+          event_pattern:
+            source:
+              - nfe-receptor-enveloper
+            detail-type:
+              - new-nfe
+          enabled: ENABLED
+        payment-processor-prod-payment-voucher-included:
+          description: "Evento para notificar lambda payment-processor-prod que um comprovante de pagamento de NFe foi incluido no bucket"
+          event_pattern:
+            source:
+              - nfe-payment-processor
+            detail-type:
+              - payment-voucher-included
+          enabled: ENABLED
+        nfe-receptor-new-remittance-file:
+          description: ""
+          event_pattern:
+            source:
+              - aws.s3
+            detail-type:
+              - Object Created
+            detail:
+              bucket:
+                name:
+                  - sftp-antecipacao-prod
+          enabled: ENABLED
+        report-prod-vibraReport:
+          description: ""
+          schedule_expression: "cron(*/10 * ? * * *)"
+          enabled: ENABLED
+        report-prod-dailyReport:
+          description: ""
+          schedule_expression: "cron(*/10 * ? * * *)"
+          enabled: ENABLED
+        nfe-receptor-prd-checkNfeSentForPayment:
+          description: "Monita o bucket antecipacao-data pra verificar se há notas a serem enviadas para ORRAM"
+          schedule_expression: "rate(10 minutes)"
+          enabled: ENABLED
+      targets:
+        nfe-receptor-prod-new-nfe:
+          - name: new-nfe
+            arn: arn:aws:logs:us-east-1:365339066021:log-group:/aws/events/new-nfe
+          - name: nfe-receptor-prod-payNfe
+            arn: arn:aws:lambda:us-east-1:365339066021:function:nfe-receptor-prd-payNfe
+            allow_invokefunction: true
+        payment-processor-prod-payment-voucher-included:
+          - name: payment-voucher-included
+            arn: arn:aws:logs:us-east-1:365339066021:log-group:/aws/events/payment-voucher-included
+          - name: payment-processor-prod-processPayment
+            arn: arn:aws:lambda:us-east-1:365339066021:function:payment-processor-prd-processPayment
+        nfe-receptor-new-remittance-file:
+          - name: new-remittance-file
+            arn: arn:aws:logs:us-east-1:365339066021:log-group:/aws/events/new-remittance-file
+          - name: nfe-receptor-prod-getRemittanceFile
+            arn: arn:aws:lambda:us-east-1:365339066021:function:nfe-receptor-prd-getRemittanceFile
+        report-prod-vibraReport: 
+          - name: cron-vibraReport
+            arn: arn:aws:lambda:us-east-1:365339066021:function:report-prd-vibraReport
+            input:
+              job: cron-by-rate
+          - name: vibra-report
+            arn: arn:aws:logs:us-east-1:365339066021:log-group:/aws/events/vibra-report
+        report-prod-dailyReport: 
+          - name: cron-dailyReport
+            arn: arn:aws:lambda:us-east-1:365339066021:function:report-prd-dailyReport
+            input:
+              job: cron-by-rate
+          - name: daily-report
+            arn: arn:aws:logs:us-east-1:365339066021:log-group:/aws/events/daily-report
+        nfe-receptor-prd-checkNfeSentForPayment:
+          - name: cron-checkNfeSentForPayment
+            arn: arn:aws:lambda:us-east-1:365339066021:function:nfe-receptor-prd-checkNfeSentForPayment
+            input:
+              job: cron-by-rate
+    sqs: []
+    ssm:
+      strings: {}
+      secured_strings: []
+    secrets: []

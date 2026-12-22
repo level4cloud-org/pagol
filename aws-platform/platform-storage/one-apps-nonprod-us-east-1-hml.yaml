@@ -1,0 +1,775 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  apps-nonprod-us-east-1-hml:
+    aws_region: us-east-1
+    aws_account_id: "136587780966"
+    org_name: pagol # Name of this organization (slug)
+    org_id: "o-8ecwon9a3k"
+    account_name: apps
+    environment_name: hml
+    account_alias: false # Create account alias using account_name as value
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    redis_create_custom_kms:
+      enabled: true
+    sqs_kms_policies:
+      - Effect: Allow
+        Action:
+          - "kms:*"
+        Resource: "*"      
+        Principal:
+          AWS: "arn:aws:iam::136587780966:root"
+      - Effect: Allow
+        Action:
+          - "kms:Encrypt*"
+          - "kms:Decrypt*"
+          - "kms:ReEncrypt*"
+          - "kms:GenerateDataKey*"
+          - "kms:Describe*"
+        Resource: "*"      
+        Principal:
+          Service: "sns.amazonaws.com"
+        Condition:
+          ArnEquals:
+            aws:SourceArn: arn:aws:sns:us-east-1:839318532592:hml-sns-event-hub
+    sqs:
+      - name: loyalty-motor
+        sns_subscribers: 
+          - arn:aws:sns:us-east-1:839318532592:hml-sns-event-hub
+        policy:
+          enabled: true
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service: "sns.amazonaws.com"
+              Action:
+                - "SQS:SendMessage"
+              Resource: "arn:aws:sqs:us-east-1:136587780966:loyalty-motor"
+              Condition:
+                ArnEquals:
+                  aws:SourceArn: "arn:aws:sns:us-east-1:839318532592:hml-sns-event-hub"
+        sqs_dlq:
+          enabled: false         
+      # - name: loyalty-motor-blue  
+      #   sns_subscribers: 
+      #     - arn:aws:sns:us-east-1:839318532592:hml-blue-sns-event-hub
+      #   policy:
+      #     enabled: true
+      #     Statement:
+      #       - Effect: Allow
+      #         Principal:
+      #           Service: "sns.amazonaws.com"
+      #         Action:
+      #           - "SQS:SendMessage"
+      #         Resource: "arn:aws:sqs:us-east-1:136587780966:loyalty-motor-blue"
+      #         Condition:
+      #           ArnEquals:
+      #             aws:SourceArn: "arn:aws:sns:us-east-1:839318532592:hml-blue-sns-event-hub" 
+      #   sqs_dlq:
+      #     enabled: false  
+      - name: PIX_NOTIFICATIONS_DEAD_LETTER_QUEUE
+        sns_subscribers: []
+        policy:
+          enabled: false
+          Statement: []
+        sqs_dlq:
+          enabled: false
+      - name: PIX_NOTIFICATIONS_QUEUE
+        sns_subscribers: []
+        policy:
+          enabled: false
+          Statement: []
+        sqs_dlq:
+          enabled: true
+          deadLetterTargetArn: "arn:aws:sqs:us-east-1:136587780966:PIX_NOTIFICATIONS_DEAD_LETTER_QUEUE"
+          maxReceiveCount: 5
+      - name: PIX_CALLBACKS_DEAD_LETTER_QUEUE
+        sns_subscribers: []
+        policy:
+          enabled: false
+          Statement: []
+        sqs_dlq:
+          enabled: false
+      - name: PIX_CALLBACKS_QUEUE
+        sns_subscribers: []
+        policy:
+          enabled: false
+          Statement: []
+        sqs_dlq:
+          enabled: true
+          deadLetterTargetArn: "arn:aws:sqs:us-east-1:136587780966:PIX_CALLBACKS_DEAD_LETTER_QUEUE"
+          maxReceiveCount: 5
+      - name: PIX_CALLBACKS_DEAD_LETTER_QUEUE.fifo
+        fifo: true
+        sns_subscribers: []
+        policy:
+          enabled: false
+          Statement: []
+        sqs_dlq:
+          enabled: false
+      - name: PIX_CALLBACKS_QUEUE.fifo
+        fifo: true
+        sns_subscribers: []
+        policy:
+          enabled: false
+          Statement: []
+        sqs_dlq:
+          enabled: true
+          deadLetterTargetArn: "arn:aws:sqs:us-east-1:136587780966:PIX_CALLBACKS_DEAD_LETTER_QUEUE.fifo"
+          maxReceiveCount: 5
+      - name: freshdesk-contacts-queue
+        sns_subscribers: 
+          - arn:aws:sns:us-east-1:839318532592:hml-sns-event-hub
+        policy:
+          enabled: true
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service: "sns.amazonaws.com"
+              Action:
+                - "SQS:SendMessage"
+              Resource: "arn:aws:sqs:us-east-1:136587780966:freshdesk-contacts-queue"
+              Condition:
+                ArnEquals:
+                  aws:SourceArn: "arn:aws:sns:us-east-1:839318532592:hml-sns-event-hub"
+        sqs_dlq:
+          enabled: false
+      - name: SaveLogs
+        sns_subscribers: []
+        policy:
+          enabled: true
+          Statement:
+            - Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::136587780966:root"
+              Action:
+                - "SQS:*"
+              Resource: "arn:aws:sqs:us-east-1:136587780966:SaveLogs"
+        sqs_dlq:
+          enabled: false
+      - name: payment-sqs-queue
+        VisibilityTimeout: 900
+        lambda_trigger:
+          enabled: true
+          lambda_function_name: "payments-hml-paymentProcessing"
+        sns_subscribers: []
+        policy:
+          enabled: false
+          Statement: []
+        sqs_dlq:
+          enabled: true
+          deadLetterTargetArn: "arn:aws:sqs:us-east-1:136587780966:payment-dead-letter-queue"
+          maxReceiveCount: 5
+      - name: payment-dead-letter-queue
+        sns_subscribers: []
+        policy:
+          enabled: false
+          Statement: []
+        sqs_dlq:
+          enabled: false
+      - name: open-finance-payment
+        sns_subscribers: []
+        policy:
+          enabled: true
+          Statement:
+            - Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::136587780966:root"
+              Action:
+                - "SQS:*"
+              Resource: "arn:aws:sqs:us-east-1:136587780966:open-finance-payment"
+        sqs_dlq:
+          enabled: false
+      - name: retroativo-conciliacao.fifo
+        fifo: true
+        sns_subscribers: []
+        policy:
+          enabled: false
+          Statement: []
+        sqs_dlq:
+          enabled: false
+      - name: payment_Order_Schedule.fifo
+        fifo: true
+        VisibilityTimeout: 120
+        ContentBasedDeduplication: true
+        lambda_trigger:
+          enabled: true
+          lambda_function_name: pix-payments-hml-jobConsumerPaymentOrder
+        sns_subscribers: []
+        policy:
+          enabled: false
+          Statement: []
+        sqs_dlq:
+          enabled: false
+    redis:
+      - name: apps
+        port: 6379
+        engine: redis
+        preferred_cache_cluster_azs: []
+        node_type: cache.t2.micro
+        parameter_group_name: default.redis6.x
+        family: redis6.x
+        custom_parameter_group_name:
+          enabled: true
+          parameters:
+            - name: acllog-max-len
+              value: 128
+        auto_minor_version_upgrade: false
+        automatic_failover_enabled: false
+        description: Redis for qatools     
+        engine_version: 6.x
+        apply_immediately: true
+        at_rest_encryption_enabled: true
+        transit_encryption_enabled: false
+        auth_token: false
+        multi_az_enabled: false
+        snapshot_retention_limit: 1
+        snapshot_window:  01:00-02:00
+        ingress_cidr_blocks:
+          - 10.27.0.0/16
+        ingress_security_groups_tags:
+           - Name: ecs-hml-apps-nodes
+          #  - Name: ecs-hml-apps-blue-nodes
+    dynamodb: 
+      - name: pagol_miles_yield_rules_table        
+        billing_mode: PROVISIONED
+        read_capacity: 20   
+        write_capacity: 20
+        hash_key: processId
+        range_key: day
+        ttl: false
+        autoscale:
+          enabled: true
+          min: 20
+          max: 2000
+          target: 70          
+        attribute:
+          - name: processId
+            type: S
+          - name: day
+            type: S                                                           
+      - name: pagol_miles_yield_exception_days_table
+        billing_mode: PROVISIONED
+        read_capacity: 20   
+        write_capacity: 20
+        hash_key: date
+        range_key: null
+        ttl: false
+        autoscale:
+          enabled: true
+          min: 20
+          max: 2000      
+          target: 70            
+        attribute:
+          - name: date
+            type: S      
+      - name: pagol_miles_yield_journey_table
+        billing_mode: PROVISIONED
+        read_capacity: 20   
+        write_capacity: 20
+        hash_key: processId
+        range_key: timestamp
+        ttl: false
+        autoscale:
+          enabled: true
+          min: 20
+          max: 2000        
+          target: 70
+        attribute:
+          - name: processId
+            type: S
+          - name: timestamp
+            type: S  
+      - name: pagol_miles_yield_exception_execution_table
+        billing_mode: PROVISIONED
+        read_capacity: 20   
+        write_capacity: 20
+        hash_key: eventDateKey
+        range_key: processId
+        ttl: false
+        autoscale:
+          enabled: true
+          min: 20
+          max: 2000        
+          target: 70
+        attribute:
+          - name: eventDateKey
+            type: S
+          - name: processId
+            type: S  
+      - name: pagol-datalake
+        billing_mode: PROVISIONED
+        read_capacity: 5   
+        write_capacity: 5
+        hash_key: table
+        range_key: database
+        ttl: false
+        autoscale:
+          enabled: false
+          min: 20
+          max: 2000        
+          target: 70
+        attribute:
+          - name: table
+            type: S
+          - name: database
+            type: S  
+      - name: pagol-datalake-cluster
+        billing_mode: PROVISIONED
+        read_capacity: 5   
+        write_capacity: 5
+        hash_key: business_unit
+        range_key: ""
+        ttl: false
+        autoscale:
+          enabled: false
+          min: 20
+          max: 2000        
+          target: 70
+        attribute:
+          - name: business_unit
+            type: S 
+      - name: pagol-saldo-gera-milhas
+        billing_mode: PROVISIONED
+        read_capacity: 1   
+        write_capacity: 1
+        hash_key: cpf
+        range_key: date_processing
+        ttl: false
+        autoscale:
+          enabled: true
+          min: 1
+          max: 100        
+          target: 70
+        attribute:
+          - name: cpf
+            type: S
+          - name: date_processing
+            type: S                
+      - name: pagol-balancemonitor-accounts
+        billing_mode: PAY_PER_REQUEST
+        # read_capacity: 1   
+        # write_capacity: 1
+        hash_key: account_number
+        ttl: false
+        autoscale:
+          enabled: true
+          min: 1
+          max: 100        
+          target: 70
+        attribute:
+          - name: account_number 
+            type: "N" 
+      - name: pagol-balancemonitor-contacts
+        billing_mode: PAY_PER_REQUEST
+        # read_capacity: 1   
+        # write_capacity: 1
+        hash_key: phone_number
+        ttl: false
+        autoscale:
+          enabled: true
+          min: 1
+          max: 100        
+          target: 70
+        attribute:
+          - name: phone_number
+            type: S                            
+      - name: pagol-open-finance-idempotency-table
+        billing_mode: PAY_PER_REQUEST
+        # read_capacity: 1
+        # write_capacity: 1
+        hash_key: idempotencyKey
+        range_key: expirationTimestamp
+        ttl: true
+        autoscale:
+          enabled: false
+          min: 1
+          max: 100
+          target: 70
+        attribute:
+          - name: idempotencyKey
+            type: S
+          - name: expirationTimestamp
+            type: 'N'
+      # - name: loyalty-miles-yield-exceptions-days
+      #   billing_mode: PROVISIONED
+      #   read_capacity: 5
+      #   write_capacity: 5
+      #   attribute: 
+      #   autoscale: yes
+      # - name: loyalty-miles-yield-rules
+      #   billing_mode: PROVISIONED
+      #   read_capacity: 5
+      #   write_capacity: 5
+      #   attribute: 
+      #   autoscale: yes
+      # - name: loyalty-miles-yield-journey
+      #   billing_mode: PROVISIONED
+      #   read_capacity: 5
+      #   write_capacity: 5
+      #   attribute: 
+      #   autoscale: yes
+    s3: 
+      - bucket: loyalty-miles-yield-input-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies:
+          - Effect: Allow
+            Principal:
+              AWS: "136587780966"
+            Action:
+              - "S3:*"
+            Resource: 
+              - "arn:aws:s3:::loyalty-miles-yield-input-hml"
+              - "arn:aws:s3:::loyalty-miles-yield-input-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: loyalty-miles-yield-output-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "136587780966"
+            Action:
+              - "S3:*"
+            Resource: 
+              - "arn:aws:s3:::loyalty-miles-yield-output-hml"
+              - "arn:aws:s3:::loyalty-miles-yield-output-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: miles-emr-s3-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "136587780966"
+            Action:
+              - "S3:*"
+            Resource: 
+              - "arn:aws:s3:::miles-emr-s3-hml"
+              - "arn:aws:s3:::miles-emr-s3-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: reports-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "136587780966"
+            Action:
+              - "S3:*"
+            Resource: 
+              - "arn:aws:s3:::reports-hml"
+              - "arn:aws:s3:::reports-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: update-names-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "136587780966"
+            Action:
+              - "S3:*"
+            Resource: 
+              - "arn:aws:s3:::update-names-hml"
+              - "arn:aws:s3:::update-names-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: aws-s3-pagol-datalake-analytics-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: false
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: []
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: aws-s3-pagol-datalake-artefatos-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: false
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: []
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: aws-s3-pagol-datalake-log-hml
+        acl: private
+        object_ownership: ObjectWriter
+        versioning_enabled: false
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: []
+        public_access_block:
+          block_public_acls: false
+          block_public_policy: false
+          ignore_public_acls: false
+          restrict_public_buckets: false
+      - bucket: aws-s3-pagol-datalake-raw-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: false
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: []
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: aws-s3-pagol-datalake-refined-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: false
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: []
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true  
+      - bucket: aws-s3-pagol-datalake-stage-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: false
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: []
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: sftp-crm-cobranca-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "262237450766"
+            Action:
+              - "S3:*"
+            Resource: 
+              - "arn:aws:s3:::sftp-crm-cobranca-hml"
+              - "arn:aws:s3:::sftp-crm-cobranca-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true                  
+      - bucket: aws-s3-pagol-datalake-balancemonitor-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: false
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: []
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+    emr: 
+      - name: miles
+        description: miles emr
+        release_label: emr-6.7.0             
+        type: Spark
+        initial_capacity_type: Executor
+        worker_count: 1
+        worker_configuration_cpu: 4 vCPU
+        worker_configuration_disk: 30 GB
+        worker_configuration_memory: 10 GB
+        maximum_capacity_cpu: 16 vCPU
+        maximum_capacity_disk: 120 GB
+        maximum_capacity_memory: 40 GB
+        auto_start_configuration_enabled: true
+        auto_stop_configuration_auto_stop_configuration: true
+        auto_stop_configuration_idle_timeout_minutes: 15
+        policy:
+          - Effect: Allow
+            Action:
+              - "s3:GetObject"
+              - "s3:ListBucket"
+            Resource: 
+              - "arn:aws:s3:::*.elasticmapreduce"
+              - "arn:aws:s3:::*.elasticmapreduce/*"
+
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:DescribeKey"
+              - "kms:Encrypt"    
+              - "kms:GenerateDataKey"
+            Resource:
+              - arn:aws:kms:us-east-1:136587780966:key/47cc1cd4-8e45-4f67-8c4e-3ea7acdf1b72
+              - arn:aws:kms:us-east-1:136587780966:key/eaf48e14-77e2-442f-88fd-4ee6327f37d2
+          - Effect: Allow
+            Action:
+              - "s3:PutObject"
+              - "s3:GetObject"
+              - "s3:ListBucket"
+              - "s3:DeleteObject"
+            Resource: 
+              - "arn:aws:s3:::loyalty-miles-yield-input-hml/*"
+              - "arn:aws:s3:::loyalty-miles-yield-input-hml"
+              - "arn:aws:s3:::loyalty-miles-yield-output-hml/*"
+              - "arn:aws:s3:::loyalty-miles-yield-output-hml"
+              - "arn:aws:s3:::miles-emr-s3-hml"
+              - "arn:aws:s3:::miles-emr-s3-hml/*"
+          - Effect: Allow
+            Action:
+              - "dynamodb:*"
+            Resource:
+              - "arn:aws:dynamodb:us-east-1:136587780966:table/pagol_miles_yield_exception_days_table"
+              - "arn:aws:dynamodb:us-east-1:136587780966:table/pagol_miles_yield_journey_table"
+              - "arn:aws:dynamodb:us-east-1:136587780966:table/pagol_miles_yield_rules_table"
+              - "arn:aws:dynamodb:us-east-1:136587780966:table/pagol_miles_yield_exception_execution_table"
+      - name: report-services
+        description: report-services emr
+        release_label: emr-6.7.0             
+        type: Spark
+        initial_capacity_type: Executor
+        worker_count: 1
+        worker_configuration_cpu: 4 vCPU
+        worker_configuration_disk: 30 GB
+        worker_configuration_memory: 10 GB
+        maximum_capacity_cpu: 16 vCPU
+        maximum_capacity_disk: 120 GB
+        maximum_capacity_memory: 40 GB
+        auto_start_configuration_enabled: true
+        auto_stop_configuration_auto_stop_configuration: true
+        auto_stop_configuration_idle_timeout_minutes: 15
+        policy:
+          - Effect: Allow
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::reports-hml"
+          - Effect: Allow
+            Action:
+              - "s3:PutObject"
+              - "s3:GetObject"
+              - "s3:ListBucket"
+              - "s3:DeleteObject"
+            Resource: 
+              - "arn:aws:s3:::reports-hml"
+              - "arn:aws:s3:::reports-hml/*"
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:DescribeKey"
+              - "kms:Encrypt"    
+              - "kms:GenerateDataKey"
+            Resource:
+              - arn:aws:kms:us-east-1:136587780966:key/eaf48e14-77e2-442f-88fd-4ee6327f37d2
+          - Effect: Allow
+            Action:
+              - "ec2:*"
+            Resource: 
+              - "arn:aws:ec2:us-east-1:934385601246:instance/i-0703820e5360bc100"
+          - Effect: Allow
+            Action:
+              - "rds:*"
+            Resource: 
+              - "arn:aws:rds:us-east-1:355430234621:db:hml-bankeiro"
+              - "arn:aws:rds:us-east-1:355430234621:db:hml-bankeiroReplication"
+    opensearch: []
+    rds_proxy:
+      - name: loyalty-rds-proxy # Proxy name
+        debug_logging: false 
+        engine_family: "POSTGRESQL"
+        engine: "aurora-postgresql"
+        # db_instance_identifier: hml-loyalty
+        db_cluster_identifier: hml-loyalty-aurora
+        iam_auth: true # require or disallow IAM authentication for connections to the proxy
+        allow_cidrs: ["10.27.0.0/16","10.50.0.0/16"] # Allow CIDRs connect to db proxy
+        allow_security_groups: ["sg-09bbf045df361b94d"] # Allow security groups connect to db proxy
+        target_db_security_groups: ["sg-0ce9cd75e7edbb416"] # Allow DB Proxy to connect to DB
+        secrets: # keys with USERNAME and PASSWORD from DB for proxy connection to DB. This is for DB Proxy consuming
+          - username: master
+            arn: arn:aws:secretsmanager:us-east-1:136587780966:secret:/rds/hml-loyalty-aurora-Vuv15I
+            kms_key_id: b512107c-6460-4fb4-b0b2-768f1dbe04a6
+            external_consuming_secret_path: /loyalty/database # Based on the username provided, a new secret will be created for *external consuming* (not db proxy)
+        endpoints: []
+          # - name: loyalty-rds-proxy-read-write-endpoint
+          #   target_role: READ_WRITE or READ_ONLY
+      - name: credito-rds-proxy # Proxy name
+        debug_logging: false 
+        engine_family: "POSTGRESQL"
+        engine: aurora-postgresql
+        db_cluster_identifier: hml-credito
+        port: 5432 # DB Port
+        iam_auth: true # require or disallow IAM authentication for connections to the proxy
+        allow_cidrs: ["10.27.0.0/16", "10.47.0.0/16", "10.50.0.0/16"] # Allow CIDRs connect to db proxy
+        allow_security_groups: [] # Allow security groups connect to db proxy
+        target_db_security_groups: ["sg-069d0fac5fbda0cc1"] # Allow DB Proxy to connect to DB
+        secrets: # keys with USERNAME and PASSWORD from DB for proxy connection to DB. This is for DB Proxy consuming
+          - username: master
+            arn: arn:aws:secretsmanager:us-east-1:136587780966:secret:/credito/rds-lh1pdo
+            kms_key_id: b512107c-6460-4fb4-b0b2-768f1dbe04a6
+            external_consuming_secret_path: /credito/database # Based on the username provided, a new secret will be created for *external consuming* (not db proxy)
+        endpoints: []
+        

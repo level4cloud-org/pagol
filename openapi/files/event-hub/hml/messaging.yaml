@@ -1,0 +1,83 @@
+openapi: 3.0.0
+info:
+  title: api-event-hub/hml/messaging
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+paths:
+  /send_push_notification:
+    post:
+      summary: Sends a push notification
+      requestBody:
+        description: Push notification details
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendPushNotificationRequest"
+      responses:
+        '200':
+          description: Successful operation
+        '400':
+          description: Invalid request body
+        '500':
+          description: Internal server error
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "send_push_notification", "EventBusName": "hml-hub-bus", "Source": "hml.miles.money.converter"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+  
+
+components:
+  schemas:
+    SendPushNotificationRequest:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+          required:
+            - date
+            - origin
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+            service_id:
+              type: string
+            cpf:
+              type: string
+          required:
+            - id
+            - service_id
+            - cpf
+        notification:
+          type: object
+          properties:
+            title:
+              type: string
+            body:
+              type: string
+          required:
+            - title
+            - body

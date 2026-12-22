@@ -1,0 +1,21 @@
+spring.datasource.driver-class-name: oracle.jdbc.driver.OracleDriver
+spring.datasource.url: jdbc:oracle:thin:@10.148.118.123:1521:matera
+spring.datasource.username: sdbanco
+spring.datasource.password: {{SECRET1}}
+
+#
+# Envio de notificações
+#
+
+application.queue.addressing-received-queue: pagol-mp-prod-addressing-received-queue
+application.queue.addressing-send-notification-queue: pagol-mp-prod-addressing-send-notification-queue
+application.queue.addressing-send-notification-dead-queue: pagol-mp-prod-addressing-send-notification-dead-queue
+application.queue.addressing-send-notification-fatal-queue: pagol-mp-prod-addressing-send-notification-fatal-queue
+
+# #
+# # url para envio de notificações de Callbacks
+# #
+application.callback-notification-service-url.endpoints[0].label: MP
+application.callback-notification-service-url.endpoints[0].url: https://pix-callbacks.apps.pagol.com.br/v1/webhook
+application.callback-notification-service-url.endpoints[0].apikey.header-name: Api-Access-Key
+application.callback-notification-service-url.endpoints[0].apikey.header-value: {{SECRET2}}

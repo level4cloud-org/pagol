@@ -1,0 +1,129 @@
+application:
+  celcoin:
+    baseUrl: ${URL_CELLCOIN:https://sandbox.openfinance.celcoin.dev/}
+  request-audit-log:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: '*'
+        exclude:
+        - shutdown
+        - heapdump
+  endpoint:
+    health:
+      show-details: when-authorized
+    env:
+      keys-to-sanitize:
+      - password
+      - secret
+      - key
+      - token
+      - .credentials.
+      - sun.java.command
+      - EASTER_ID
+  metrics:
+    export:
+      elastic:
+        enabled: false
+      prometheus:
+        enabled: true
+    endpoint:
+      metrics:
+        enabled: false
+      prometheus:
+        enabled: true
+
+spring:
+  application:
+    name: IntegrationCelcoin
+  jmx:
+    enabled: false
+  sleuth:
+    sampler:
+      probability: 1.0
+    web:
+      exception-logging-filter-enabled: false
+  jpa:
+    open-in-view: false
+    hibernate:
+     naming:
+      physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+  liquibase:
+    change-log: classpath:/db/changelog/databaseChangelog.xml
+    database-change-log-table: CELCOIN_CHANGELOG
+    database-change-log-lock-table: CELCOIN_CHANGELOG_LOCK
+  cloud:
+    kubernetes:
+      enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${application.keycloak.url}/auth/realms/${application.keycloak.realm}/protocol/openid-connect/certs
+      client:
+        registration:
+          celcoin-auth:
+            client-id: ${CELCOIN_SPRING_SECURITY_CLIENT_ID:41b44ab9a56440.teste.celcoinapi.v5}
+            client-secret: ${CELCOIN_SPRING_SECURITY_CLIENT_SECRET:e9d15cde33024c1494de7480e69b7a18c09d7cd25a8446839b3be82a56a044a3}
+            authorization-grant-type: client_credentials
+            client-authentication-method: post
+            user-info-authentication-method: form
+        provider:
+          celcoin-auth:
+            token-uri: ${CELCOIN_SPRING_SECURITY_PROVIDER_URL_TOKEN:https://sandbox.openfinance.celcoin.dev/v5/token}
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+info:
+  app:
+    name: '@project.name@'
+    description: '@project.description@'
+    version: '@project.version@'
+logging:
+  level:
+    com:
+      matera: ${APP_DEBUG_MODE:DEBUG}
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: ${FEIGN_CONNECT_TIMEOUT_MILLISECONDS:10000}
+        readTimeout: ${FEIGN_READ_TIMEOUT_MILLISECONDS:10000}
+
+actuator:
+  username: ${application.actuator.username:#{null}}
+  password: ${application.actuator.password:#{null}}
+  openEndpoints: ${application.actuator.openEndpoints:/health}
+
+logging.file.name: ${user.home}/logs/integration-payments-celcoin.log
+
+
+#Configurations used for development only
+application.keycloak.url: http://localhost:48092
+application.keycloak.realm: Matera
+
+spring.datasource.url: jdbc:mysql://pagol-mp-hml-database-celcoin.cluster-coksjybpywlq.us-east-1.rds.amazonaws.com:3306/celcoin?createDatabaseIfNotExist=true&serverTimezone=UTC
+spring.datasource.username: celcoin
+spring.datasource.password: "{d7ec1658-df7f-4199-bca2-be61d55b5aad}"
+spring.datasource.driver-class-name: com.mysql.cj.jdbc.Driver
+spring.datasource.initialization-mode: always
+spring.batch.jdbc.initialize-schema: always
+spring.jpa.show-sql: false
+spring.jpa.hibernate.ddl-auto: update
+
+
+#
+# Logging
+#
+#logging.level.org.springframework.cloud.config.client: ERROR
+logging.level.com.hazelcast: DEBUG
+logging.level.org.springframework.cloud.config.client: DEBUG
+logging.level.org.springframework.aop.framework.Cglib2AopProxy: DEBUG
+logging.level.com.matera.payments: DEBUG
+logging.level.org.apache.coyote.http11: DEBUG

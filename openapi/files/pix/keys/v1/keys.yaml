@@ -1,0 +1,1236 @@
+openapi: 3.0.0
+info:
+  title: pix-keys
+  version: 1.0.0
+tags:
+  - name: Keys > Create
+  - name: Keys > Query
+  - name: Keys > Query Details
+  - name: Keys > Portability
+  - name: Keys > Delete
+  - name: Keys > Callbacks
+paths:
+  /pix/keys:
+    post:
+      tags:
+        - Keys > Create
+      summary: 1. Create Pix Key
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/createPixKeyBody'
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '57'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 13:38:10 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                key: '57408213473'
+                type: TAX_ID
+                status: CREATING
+        '400':
+          description: Bad Request
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '134'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 14:11:10 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                example-0:
+                  summary: Erro de limite para criar novas chaves excedido
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: LIMIT_TO_CREATE_NEW_PIX_KEY_EXCEEDED
+                example-1:
+                  summary: Erro de chave pix jÃ¡ cadastrada
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: KEY_PIX_ALREADY_EXISTS
+                example-2:
+                  summary: Erro de chave pix TAX ID existente em outra IF
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: PIX_KEY_CREATION_NOT_ALLOWED
+                example-3:
+                  summary: Erro de conta nÃ£o encontrada
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: ACCOUNT_NOT_FOUND
+                example-4:
+                  summary: Erro de conta pagamento nÃ£o encontrada
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: PAYMENT_ACCOUNT_NOT_FOUND
+                example-5:
+                  summary: Erro de conta sem estar ilimitada
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: ACCOUNT_IS_NOT_UNLIMITED
+                example-6:
+                  summary: Erro de tipo de conta pagamento nÃ£o aceitÃ¡vel
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: PAYMENT_ACCOUNT_WITH_UNACCEPTABLE_TYPE
+                example-7:
+                  summary: Erro de status de conta pagamento nÃ£o aceitÃ¡vel
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: PAYMENT_ACCOUNT_WITH_UNACCEPTABLE_STATUS
+                example-8:
+                  summary: Erro de tipo da conta pagamento no corebank nÃ£o aceitÃ¡vel
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: PAYMENT_ACCOUNT_WITH_UNACCEPTABLE_COREBANK_TYPE
+        '460':
+          description: unknown
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '188'
+            Date:
+              schema:
+                type: string
+                example: Mon, 11 Sep 2023 14:06:41 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                data:
+                  error_code: 460
+                  <ENV>eloper_message: FUNCIONALIDADE INDISPONIVEL
+                  user_message: ServiÃ§o indisponÃ­vel
+                  created_at: '2023-09-11T14:06:41.218Z'
+                  origin: pix-keys
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-createKey/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+    get:
+      tags:
+        - Keys > Query
+      summary: Get all keys account
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '210'
+            accept-ranges:
+              schema:
+                type: string
+                example: bytes
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 19:00:50 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                listKeys:
+                  - key: 5db80150-d433-4783-8c4c-6cc863db4dc9
+                    status: ACTIVE
+                    type: EVP
+                canRegisterNewKeys: true
+                numberOfRegisteredKeys: 1
+                typesOfKeysAccountCanRegister:
+                  - TAX_ID
+                  - EMAIL
+                  - PHONE
+                  - EVP
+        '400':
+          description: Bad Request
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '136'
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 18:56:51 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                example-0:
+                  summary: Erro movimentaÃ§Ã£o da conta inativa
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: PAYMENT_ACCOUNT_WITH_INACTIVE_MOVEMENT
+                example-1:
+                  summary: Erro de cash-out bloqueado no backoffice
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: ACCOUNT_WITH_LOCK
+                example-2:
+                  summary: Erro de conta sem estar ilimitada
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: ACCOUNT_IS_NOT_UNLIMITED
+        '460':
+          description: unknown
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '188'
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 18:58:43 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                data:
+                  error_code: 460
+                  <ENV>eloper_message: FUNCIONALIDADE INDISPONIVEL
+                  user_message: ServiÃ§o indisponÃ­vel
+                  created_at: '2023-09-04T18:58:43.474Z'
+                  origin: pix-keys
+        '500':
+          description: Internal Server Error
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '106'
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 18:45:41 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                error: InternalServerError
+                message: Houve um erro interno no servidor, tente novamente mais tarde.
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-getAllKeysAccount/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+  /pix/keys/{alias}/validate-ownership:
+    post:
+      tags:
+        - Keys > Create
+      summary: Validate Data Ownership
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/validateDataOwnershipBody'
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: alias
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-validateOwnershipKey/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+  /pix/keys/send-ownership-validation-code:
+    post:
+      tags:
+        - Keys > Create
+      summary: Send Validation Code To Data
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/sendOwnershipValidationCodeBody'
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-sendOwnershipValidationCode/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+  /pix/key/{alias}:
+    delete:
+      tags:
+        - Keys > Delete
+      summary: Delete One Key
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: alias
+          in: path
+          schema:
+            type: string
+          required: true
+          example: '{{pixKey}}'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/deletePixKeyBody'
+      responses:
+        '204':
+          description: No Content
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
+          content:
+            application/json:
+              schema:
+                type: object
+              example: {}
+        '400':
+          description: Bad Request
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                example-0:
+                  summary: Erro de pin invÃ¡lido
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: INVALID_PIN
+                example-1:
+                  summary: Erro de conta sem estar ilimitada
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: ACCOUNT_IS_NOT_UNLIMITED
+                example-2:
+                  summary: Erro de conta nÃ£o encontrada
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: ACCOUNT_NOT_FOUND
+                example-3:
+                  summary: Erro de conta pagamento nÃ£o encontrada
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: PAYMENT_ACCOUNT_NOT_FOUND
+                example-4:
+                  summary: Erro de tipo de conta pagamento nÃ£o aceitÃ¡vel
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: ACCOUNT_IS_NOT_UNLIMITED
+                example-5:
+                  summary: Erro de status de conta pagamento nÃ£o aceitÃ¡vel
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: PAYMENT_ACCOUNT_WITH_UNACCEPTABLE_STATUS
+                example-6:
+                  summary: Erro de tipo da conta pagamento no corebank nÃ£o aceitÃ¡vel
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: PAYMENT_ACCOUNT_WITH_UNACCEPTABLE_COREBANK_TYPE
+                example-7:
+                  summary: Erro de chave pix nÃ£o encontrada
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: PIX_KEY_NOT_FOUND
+                example-8:
+                  summary: Erro de chave pix encontrada sem estar ativa
+                  value:
+                    error: BadRequest
+                    message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                    errorCode: PIX_KEY_IS_NOT_ACTIVE
+        '460':
+          description: unknown
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                data:
+                  error_code: 460
+                  <ENV>eloper_message: FUNCIONALIDADE INDISPONIVEL
+                  user_message: ServiÃ§o indisponÃ­vel
+                  created_at: '2023-09-11T14:06:41.218Z'
+                  origin: pix-keys
+        '500':
+          description: Internal Server Error
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                error: InternalServerError
+                message: Houve um erro interno no servidor, tente novamente mais tarde.
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-deleteKey/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+    get:
+      tags:
+        - Keys > Query
+      summary: Get one key
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: alias
+          in: path
+          schema:
+            type: string
+          required: true
+          example: '{{pixKey}}'
+      responses:
+        '200':
+          description: OK
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '210'
+            accept-ranges:
+              schema:
+                type: string
+                example: bytes
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 19:00:50 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                listKeys:
+                  - key: 5db80150-d433-4783-8c4c-6cc863db4dc9
+                    status: ACTIVE
+                    type: EVP
+                canRegisterNewKeys: true
+                numberOfRegisteredKeys: 1
+                typesOfKeysAccountCanRegister:
+                  - TAX_ID
+                  - EMAIL
+                  - PHONE
+                  - EVP
+        '400':
+          description: Bad Request
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '136'
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 18:56:51 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                error: BadRequest
+                message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                errorCode: PAYMENT_ACCOUNT_WITH_INACTIVE_MOVEMENT
+        '460':
+          description: unknown
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '188'
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 18:58:43 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                data:
+                  error_code: 460
+                  <ENV>eloper_message: FUNCIONALIDADE INDISPONIVEL
+                  user_message: ServiÃ§o indisponÃ­vel
+                  created_at: '2023-09-04T18:58:43.474Z'
+                  origin: pix-keys
+        '500':
+          description: Internal Server Error
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '106'
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 18:45:41 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                error: InternalServerError
+                message: Houve um erro interno no servidor, tente novamente mais tarde.
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-getKey/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+  /pix/keys/request-portability:
+    post:
+      tags:
+        - Portability > Request PHONE KEY portability Copy
+      summary: Request Pix Key Portability
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                key: '219988778776'
+                keyType: 'PHONE'
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successfull response
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                status: PORTABILITY_PROCESS_REQUESTED
+                expirationDate: 07/12/2022
+                bankName: BANCO S.A
+        '400':
+          description: Bad Request
+          content:
+            text/plain:
+              schema:
+                type: object
+              example:
+                error: BadRequest
+                message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                errorCode: PIX_KEY_PROCESS_DETAILS_NOT_FOUND
+        '500':
+          description: Internal Server Error
+          content:
+            text/plain:
+              schema:
+                type: object
+              example:
+                error: InternalServerError
+                message: Houve um erro interno no servidor, tente novamente mais tarde
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-createPortabilityKey/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+  /pix/key/confirm-portability:
+    post:
+      tags:
+        - Portability
+      summary: Approve Key Donation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                authenticate:
+                  pin: '123456'
+                  attempts: 3
+                key: '05997094308'
+                keyType: 'TAX_ID'
+                approve: true
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successfull response
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                status: PORTABILITY_DONATION_PROCESS_APPROVED
+                key: email@email.com
+                type: EMAIL
+                bankName: BANCO S.A
+        '400':
+          description: Bad Request
+          content:
+            text/plain:
+              schema:
+                type: object
+              example:
+                error: BadRequest
+                message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                errorCode: PIX_KEY_PROCESS_DETAILS_NOT_FOUND
+        '500':
+          description: Internal Server Error
+          content:
+            text/plain:
+              schema:
+                type: object
+              example:
+                error: InternalServerError
+                message: Houve um erro interno no servidor, tente novamente mais tarde
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-approvePortabilityKeyDonation/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+  /pix/keys/cancel-portability:
+    post:
+      tags:
+        - Portability
+      summary: Cancel Pix Key Portability Request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                authenticate:
+                  pin: '123456'
+                  attempts: 3
+                key: '05997094308'
+                keyType: TAX_ID
+                accountId: 222ab957-9fe2-4f88-aed3-954347e02620
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+        '400':
+          description: Bad Request
+          content:
+            text/plain:
+              schema:
+                type: object
+              example:
+                error: BadRequest
+                message: Ocorreu um erro ao tentar realizar a operaÃ§Ã£o.
+                errorCode: PIX_KEY_PROCESS_DETAILS_NOT_FOUND
+        '500':
+          description: Internal Server Error
+          content:
+            text/plain:
+              schema:
+                type: object
+              example:
+                error: InternalServerError
+                message: Houve um erro interno no servidor, tente novamente mais tarde
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-cancelPortabilityKey/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+  /pix/keys/callback:
+    post:
+      tags:
+        - Keys > Callbacks
+      summary: Callback Instant Payment Alias
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/callbackInstantPaymentAliasBody'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-callbackKey/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+  /pix/backoffice/account/{accountId}/keys:
+    get:
+      parameters:
+      - name: "limit"
+        in: "query"
+        required: true
+        schema:
+          type: "string"
+      - name: "sort"
+        in: "query"
+        required: true
+        schema:
+          type: "string"
+      - name: "accountId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      - name: "page"
+        in: "query"
+        required: true
+        schema:
+          type: "string"
+      - name: "orderBy"
+        in: "query"
+        required: true
+        schema:
+          type: "string"
+      security:
+      - backofficeAuthorizer: []
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-getAllKeysBackoffice/invocations"
+        httpMethod: "POST"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+    options:
+      parameters:
+      - name: "accountId"
+        in: "path"
+        required: false
+        schema:
+          type: "string"
+      responses:
+        "200":
+          description: "200 response"
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: "string"
+            Access-Control-Allow-Methods:
+              schema:
+                type: "string"
+            Access-Control-Allow-Headers:
+              schema:
+                type: "string"
+          content: {}
+      x-amazon-apigateway-integration:
+        type: "mock"
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Methods: "'OPTIONS,GET'"
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+        requestTemplates:
+          application/json: "{statusCode:200}"
+        passthroughBehavior: "when_no_match"
+        contentHandling: "CONVERT_TO_TEXT"
+  /pix/keys/request-claim:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/pixkeApiGaGYal8FQeWDjZ"
+        required: true
+      security:
+      - bearerAuth: []
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-createClaimKey/invocations"
+        passthroughBehavior: "when_no_match"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        type: "aws_proxy"
+  /pix/keys/claim-donation:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/pixkeApiGa87fTv7aE6fiA"
+        required: true
+      security:
+      - bearerAuth: []
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-approveOrDenyClaimKeyDonation/invocations"
+        passthroughBehavior: "when_no_match"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        type: "aws_proxy"
+  /pix/keys/cancel-claim:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/pixkeApiGaouCUtxfJMvJE"
+        required: true
+      security:
+      - bearerAuth: []
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-cancelClaimKey/invocations"
+        passthroughBehavior: "when_no_match"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        type: "aws_proxy"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: apiKey
+      name: Authorization
+      in: header
+      x-amazon-apigateway-authtype: custom
+      x-amazon-apigateway-authorizer:
+        authorizerUri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:custom-authorizer-<ENV>-appAuthorizer/invocations
+        authorizerCredentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        authorizerResultTtlInSeconds: 300
+        type: token
+    backofficeAuthorizer:
+      type: apiKey
+      name: Authorization
+      in: header
+      x-amazon-apigateway-authtype: "custom"
+      x-amazon-apigateway-authorizer:
+        type: "token"
+        authorizerUri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:custom-authorizer-<ENV>-backofficeAuthorizer/invocations"
+        authorizerCredentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        authorizerResultTtlInSeconds: 300
+  schemas:
+    createPixKeyBody:
+      type: object
+      properties:
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+            attempts:
+              type: integer
+        key:
+          type: string
+        keyType:
+          type: string
+          enum:
+            - TAX_ID
+            - EMAIL
+            - PHONE
+            - EVP
+      required:
+        - keyType
+    validateDataOwnershipBody:
+      type: object
+      properties:
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+            attempts:
+              type: integer
+        verificationCode:
+          type: string
+      required:
+        - authenticate
+        - verificationCode
+    sendOwnershipValidationCodeBody:
+      type: object
+      properties:
+        key:
+          type: string
+        keyType:
+          type: string
+          enum:
+            - EMAIL
+            - PHONE
+      required:
+        - keyType
+        - key
+    deletePixKeyBody:
+      type: object
+      properties:
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+            attempts:
+              type: integer
+      required:
+        - authenticate
+    callbackInstantPaymentAliasBody:
+      type: object
+      properties:
+        transactionId:
+          type: string
+        externalIdentifier:
+          type: string
+        recipientAccount:
+          type: object
+          properties:
+            accountId:
+              type: string
+            branch:
+              type: number
+            account:
+              type: number
+            accountType:
+              type: string
+            holderTaxId:
+              type: string
+            accountHolderId:
+              type: string
+        accounts:
+          type: array
+          items:
+            type: string
+        callbackType:
+          type: string
+        aliasInfo:
+          type: object
+          properties:
+            key:
+              type: string
+            keyType:
+              type: string
+            status:
+              type: string
+            clearingEndClaimTimestampUTC:
+              type: string
+              format: date-time
+            clearingAcknowledgeTimestampUTC:
+              type: string
+              format: date-time
+    pixkeApiGaGYal8FQeWDjZ:
+      required:
+      - "key"
+      - "keyType"
+      type: "object"
+      properties:
+        keyType:
+          type: "string"
+          enum:
+          - "EMAIL"
+          - "PHONE"
+        key:
+          type: "string"
+    pixkeApiGa87fTv7aE6fiA:
+      required:
+      - "approve"
+      - "authenticate"
+      - "key"
+      - "keyType"
+      type: "object"
+      properties:
+        authenticate:
+          type: "object"
+          properties:
+            pin:
+              type: "string"
+            attempts:
+              type: "integer"
+        approve:
+          type: "boolean"
+        keyType:
+          type: "string"
+        key:
+          type: "string"
+    pixkeApiGaouCUtxfJMvJE:
+      required:
+      - "key"
+      - "keyType"
+      type: "object"
+      properties:
+        authenticate:
+          type: "object"
+          properties:
+            pin:
+              type: "string"
+            attempts:
+              type: "integer"
+        keyType:
+          type: "string"
+        key:
+          type: "string"
+x-amazon-apigateway-request-validators:
+  basic:
+    validateRequestBody: true
+    validateRequestParameters: true
+x-amazon-apigateway-minimum-compression-size: 1024

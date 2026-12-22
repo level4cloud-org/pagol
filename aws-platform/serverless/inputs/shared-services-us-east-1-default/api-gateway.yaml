@@ -1,0 +1,80 @@
+- name: api-event-hub-dev-accounts
+  type: rest
+  api_id: oggq214s1i
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:839318532592:certificate/42ba0f7a-c085-4b3d-8a0c-a0371b285a07
+  create_domain: false
+  domains:
+    - name: api-event-hub-dev.shared.pagol.com.br
+      api_route_mapping: accounts
+      use_default_certificate: true
+- name: api-event-hub-dev-accumulate
+  type: rest
+  api_id: k4m7cw1lhi
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:839318532592:certificate/42ba0f7a-c085-4b3d-8a0c-a0371b285a07
+  create_domain: false
+  domains:
+    - name: api-event-hub-dev.shared.pagol.com.br
+      api_route_mapping: accumulate
+      use_default_certificate: true
+- name: api-event-hub-dev-card
+  type: rest
+  api_id: 8hysii78a3
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:839318532592:certificate/42ba0f7a-c085-4b3d-8a0c-a0371b285a07
+  create_domain: false
+  domains:
+    - name: api-event-hub-dev.shared.pagol.com.br
+      api_route_mapping: card
+      use_default_certificate: true
+- name: api-event-hub-dev-messaging
+  type: rest
+  api_id: y602nb5zk1
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:839318532592:certificate/42ba0f7a-c085-4b3d-8a0c-a0371b285a07
+  create_domain: false
+  domains:
+    - name: api-event-hub-dev.shared.pagol.com.br
+      api_route_mapping: messaging
+      use_default_certificate: true
+- name: api-event-hub-dev-subscriptions
+  type: rest
+  api_id: riva3yzjn2
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:839318532592:certificate/42ba0f7a-c085-4b3d-8a0c-a0371b285a07
+  create_domain: false
+  domains:
+    - name: api-event-hub-dev.shared.pagol.com.br
+      api_route_mapping: subscriptions
+      use_default_certificate: true
+- name: api-event-hub-dev-solicitation
+  type: rest
+  api_id: bpms4fncye
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:839318532592:certificate/42ba0f7a-c085-4b3d-8a0c-a0371b285a07
+  create_domain: false
+  domains:
+    - name: api-event-hub-dev.shared.pagol.com.br
+      api_route_mapping: solicitation
+      use_default_certificate: true
+- name: api-event-hub-dev-transaction
+  type: rest
+  api_id: b9lrzq1938
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:839318532592:certificate/42ba0f7a-c085-4b3d-8a0c-a0371b285a07
+  create_domain: false
+  domains:
+    - name: api-event-hub-dev.shared.pagol.com.br
+      api_route_mapping: transaction
+      use_default_certificate: true
+- name: api-event-hub-dev-transactions
+  type: rest
+  api_id: uyp82j9l58
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:839318532592:certificate/42ba0f7a-c085-4b3d-8a0c-a0371b285a07
+  create_domain: false
+  domains:
+    - name: api-event-hub-dev.shared.pagol.com.br
+      api_route_mapping: transactions
+      use_default_certificate: true

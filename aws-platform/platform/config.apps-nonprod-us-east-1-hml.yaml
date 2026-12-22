@@ -1,0 +1,34 @@
+aws_region: us-east-1
+shared_account_id: 839318532592
+organization_name: pagol
+environment_name: hml
+create_kms_for_ebs: true
+create_lambda-power-tuning: true
+backup:
+  enabled: false
+  schedule: cron(0 12 * * ? *)
+  start_window: 60
+  completion_window: 120
+  cold_storage_after: 30
+  delete_after: 120
+certificates:
+  global: []
+  regional:
+    - name: default
+      domains:
+        - hml.apps.pagol.com.br
+        - "*.hml.apps.pagol.com.br"
+      hosted_zone: hml.apps.pagol.com.br
+      validate: true
+    - name: openfinance
+      domains:
+        - hml.openfinance.pagol.com.br
+        - "*.hml.openfinance.pagol.com.br"
+      hosted_zone: hml.openfinance.pagol.com.br
+      validate: true
+    - name: hotfix
+      domains:
+        - hotfix.pagol.com.br
+        - "*.hotfix.pagol.com.br"
+      hosted_zone: hotfix.pagol.com.br
+      validate: true

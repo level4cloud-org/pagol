@@ -1,0 +1,38 @@
+openapi: 3.0.1
+info:
+  title: api-conta-bankeiro/pix-baas-bmp-transactions
+  version: 1.0.0
+paths:
+  /:
+    post:
+      summary: Webhook Receber Cash-in QR Code
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/pixBaasBmpTransactions"
+        required: true   
+      responses:
+        "200":
+          description: "200 response"
+          content:
+            application/json:
+              schema:
+                type: object
+      x-amazon-apigateway-integration:
+        type: aws
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-send-sqs-role
+        httpMethod: POST
+        uri: arn:aws:apigateway:us-east-1:sqs:path/<ACCOUNT_ID>/pix-baas-bmp-transactions
+        responses:
+          default:
+            statusCode: "200"
+        requestParameters:
+          integration.request.header.Content-Type: "'application/x-www-form-urlencoded'"
+        requestTemplates:
+          application/json: "Action=SendMessage&MessageBody=$input.body"
+        passthroughBehavior: when_no_templates
+components:
+  schemas:
+    pixBaasBmpTransactions:
+      type: object

@@ -1,0 +1,192 @@
+openapi: 3.0.1
+info:
+  title: api-credito-bankeiro/webhooks
+  version: 1.0.0
+tags:
+  - name: Webhook
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+paths:
+  /biz-create-card:
+    post:
+      tags:
+        - Webhook
+      summary: biz - create card
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/accountId"
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/webhooks/biz-create-card
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /biz-card-transaction:
+    post:
+      tags:
+        - Webhook
+      summary: biz - card transaction
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/cardTransactionInput"
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/webhooks/biz-card-transaction
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    accountId:
+      type: object
+      properties:
+        AccountId:
+          type: string
+      required:
+        - AccountId
+    cardTransactionInput:
+      type: object
+      properties:
+        AccountId:
+          type: number
+        IssuerId:
+          type: number
+        ProductId:
+          type: number
+        AffinityGroupId:
+          type: number
+        BranchOfficeId:
+          type: number
+        Amount:
+          type: string
+        Amountconverted:
+          type: string
+        CardNumber:
+          type: string
+        CardTypeDescription:
+          type: string
+        CardTypeId:
+          type: number
+        Currency:
+          type: number
+        Currencyvalue:
+          type: string
+        EventId:
+          type: number
+        Installments:
+          type: number
+        Message:
+          type: string
+        OnlineShopping:
+          type: string
+        Period:
+          type: string
+        PlasticmodelId:
+          type: number
+        Registered:
+          type: string
+        RuleId:
+          type: number
+        SendProcessId:
+          type: string
+        Stablishment:
+          type: string
+        StablishmentCode:
+          type: string
+        TransactionDate:
+          type: string
+        TransactionEventId:
+          type: string
+        TransactionStatusCode:
+          type: string
+        TransactionStatusDescription:
+          type: string
+        TransactionTypeCode:
+          type: number
+        TransactionTypeDescription:
+          type: string
+        TransOriginTypeCode:
+          type: number
+        TransOriginTypeDescription:
+          type: string
+        ZipCode:
+          type: string
+        MTI:
+          type: number
+      required:
+        - AccountId
+        - IssuerId
+        - ProductId
+        - AffinityGroupId
+        - BranchOfficeId
+        - Amount
+        - Amountconverted
+        - CardNumber
+        - CardTypeDescription
+        - CardTypeId
+        - Currency
+        - Currencyvalue
+        - EventId
+        - Installments
+        - Message
+        - OnlineShopping
+        - Period
+        - PlasticmodelId
+        - Registered
+        - RuleId
+        - SendProcessId
+        - Stablishment
+        - StablishmentCode
+        - TransactionDate
+        - TransactionEventId
+        - TransactionStatusCode
+        - TransactionStatusDescription
+        - TransactionTypeCode
+        - TransactionTypeDescription
+        - TransOriginTypeCode
+        - TransOriginTypeDescription
+        - ZipCode
+        - MTI

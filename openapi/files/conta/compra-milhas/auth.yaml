@@ -1,0 +1,66 @@
+openapi: 3.0.0
+info:
+  title: api-conta-compra-milhas/auth
+  version: 1.0.0
+paths:
+  /token:
+    post:
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/authTokenInput"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_MILHAS_URL>/auth/token
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /refresh-token:
+    post:
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              $ref: "#/components/schemas/refreshTokenInput"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_MILHAS_URL>/auth/refresh-token
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    authTokenInput:
+      type: object
+      properties:
+        taxIdentifier:
+          type: string
+        password:
+          type: string
+        installationId:
+          type: string
+    refreshTokenInput:
+      type: string

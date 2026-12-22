@@ -1,0 +1,372 @@
+openapi: 3.0.0
+info:
+  title: api-event-hub/dev/transactions
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+paths:
+  /financial_transaction_executed:
+    post:
+      x-amazon-apigateway-request-validator: all
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/financialTransactionExecuted"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "financial_transaction_executed", "EventBusName": "dev-hub-bus", "Source": "dev.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+  /points_purchased:
+    post:
+      x-amazon-apigateway-request-validator: all
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/pointsPurchased"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "points_purchased", "EventBusName": "dev-hub-bus", "Source": "dev.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+  /conversion_refund_requested:
+    post:
+      summary: Request a conversion refund
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversionRefundRequest'
+      responses:
+        '200':
+          description: Successful operation
+        '400':
+          description: Invalid request
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "conversion_refund_requested", "EventBusName": "dev-hub-bus", "Source": "dev.miles.money.converter"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+  /conversion_refund_financial_executed:
+    post:
+      summary: Execute a financial conversion refund
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversionRefundFinancialExecutedRequest'
+      responses:
+        '200':
+          description: Successful operation
+        '400':
+          description: Invalid request
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "conversion_refund_financial_executed", "EventBusName": "dev-hub-bus", "Source": "dev.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+  /conversion_refund_financial_failed:
+    post:
+      summary: Notify failed financial conversion refund
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversionRefundFinancialFailedRequest'
+      responses:
+        '200':
+          description: Successful operation
+        '400':
+          description: Invalid request
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "conversion_refund_financial_failed", "EventBusName": "dev-hub-bus", "Source": "dev.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+
+components:
+  schemas:
+    ConversionRefundRequest:
+      type: object
+      properties:
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        account:
+          $ref: '#/components/schemas/Account'
+        origin_transaction:
+          $ref: '#/components/schemas/OriginTransaction'
+        transaction_points:
+          $ref: '#/components/schemas/TransactionPoints'
+    ConversionRefundFinancialFailedRequest:
+      type: object
+      properties:
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        account:
+          $ref: '#/components/schemas/Account'
+        origin_transaction:
+          $ref: '#/components/schemas/OriginTransaction'
+    ConversionRefundFinancialExecutedRequest:
+      type: object
+      properties:
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        account:
+          $ref: '#/components/schemas/Account'
+        origin_transaction:
+          $ref: '#/components/schemas/OriginTransaction'
+        transaction:
+          $ref: '#/components/schemas/Transaction'
+    Metadata:
+      type: object
+      properties:
+        date:
+          type: string
+        origin:
+          type: string
+        device_id:
+          type: string
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+        service_id:
+          type: string
+        cpf:
+          type: string
+    OriginTransaction:
+      type: object
+      properties:
+        id:
+          type: string
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: string
+        amount:
+          type: number
+          example: 0
+        conciliationId:
+          type: string
+        coreBankId:
+          type: string
+    TransactionPoints:
+      type: object
+      properties:
+        id:
+          type: string
+        amount:
+          type: number
+    financialTransactionExecuted:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+            service_id:
+              type: string
+            cpf:
+              type: string
+          required:
+            - id
+            - service_id
+            - cpf
+        transaction:
+          type: object
+          properties:
+            id:
+              type: string
+            core_bank_id:
+              type: string
+            type:
+              type: number
+            flow:
+              type: number
+            value:
+              type: number
+            payment_method:
+              type: string
+            metadata:
+              type: object
+          required:
+            - id
+            - core_bank_id
+            - type
+            - flow
+            - value
+            - payment_method
+            - metadata
+      required:
+        - metadata
+        - account
+        - transaction
+    pointsPurchased:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+            service_id:
+              type: string
+            cpf:
+              type: string
+          required:
+            - id
+            - service_id
+            - cpf
+        transaction:
+          type: object
+          properties:
+            id:
+              type: string
+            core_bank_id:
+              type: string
+            metadata:
+              type: object
+            amount:
+              type: number
+            payment_method:
+              type: string
+          required:
+            - id
+            - core_bank_id
+            - metadata
+            - amount
+            - payment_method
+        transaction_points:
+          type: object
+          properties:
+            simulation_id:
+              type: string
+            voucher_id:
+              type: string
+            product_id:
+              type: string
+            amount_points:
+              type: number
+          required:
+            - simulation_id
+            - product_id
+            - amount_points
+      required:
+        - metadata
+        - account
+        - transaction
+        - transaction_points

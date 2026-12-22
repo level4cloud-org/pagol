@@ -1,0 +1,173 @@
+fullnameOverride: mimir-distributed
+mimir: 
+  structuredConfig: 
+    limits: 
+      max_global_series_per_metric: 100000
+      ingestion_rate: 100000
+      ingestion_burst_size: 500000
+    blocks_storage: 
+      backend: s3
+      s3: 
+        endpoint: s3.${aws_region}.amazonaws.com
+        region: ${aws_region}
+        bucket_name: ${bucket_name}
+serviceAccount: 
+  name: grafana-mimir
+  annotations: 
+    "eks.amazonaws.com/role-arn": ${mimir_role}
+alertmanager: 
+  enabled: false
+overrides_exporter: 
+  enbled: false
+ruler: 
+  enabled: false
+nginx: 
+  resources: 
+    requests: 
+      cpu: 100m
+      memory: 128Mi
+    limits: 
+      cpu: 100m
+      memory: 128Mi
+  tolerations:
+    - key: appstype
+      operator: Equal
+      value: ${node_type_monitoring}
+      effect: NoSchedule
+  nodeSelector: 
+    appstype: ${node_type_monitoring}
+compactor: 
+  persistentVolume: 
+    enabled: true
+    size: 20Gi
+    storageClass: ${storage_class}
+  resources: 
+    requests: 
+      cpu: 200m
+      memory: 256Mi
+    limits: 
+      cpu: 200m
+      memory: 256Mi
+  tolerations:
+    - key: appstype
+      operator: Equal
+      value: ${node_type_monitoring}
+      effect: NoSchedule
+  nodeSelector: 
+    appstype: ${node_type_monitoring}
+distributor: 
+  replicas: 2
+  resources: 
+    requests: 
+      cpu: 1000m
+      memory: 512Mi
+    limits: 
+      cpu: 1000m
+      memory: 512Mi
+  tolerations:
+    - key: appstype
+      operator: Equal
+      value: ${node_type_monitoring}
+      effect: NoSchedule
+  nodeSelector: 
+    appstype: ${node_type_monitoring}
+ingester: 
+  persistentVolume: 
+    enabled: true
+    size: 20Gi
+    storageClass: ${storage_class}
+  replicas: 2
+  resources: 
+    requests: 
+      cpu: 500m
+      memory: 1024Mi
+    limits: 
+      cpu: 500m
+      memory: 1024Mi
+  tolerations:
+    - key: appstype
+      operator: Equal
+      value: ${node_type_monitoring}
+      effect: NoSchedule
+  nodeSelector: 
+    appstype: ${node_type_monitoring}
+overrides_exporter: 
+  replicas: 1
+  resources: 
+    requests: 
+      cpu: 200m
+      memory: 256Mi
+    limits: 
+      cpu: 200m
+      memory: 256Mi
+  tolerations:
+    - key: appstype
+      operator: Equal
+      value: ${node_type_monitoring}
+      effect: NoSchedule
+  nodeSelector: 
+    appstype: ${node_type_monitoring}
+querier: 
+  replicas: 1
+  resources: 
+    requests: 
+      cpu: 200m
+      memory: 256Mi
+    limits: 
+      cpu: 200m
+      memory: 256Mi
+  tolerations:
+    - key: appstype
+      operator: Equal
+      value: ${node_type_monitoring}
+      effect: NoSchedule
+  nodeSelector: 
+    appstype: ${node_type_monitoring}
+query_frontend: 
+  replicas: 1
+  resources: 
+    requests: 
+      cpu: 200m
+      memory: 256Mi
+    limits: 
+      cpu: 200m
+      memory: 256Mi
+  tolerations:
+    - key: appstype
+      operator: Equal
+      value: ${node_type_monitoring}
+      effect: NoSchedule
+  nodeSelector: 
+    appstype: ${node_type_monitoring}
+store_gateway: 
+  persistentVolume: 
+    enabled: true
+    size: 20Gi
+    storageClass: ${storage_class}  
+  replicas: 1
+  resources: 
+    requests: 
+      cpu: 200m
+      memory: 256Mi      
+    limits: 
+      cpu: 200m
+      memory: 256Mi
+  tolerations:
+    - key: appstype
+      operator: Equal
+      value: ${node_type_monitoring}
+      effect: NoSchedule
+  nodeSelector: 
+    appstype: ${node_type_monitoring}
+query_scheduler: 
+  enabled: false
+"memcached-chunks": 
+  enabled: false
+"memcached-index-queries": 
+  enabled: false
+"memcached-metadata:": 
+  enabled: false
+"memcached-results": 
+  enabled: false
+minio: 
+  enabled: false

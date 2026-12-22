@@ -1,0 +1,111 @@
+{
+  "containerDefinitions": [
+    {
+      "name": "qatools",
+      "image": "<IMAGE1_NAME>",
+      "cpu": 256,
+      "memory": 512,
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "hostPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "FAROL_KEY_CLIENT",
+          "valueFrom": "arn:aws:ssm:us-east-1:136587780966:parameter/hml/flagsmith/FAROL_KEY_CLIENT"
+        },
+        {
+          "name": "FAROL_KEY_ADM",
+          "valueFrom": "arn:aws:ssm:us-east-1:136587780966:parameter/hml/flagsmith/FAROL_KEY_ADM"
+        },
+        {
+          "name": "FLAGSMITH_URL",
+          "valueFrom": "arn:aws:ssm:us-east-1:136587780966:parameter/hml/flagsmith/FLAGSMITH_URL"
+        },
+        {
+          "name": "APPLICATION_URL",
+          "valueFrom": "arn:aws:ssm:us-east-1:136587780966:parameter/hml/qatools/APPLICATION_QATOOLS_URL"
+        }
+      ],
+      "essential": true,
+      "environment": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/hml-apps/qatools-app",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "app"
+        }
+      }
+    },
+    {
+        "name": "xray-daemon",
+        "image": "public.ecr.aws/xray/aws-xray-daemon:latest",
+        "logConfiguration": {
+            "logDriver": "awslogs",
+            "options": {
+              "awslogs-create-group": "True",
+              "awslogs-group": "/ecs/ecs-cwagent-fargate",
+              "awslogs-region": "us-east-1",
+              "awslogs-stream-prefix": "ecs"
+            }
+        }
+    },
+    {
+        "name": "cloudwatch-agent",
+        "image": "public.ecr.aws/cloudwatch-agent/cloudwatch-agent:latest",
+        "secrets": [
+            {
+                "name": "CW_CONFIG_CONTENT",
+                "valueFrom": "arn:aws:ssm:us-east-1:136587780966:parameter/ecs-cwagent"
+            }
+        ],
+        "logConfiguration": {
+            "logDriver": "awslogs",
+            "options": {
+              "awslogs-create-group": "True",
+              "awslogs-group": "/ecs/ecs-cwagent-fargate",
+              "awslogs-region": "us-east-1",
+              "awslogs-stream-prefix": "ecs"
+            }
+        }
+    }    
+  ],
+  "family": "hml-apps-qatools",
+  "taskRoleArn": "arn:aws:iam::136587780966:role/ecs-task-hml-hml-apps-us-east-1-qatools",
+  "executionRoleArn": "arn:aws:iam::136587780966:role/ecs-task-hml-hml-apps-us-east-1-qatools",
+  "networkMode": "awsvpc",
+  "requiresAttributes": [
+    {
+      "name": "com.amazonaws.ecs.capability.logging-driver.awslogs"
+    },
+    {
+      "name": "ecs.capability.execution-role-awslogs"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.ecr-auth"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.19"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.task-iam-role"
+    },
+    {
+      "name": "ecs.capability.execution-role-ecr-pull"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.18"
+    },
+    {
+      "name": "ecs.capability.task-eni"
+    }
+  ],
+  "compatibilities": ["EC2", "FARGATE"],
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512"
+}

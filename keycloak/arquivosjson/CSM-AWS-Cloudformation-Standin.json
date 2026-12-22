@@ -1,0 +1,116 @@
+{
+    "AWSTemplateFormatVersion": "2010-09-09",
+    "Description" : "Filas SQS para meios de pagamento",
+    "Parameters":{
+       "queuePrefix" : {
+            "Description" : "Prefixo do nome das filas sqs",
+            "Type" : "String",
+            "Default" : ""
+        }
+    },
+    "Resources": {
+        "QstdAsyncEntryBatchValidationDlq": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "qstd_async_entry_batch_validation-dlq"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "QstdAsyncEntryBatchValidation": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "qstd_async_entry_batch_validation"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": [
+                            "QstdAsyncEntryBatchValidationDlq",
+                            "Arn"
+                        ]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "QstdAsyncEntryBatchCreateDlq": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "qstd_async_entry_batch_create-dlq"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "QstdAsyncEntryBatchCreate": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "qstd_async_entry_batch_create"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": [
+                            "QstdAsyncEntryBatchCreateDlq",
+                            "Arn"
+                        ]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        }
+    }
+}
+        

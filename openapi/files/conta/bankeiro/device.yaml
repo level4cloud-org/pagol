@@ -1,0 +1,392 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/device
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+tags:
+  - name: App-Device
+paths:
+  /change-token:
+    put:
+      tags:
+        - App-Device
+      summary: Change Token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/changeTokenInput"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+      responses:
+        "204":
+          description: No Content
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Date:
+              schema:
+                type: string
+                example: Fri, 07 May 2021 16:11:21 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/device/change-token
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /register-device:
+    post:
+      tags:
+        - App-Device
+      summary: Register Device (Auth)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/registerDeviceInput"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+      responses:
+        "204":
+          description: No Content
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Date:
+              schema:
+                type: string
+                example: Wed, 05 May 2021 20:06:12 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/device/register-device
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /validate-token:
+    post:
+      tags:
+        - App-Device
+      summary: Validate Token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/validateTokenInput"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+      responses:
+        "204":
+          description: No Content
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Date:
+              schema:
+                type: string
+                example: Wed, 05 May 2021 20:06:32 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/device/validate-token
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    StringResponse:
+      type: string
+    createPermissionsInput:
+      type: object
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+        taxIdentifier:
+          type: string
+      required:
+        - token
+        - password
+        - taxIdentifier
+    changeTokenInput:
+      type: object
+      properties:
+        pushToken:
+          type: string
+        appVersion:
+          type: string
+        deviceOSVersion:
+          type: string
+      required:
+        - pushToken
+        - appVersion
+        - deviceOSVersion
+    registerDeviceInput:
+      properties:
+        publicKey:
+          type: string
+      required:
+        - publicKey
+    validateTokenInput:
+      type: object
+      properties:
+        token:
+          type: string
+        metadata:
+          type: object
+          properties:
+            deviceInfo:
+              type: object
+              properties:
+                carrier:
+                  type: string
+                deviceId:
+                  type: string
+                deviceType:
+                  type: integer
+                platform:
+                  type: string
+                manufacturer:
+                  type: string
+                model:
+                  type: string
+                macAddress:
+                  type: string
+                deviceOSVersion:
+                  type: string
+                appVersion:
+                  type: string
+                availableStorage:
+                  type: number
+              required:
+                - carrier
+                - deviceId
+                - deviceType
+                - platform
+                - manufacturer
+                - model
+                - macAddress
+                - deviceOSVersion
+                - appVersion
+                - availableStorage
+            position:
+              type: object
+              properties:
+                coords:
+                  type: object
+                  properties:
+                    latitude:
+                      type: string
+                    longitude:
+                      type: string
+                    altitude:
+                      type: string
+                    accuracy:
+                      type: string
+                    altitudeAccuracy:
+                      type: string
+                    heading:
+                      type: string
+                    speed:
+                      type: string
+                  required:
+                    - latitude
+                    - longitude
+                    - altitude
+                    - accuracy
+                    - altitudeAccuracy
+                    - heading
+                    - speed
+                timestamp:
+                  type: integer
+              required:
+                - coords
+                - timestamp
+          required:
+            - deviceInfo
+            - position
+      required:
+        - token
+        - metadata

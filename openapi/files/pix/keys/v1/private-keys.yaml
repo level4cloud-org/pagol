@@ -1,0 +1,317 @@
+openapi: 3.0.0
+info:
+  title: private-pix-keys
+  version: 1.0.0
+tags:
+  - name: Keys > Create
+  - name: Keys > Query
+  - name: Keys > Query Details
+  - name: Keys > Portability
+  - name: Keys > Delete
+  - name: Keys > Callbacks
+paths:
+  /pix/key/{alias}:
+    get:
+      tags:
+        - Keys > Query
+      summary: Get one key
+      parameters:
+        - name: alias
+          in: path
+          schema:
+            type: string
+          required: true
+          example: '{{pixKey}}'
+      responses:
+        '200':
+          description: OK
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '210'
+            accept-ranges:
+              schema:
+                type: string
+                example: bytes
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 19:00:50 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                listKeys:
+                  - key: 5db80150-d433-4783-8c4c-6cc863db4dc9
+                    status: ACTIVE
+                    type: EVP
+                canRegisterNewKeys: true
+                numberOfRegisteredKeys: 1
+                typesOfKeysAccountCanRegister:
+                  - TAX_ID
+                  - EMAIL
+                  - PHONE
+                  - EVP
+        '400':
+          description: Bad Request
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '136'
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 18:56:51 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                error: BadRequest
+                message: Ocorreu um erro ao tentar realizar a operação.
+                errorCode: PAYMENT_ACCOUNT_WITH_INACTIVE_MOVEMENT
+        '460':
+          description: unknown
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '188'
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 18:58:43 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                data:
+                  error_code: 460
+                  <ENV>eloper_message: FUNCIONALIDADE INDISPONIVEL
+                  user_message: Serviço indisponível
+                  created_at: '2023-09-04T18:58:43.474Z'
+                  origin: pix-keys
+        '500':
+          description: Internal Server Error
+          headers:
+            content-type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            cache-control:
+              schema:
+                type: string
+                example: no-cache
+            content-length:
+              schema:
+                type: integer
+                example: '106'
+            Date:
+              schema:
+                type: string
+                example: Mon, 04 Sep 2023 18:45:41 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Keep-Alive:
+              schema:
+                type: string
+                example: timeout=5
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                error: InternalServerError
+                message: Houve um erro interno no servidor, tente novamente mais tarde.
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-keys-<ENV>-privateGetKey/invocations
+        httpMethod: POST
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: when_no_match
+components:
+  securitySchemes:
+    bearerAuth:
+      type: apiKey
+      name: Authorization
+      in: header
+      x-amazon-apigateway-authtype: custom
+      x-amazon-apigateway-authorizer:
+        authorizerUri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:custom-authorizer-<ENV>-appAuthorizer/invocations
+        authorizerCredentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        authorizerResultTtlInSeconds: 300
+        type: token
+    backofficeAuthorizer:
+      type: apiKey
+      name: Authorization
+      in: header
+      x-amazon-apigateway-authtype: "custom"
+      x-amazon-apigateway-authorizer:
+        type: "token"
+        authorizerUri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:custom-authorizer-<ENV>-backofficeAuthorizer/invocations"
+        authorizerCredentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        authorizerResultTtlInSeconds: 300
+  schemas:
+    createPixKeyBody:
+      type: object
+      properties:
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+            attempts:
+              type: integer
+        key:
+          type: string
+        keyType:
+          type: string
+          enum:
+            - TAX_ID
+            - EMAIL
+            - PHONE
+            - EVP
+      required:
+        - keyType
+    validateDataOwnershipBody:
+      type: object
+      properties:
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+            attempts:
+              type: integer
+        verificationCode:
+          type: string
+      required:
+        - authenticate
+        - verificationCode
+    sendOwnershipValidationCodeBody:
+      type: object
+      properties:
+        key:
+          type: string
+        keyType:
+          type: string
+          enum:
+            - EMAIL
+            - PHONE
+      required:
+        - keyType
+        - key
+    deletePixKeyBody:
+      type: object
+      properties:
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+            attempts:
+              type: integer
+      required:
+        - authenticate
+    callbackInstantPaymentAliasBody:
+      type: object
+      properties:
+        transactionId:
+          type: string
+        externalIdentifier:
+          type: string
+        recipientAccount:
+          type: object
+          properties:
+            accountId:
+              type: string
+            branch:
+              type: number
+            account:
+              type: number
+            accountType:
+              type: string
+            holderTaxId:
+              type: string
+            accountHolderId:
+              type: string
+        accounts:
+          type: array
+          items:
+            type: string
+        callbackType:
+          type: string
+        aliasInfo:
+          type: object
+          properties:
+            key:
+              type: string
+            keyType:
+              type: string
+            status:
+              type: string
+            clearingEndClaimTimestampUTC:
+              type: string
+              format: date-time
+            clearingAcknowledgeTimestampUTC:
+              type: string
+              format: date-time
+x-amazon-apigateway-request-validators:
+  basic:
+    validateRequestBody: true
+    validateRequestParameters: true
+x-amazon-apigateway-minimum-compression-size: 1024

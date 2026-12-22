@@ -1,0 +1,137 @@
+---
+apiVersion: v1
+data:
+  Caddyfile: |-
+    {
+        admin off
+    }
+
+    prometheus.shared.pagol.com.br:80
+    {
+        basicauth {
+            usrmonitor JDJhJDE0JFRtVWc5akxucGZ2WGx4aEI4S2ZxL092ejNMcmhjOEJKM3JSc0ZqMzhsbk1KUDR2UVJLdElD
+        }
+        reverse_proxy kube-prometheus-stack-prometheus.monitoring:9090
+    }
+
+    loki.shared.pagol.com.br:80
+    {
+        basicauth {
+            usrmonitor JDJhJDE0JFRtVWc5akxucGZ2WGx4aEI4S2ZxL092ejNMcmhjOEJKM3JSc0ZqMzhsbk1KUDR2UVJLdElD
+        }
+        reverse_proxy loki-gateway.monitoring
+    }
+kind: ConfigMap
+metadata:
+  name: caddyfile
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: caddy
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 3
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      workload.user.cattle.io/workloadselector: apps.deployment-default-caddy
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        workload.user.cattle.io/workloadselector: apps.deployment-default-caddy
+    spec:
+      affinity: {}
+      containers:
+      - image: public.ecr.aws/docker/library/caddy:2.6.4-alpine
+        imagePullPolicy: Always
+        name: container-0
+        ports:
+        - containerPort: 80
+          name: http
+          protocol: TCP
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /etc/caddy/Caddyfile
+          name: vol-i6bx4
+          subPath: Caddyfile
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - configMap:
+          defaultMode: 420
+          name: caddyfile
+        name: vol-i6bx4
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: caddy
+spec:
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: 80
+  selector:
+    workload.user.cattle.io/workloadselector: apps.deployment-default-caddy
+  sessionAffinity: None
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    alb.ingress.kubernetes.io/group.name: internet-facing
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS":443}]'
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/success-codes: 200-499
+    alb.ingress.kubernetes.io/target-type: ip
+    kubernetes.io/ingress.class: alb
+  name: prometheus
+spec:
+  rules:
+  - host: prometheus.shared.pagol.com.br
+    http:
+      paths:
+      - backend:
+          service:
+            name: caddy
+            port:
+              number: 80
+        path: /*
+        pathType: ImplementationSpecific
+---        
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    alb.ingress.kubernetes.io/group.name: internet-facing
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS":443}]'
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/success-codes: 200-499
+    alb.ingress.kubernetes.io/target-type: ip
+    kubernetes.io/ingress.class: alb
+  name: loki
+spec:
+  rules:
+  - host: loki.shared.pagol.com.br
+    http:
+      paths:
+      - backend:
+          service:
+            name: caddy
+            port:
+              number: 80
+        path: /*
+        pathType: ImplementationSpecific

@@ -1,0 +1,85 @@
+spring.autoconfigure.exclude[0]: org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+spring.autoconfigure.exclude[1]: org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+application.core-produtos.auth-method: OAUTH
+application.core-produtos.oauth.client-id: MP
+application.core-produtos.oauth.client-secret: matera
+application.account.use-billing-address-for-mail-address: true
+
+application.lockmanager.type: local
+application.cache.provider: database
+
+application.dynamo.prefix: PAGOL-MP-PROD_
+application.queue.prefix: pagol-mp-prod
+
+application.oauth2.url: http://console-auth-server-internal.corebank.pagol.com.br
+
+application.matera-banco.base-url: http://matera-banco-api-internal.corebank.pagol.com.br
+
+application.matera-banco-api.access-key: f93f74a5-4339-4771-b4c9-9d12ae5566d9
+
+application.conta-corrente-produtos.base-url: http://backoffice-internal.corebank.pagol.com.br/sdconta/api/
+application.conta-corrente-produtos.tokens.alteracao-dados-conta: "{d7ec1658-df7f-4199-bca2-be61d55b5aad}"
+
+sca.clientId: MTR_MPADM
+sca.secret: matera
+
+logging.level.org.springframework.cloud.config.client: ERROR
+
+
+# ==============================================================================
+# Stand In
+# ==============================================================================
+application.conta-corrente-produtos.urls.status-conta: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.consulta-saldo: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.extrato-conta: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.consulta-movimento-consolidado: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.bloqueio-saldo: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.desbloqueio-saldo-v3: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.transferencia-saldo: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.alterar-dados-conta: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.lancamentos: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.estorno-lancamentos: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.exclusao-lancamentos: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.validacao-credito: http://apis.standin.corebank.pagol.com.br/api/
+application.cadastro-central-produtos.urls.consulta-dia-util: http://apis.standin.corebank.pagol.com.br/api/
+
+application.standin.oauth.client-id: MTR_STANDIN
+application.standin.oauth.client-secret: matera
+application.standin.oauth.access-token-url: http://apis.standin.corebank.pagol.com.br/api/oauth/token
+application.standin.auth-method: OAUTH
+application.standin.conta-corrente.status: true
+application.standin.conta-corrente.consulta-saldo: true
+application.standin.conta-corrente.extrato: true
+application.standin.conta-corrente.consulta-movimento-consolidado: true
+application.standin.conta-corrente.bloqueia-saldo: true
+application.standin.conta-corrente.desbloqueia-saldo: true
+application.standin.conta-corrente.transferencia-saldo: true
+application.standin.conta-corrente.alteracao-dados-conta: true
+application.standin.conta-corrente.lancamentos: true
+application.standin.conta-corrente.estorno-lancamentos: true
+application.standin.conta-corrente.exclusao-lancamentos: true
+application.standin.cadastro-central.consulta-dia-util: true
+integration-client.standin.api.baseUrl: http://apis.standin.corebank.pagol.com.br
+# ==============================================================================
+# Filas / SQS
+# ==============================================================================
+
+
+
+#application.queue.external-data-validation-queue: external-data-validation-queue
+application.queue.instant-payment-receive-transaction-success-queue: instant-payment-receive-transaction-success-queue
+application.queue.instant-payment-sent-success-queue: instant-payment-sent-success-queue
+application.queue.instant-payment-sent-rejected-queue: instant-payment-sent-rejected-queue
+application.queue.lgpd-queue: lgpd-queue
+#application.queue.antifraud-blocked-release-url: URL
+application.queue.exclusion-transaction-queue: exclusion-transaction-queue
+application.queue.internal-payment-unlock-balance-queue: internal-payment-unlock-balance-queue
+application.queue.externalPaymentRefundQueue: external-payment-refund-queue
+
+# ==============================================================================
+# Keycloak - Matera
+# ==============================================================================
+application.keycloak.realm: Matera
+application.keycloak.url: https://keycloak.corebank.pagol.com.br
+application.queue.exclusion-transaction-queue: pagol-si-prod-exclusions

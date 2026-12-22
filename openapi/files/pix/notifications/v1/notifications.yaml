@@ -1,0 +1,46 @@
+openapi: 3.0.0
+info:
+  title: pix-notifications
+  version: 1.0.0
+tags:
+  - name: Notifications
+paths:
+  /webhook:
+    post:
+      tags:
+        - Notifications
+      summary: Notification request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/notificationBody"
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        type: aws
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-send-sqs-role
+        httpMethod: POST
+        uri: arn:aws:apigateway:us-east-1:sqs:path/<ACCOUNT_ID>/PIX_NOTIFICATIONS_QUEUE
+        responses:
+          default:
+            statusCode: "200"
+        requestParameters:
+          integration.request.header.Content-Type: "'application/x-www-form-urlencoded'"
+        requestTemplates:
+          application/json: Action=SendMessage&MessageBody=$input.body
+        passthroughBehavior: when_no_templates
+components:
+  schemas:
+    notificationBody:
+      type: object
+      properties:
+        from:
+          type: string
+        text:
+          type: string
+        to:
+          type: string

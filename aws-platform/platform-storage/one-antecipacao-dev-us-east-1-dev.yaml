@@ -1,0 +1,175 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  antecipacao-dev-us-east-1-dev:
+    aws_region: us-east-1
+    aws_account_id: "866535463725"
+    org_name: pagol # Name of this organization (slug)
+    org_id: "o-8ecwon9a3k"
+    account_name: antecipacao
+    environment_name: dev
+    account_alias: false # Create account alias using account_name as value
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    redis_create_custom_kms:
+      enabled: false
+    sqs_kms_policies: []
+    sqs: []
+    redis: []
+    dynamodb: []
+    s3:
+      - bucket: antecipacao-envionfe-dev
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "866535463725"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-envionfe-dev"
+              - "arn:aws:s3:::antecipacao-envionfe-dev/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: antecipacao-retorno-pagamento-dev
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "866535463725"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-dev"
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-dev/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: antecipacao-pagador-dev
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "866535463725"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-pagador-dev"
+              - "arn:aws:s3:::antecipacao-pagador-dev/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: antecipacao-emissor-dev
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "866535463725"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-emissor-dev"
+              - "arn:aws:s3:::antecipacao-emissor-dev/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: antecipacao-data-dev
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "866535463725"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-data-dev"
+              - "arn:aws:s3:::antecipacao-data-dev/*.xml"
+          - Effect: Deny
+            Principal: "*"
+            Action:
+              - "s3:PutObject"
+            NotResource:
+              - "arn:aws:s3:::antecipacao-data-dev/*.xml"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: sftp-antecipacao-dev
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "866535463725"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::sftp-antecipacao-dev"
+              - "arn:aws:s3:::sftp-antecipacao-dev/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+    emr: []
+    opensearch: []
+    rds_proxy:
+      - name: antecipacao-rds-proxy # Proxy name
+        debug_logging: false 
+        engine_family: "POSTGRESQL"
+        engine: aurora-postgresql
+        db_cluster_identifier: dev-antecipacao
+        port: 5432 # DB Port
+        iam_auth: true # require or disallow IAM authentication for connections to the proxy
+        allow_cidrs: ["10.27.0.0/16"] # Allow CIDRs connect to db proxy | Lambda nfe-receptor
+        allow_security_groups: [] # Allow security groups connect to db proxy
+        target_db_security_groups: ["sg-0cc83080d8cbbeb08"] # Allow DB Proxy to connect to DB
+        secrets: # keys with USERNAME and PASSWORD from DB for proxy connection to DB. This is for DB Proxy consuming
+          - username: master
+            arn: arn:aws:secretsmanager:us-east-1:866535463725:secret:/rds/dev-antecipacao-Pd3kzj
+            kms_key_id: 46f9f4e3-25d5-4f44-9a2f-43167668650d
+            external_consuming_secret_path: /antecipacao/database # Based on the username provided, a new secret will be created for *external consuming* (not db proxy)
+        endpoints: []

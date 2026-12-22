@@ -1,0 +1,19 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/conversion-limit
+  description: API de Limite de Conversão
+  version: 1.0.0
+paths:
+  /available:
+    get:
+      summary: Obtém o limite de conversão disponível
+      responses:
+        "200":
+          description: Sucesso na obtenção do limite de conversão disponível
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/conversion-limit/available
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"

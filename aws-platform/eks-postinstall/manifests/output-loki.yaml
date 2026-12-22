@@ -1,0 +1,12 @@
+apiVersion: logging.banzaicloud.io/v1beta1
+kind: Output
+metadata:
+  name: ${name}
+  namespace: ${namespace}
+spec:
+  loki:
+    configure_kubernetes_labels: true
+    url: http://loki-gateway.monitoring.svc:80
+    buffer:
+      timekey: 1m
+      timekey_wait: 30s

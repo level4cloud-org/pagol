@@ -1,0 +1,27 @@
+aws_region: us-east-1
+shared_account_id: 839318532592
+organization_name: pagol
+environment_name: prod
+create_kms_for_ebs: true
+backup:
+  enabled: false
+  schedule: cron(0 12 * * ? *)
+  start_window: 60
+  completion_window: 120
+  cold_storage_after: 30
+  delete_after: 120
+certificates:
+  global: []
+  regional:
+    - name: default
+      domains:
+        - antecipacao.pagol.com.br
+        - "*.antecipacao.pagol.com.br"
+      hosted_zone: antecipacao.pagol.com.br
+      validate: true
+    - name: antecipacao
+      domains:
+        - prod.antecipacao.pagol.com.br
+        - "*.prod.antecipacao.pagol.com.br"
+      hosted_zone: prod.antecipacao.pagol.com.br
+      validate: true

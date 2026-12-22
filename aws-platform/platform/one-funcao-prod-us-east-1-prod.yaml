@@ -1,0 +1,638 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  funcao-prod-us-east-1-prod:
+    aws_region: us-east-1
+    aws_account_id: "058999017419"
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: funcao-prod
+    account_alias: false # Create account alias using account_name as value
+    environment_name: prod
+    shared_account_id: "839318532592"
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    appconfig: []    
+    domain:
+      enabled: true
+      zones:
+        - route53_domain: coreloan.pagol.com.br
+          private: false
+    network:
+      enabled: true
+      name: funcao
+      vpc_cidr: 10.149.0.0/16
+      vpc_newbits: 4 # size of subnets:  16 + 4 = /20
+      multi_nat: false
+      transit_subnet: false
+      create_nat: false
+    transit-gateway:
+      enabled: true
+      nacls: # Adiciona regras no NACL para permitir o tráfego entre as VPCs do transit
+        private:
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5000
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: vpn-qradar
+            cidr_block: 10.66.100.15/32
+            rule_number: 5001
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: vpn-exsen
+            cidr_block: 192.168.10.0/24
+            rule_number: 5002
+            protocol: tcp
+          - name: vpn-exsen-sophos
+            cidr_block: 192.168.40.0/24
+            rule_number: 5003
+            protocol: tcp
+        secure:
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5000
+            protocol: -1
+            from_port: 0
+            to_port: 0
+      routes: # required to create route to tgw
+        private:
+          - name: shared
+            destination_cidr_block: 0.0.0.0/0
+          - name: vpn-exsen
+            destination_cidr_block: 192.168.10.0/24
+          - name: vpn-exsen-sophos
+            destination_cidr_block: 192.168.40.0/24
+        secure:
+          - name: shared
+            destination_cidr_block: 10.27.0.0/16
+    vpn:
+      enabled: false # requires network.enabled
+    vpn_client:
+      enabled: false
+    elb:
+      - name: funcao
+        environment: prod        
+        type: application
+        hosted_zone: coreloan.pagol.com.br
+        internal: true
+        enable_deletion_protection: true
+        stickiness_enabled: true
+        stickiness_duration: 3600
+        alb_sg_extra_rules:
+          - name: shared
+            description: traffic from shared-services
+            type: ingress
+            from_port: 0
+            to_port: 0
+            protocol: -1
+            cidr_blocks: "10.27.0.0/16"
+        listeners:
+          - name: https
+            port: 443
+            protocol: HTTPS
+            certificate_domain: coreloan.pagol.com.br
+            ingress_cidr_block: 10.149.0.0/16
+            ingress_protocol: tcp
+          - name: http
+            port: 80
+            protocol: HTTP
+            ssl_policy: ""
+            certificate_domain: coreloan.pagol.com.br
+            ingress_cidr_block: 10.149.0.0/16
+            ingress_protocol: tcp
+        rules:
+          - name: credito-backoffice
+            listener_name: https
+            paths:
+              - "/*"
+            hostnames:
+              - backoffice.coreloan.pagol.com.br
+          - name: credito-api
+            listener_name: https
+            paths:
+              - "/*"
+            hostnames:
+              - api.coreloan.pagol.com.br
+          - name: credito-servcon
+            listener_name: https
+            paths:
+              - "/*"
+            hostnames:
+              - servcon.coreloan.pagol.com.br
+          - name: credito-reporting
+            listener_name: http
+            paths:
+              - "/*"
+            hostnames:
+              - reporting.coreloan.pagol.com.br
+        target_groups:
+          - name: credito-servcon
+            port: 80
+            protocol: HTTP
+            health_matcher: 200-403
+            health_path: "/"
+            instance_id: i-05d5fec3d5f42ec5f
+            hostname: servcon.coreloan.pagol.com.br
+          - name: credito-backoffice
+            port: 80
+            protocol: HTTP
+            health_matcher: 200-403
+            health_path: "/"
+            instance_id: i-0e3147d7de3f395b5
+            hostname: backoffice.coreloan.pagol.com.br
+          - name: credito-api
+            port: 80
+            protocol: HTTP
+            health_matcher: 200-403
+            health_path: "/"
+            instance_id: i-0a7fa50ce3af2fc5f
+            hostname: api.coreloan.pagol.com.br
+          - name: credito-reporting
+            port: 80
+            protocol: HTTP
+            health_matcher: 200-404
+            health_path: "/"
+            instance_id: i-02bdb2e674704a3d7
+            hostname:  reporting.coreloan.pagol.com.br
+        instances:
+          - name: credito-servcon
+            target_group_name: credito-servcon
+            instance_id: i-05d5fec3d5f42ec5f
+            port: 80
+          - name: credito-servcon2
+            target_group_name: credito-servcon
+            instance_id: i-043f250f65cf68c16
+            port: 80
+          - name: credito-backoffice
+            port: 80
+            target_group_name: credito-backoffice
+            instance_id: i-0e3147d7de3f395b5
+          - name: credito-backoffice2
+            port: 80
+            target_group_name: credito-backoffice
+            instance_id: i-056e4cc188c3f4483
+          - name: credito-api
+            target_group_name: credito-api
+            port: 80
+            instance_id: i-0a7fa50ce3af2fc5f 
+          - name: credito-api2
+            target_group_name: credito-api
+            port: 80
+            instance_id: i-03fe85bc6f6fab577 
+          - name: credito-reporting-service-01
+            target_group_name: credito-reporting
+            instance_id: i-02bdb2e674704a3d7
+            port: 80
+          - name: credito-reporting-service-02
+            target_group_name: credito-reporting
+            instance_id: i-0ea8b45653dd6d7cb
+            port: 80
+      # - name: reporting
+      #   environment: prod
+      #   type: application
+      #   internal: true
+      #   hostname_create: true
+      #   enable_deletion_protection: true
+      #   hosted_zone: coreloan.pagol.com.br
+      #   stickiness_duration: 3600
+      #   alb_sg_extra_rules:
+      #     - name: shared
+      #       description: traffic from shared-services
+      #       type: ingress
+      #       from_port: 0
+      #       to_port: 0
+      #       protocol: -1
+      #       cidr_blocks: "10.27.0.0/16"
+      #   listeners:
+      #     - name: https
+      #       port: 443
+      #       protocol: HTTPS
+      #       certificate_domain: coreloan.pagol.com.br
+      #       ingress_cidr_block: 10.149.0.0/16
+      #       ingress_protocol: tcp
+      #     - name: http
+      #       port: 80
+      #       protocol: HTTP
+      #       ssl_policy: ""
+      #       certificate_domain: coreloan.pagol.com.br
+      #       ingress_cidr_block: 10.149.0.0/16
+      #       ingress_protocol: tcp
+      #   instances:
+      #     - name: credito-reporting-service-01
+      #       target_group_name: credito-reporting
+      #       instance_id: i-02bdb2e674704a3d7
+      #       port: 80
+
+      #     - name: credito-reporting-service-02
+      #       target_group_name: credito-reporting
+      #       instance_id: i-0ea8b45653dd6d7cb
+      #       port: 80
+      #   ports:
+      #     - name: credito-reporting
+      #       port: 80
+      #       protocol: HTTP
+      #       health_matcher: 200-404
+      #       health_path: "/"
+      #       instance_id: i-02bdb2e674704a3d7
+      #       hostname:  reporting.coreloan.pagol.com.br
+      #   rules:
+      #     - name: credito-reporting
+      #       listener_name: http
+      #       paths:
+      #         - "/*"
+      #       hostnames:
+      #         - reporting.coreloan.pagol.com.br
+    mblabs:
+      enabled: false
+      builds: []
+      static_builds:  []
+    eks:
+      enabled: false
+    ecs:
+      libs: []
+      create_iam_service_linked_role: false
+      clusters: []
+      apps_v2: []
+      apps: []
+      workers: []
+      efs_aps: []
+    frontend:
+      s3:
+        - name: pagol-funcao
+          environment_name: prod
+          acl: private
+          object_ownership: BucketOwnerEnforced
+          encryption: true
+          versioning: true
+          version_lifecycle: true
+          ecs_access: false
+          bucket_log: []
+          cors_rule: []
+          cluster_name: prod-apps
+          policies:
+            - Effect: Allow
+              Principal:
+                AWS: "058999017419"
+              Action:
+                - "S3:*"
+              Resource: 
+                - "arn:aws:s3:::pagol-funcao-prod"
+                - "arn:aws:s3:::pagol-funcao-prod/*"
+          public_access_block:
+            block_public_acls: true
+            block_public_policy: true
+            ignore_public_acls: true
+            restrict_public_buckets: true
+      cf: []
+      s3_pipeline: []
+    rds:
+      serverless_dbs: []
+      aurora_dbs: []
+      dbs: []
+      sql_dbs:
+        - name: funcao-sql-db
+          environment_name: prod
+          ecs_cluster_names: []
+          user: admin
+          allow_cidrs: # Allow these CIDRs connect to this DB
+            - "10.149.0.0/16"
+            - "10.27.0.0/16"
+          retention: 7
+          multi_az: true
+          instance_class: "db.m5.xlarge"
+          engine: "sqlserver-se"
+          port: 1433
+          engine_version: "15.00.4198.2.v1"
+          family: sqlserver-se-15.0
+          license_model: license-included
+          timezone: "Bahia Standard Time"
+          character_set_name: SQL_Latin1_General_CP1_CI_AI
+          create_db_parameter_group: true
+          parameter_group_name: funcao-sql
+          secret_method: secretsmanager
+          allocated_storage: 250
+          apply_immediately: true
+          performance_insights_enabled: true
+          kms_key_arn: "arn:aws:kms:us-east-1:058999017419:key/7b39aba4-a79d-4976-b2bd-2436eed78174"
+          snapshot_identifier: "arn:aws:rds:us-east-1:058999017419:snapshot:from-hml-funcao-sql-db"
+          shutdown_schedule:
+            enabled: true
+            cron_stop:  "0 3 ? * * *" # 3h UTC -> 0h GMT-3
+            cron_start: "30 8 ? * * *"  # 8h30 UTC -> 5h30 GMT-3
+          backup: true
+          storage_encrypted: true # t2.micro does not support encryption
+          enabled_cloudwatch_logs_exports:
+            - postgresql
+            - upgrade          
+    ecr:
+      trust_account_ids:
+        - 839318532592
+      repositories: []
+    ssm:
+      strings: {}
+      secured_strings: []
+    secrets:
+      - name: /shared/AD/pagol/admin
+    backups:
+      enabled: true
+      name: funcao-prod
+      rule_schedule: "cron(0 5 ? * * *)"
+    log_exporter:
+      enabled: false
+    codepipeline:
+      enabled: false
+      bucket_public_access_block:
+        block_public_acls: true
+        block_public_policy: true
+        ignore_public_acls: true
+        restrict_public_buckets: true
+      bucket_policy:
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: "058999017419"
+            Action:
+              - "S3:*"
+            Resource: "*"
+    app_codecommit_user:
+      enabled: false
+    worker_codecommit_user:
+      enabled: false
+    gitlab_runner:
+      infra_deploy:
+        enabled: false
+      ci_deploy:
+        enabled: false
+    waf: []
+    waf_white_list: []
+    event_hub:
+      enabled: true
+    enable_openapi_deploy: true
+    external_ec2_shutdown_scheduler: []
+    ec2:
+      - name: credito-backoffice-01
+        instance_name: FUNLOAWEBPRD001
+        ami_id: ami-08f469e30dd799be1
+        instance_type: m5.xlarge
+        volume_size: 150
+        operation_system: windows
+        termination_protection: true
+        hostname_create: false
+        hostname: backoffice01.coreloan.pagol.com.br
+        hosted_zone: coreloan.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.27.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [80, 3389]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true
+        shutdown_schedule:
+          enabled: true
+          cron_stop:  "0 3 ? * * *" # 3h UTC -> 0h GMT-3
+          cron_start: "30 8 ? * * *"  # 8h30 UTC -> 5h30 GMT-3
+      - name: credito-backoffice-02
+        instance_name: FUNLOAWEBPRD002
+        ami_id: ami-0847be94d82fb26bc
+        instance_type: m5.xlarge
+        volume_size: 150
+        operation_system: windows
+        termination_protection: true
+        hostname_create: false
+        hostname: backoffice02.coreloan.pagol.com.br
+        hosted_zone: coreloan.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.27.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [80, 3389]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true
+        shutdown_schedule:
+          enabled: true
+          cron_stop:  "0 3 ? * * *" # 3h UTC -> 0h GMT-3
+          cron_start: "30 8 ? * * *"  # 8h30 UTC -> 5h30 GMT-3
+      - name: credito-api-01
+        instance_name: FUNLOAAPIPRD001
+        ami_id: ami-0ee48683c662884a6
+        instance_type: m5.xlarge
+        volume_size: 150
+        operation_system: windows
+        termination_protection: true
+        hostname_create: true
+        hostname: api01.coreloan.pagol.com.br
+        hosted_zone: coreloan.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.27.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [80, 3389]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true
+        shutdown_schedule:
+          enabled: true
+          cron_stop:  "0 3 ? * * *" # 3h UTC -> 0h GMT-3
+          cron_start: "30 8 ? * * *"  # 8h30 UTC -> 5h30 GMT-3
+      - name: credito-api-02
+        instance_name: FUNLOAAPIPRD002
+        ami_id: ami-0df1c475613d5ff2f
+        instance_type: m5.xlarge
+        volume_size: 150
+        operation_system: windows
+        termination_protection: true
+        hostname_create: false
+        hostname: api02.coreloan.pagol.com.br
+        hosted_zone: coreloan.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.27.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [80, 3389]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true
+        shutdown_schedule:
+          enabled: true
+          cron_stop:  "0 3 ? * * *" # 3h UTC -> 0h GMT-3
+          cron_start: "30 8 ? * * *"  # 8h30 UTC -> 5h30 GMT-3
+      - name: credito-servcon-01
+        instance_name: FUNLOASRCPRD001
+        ami_id: ami-07204668777523259
+        instance_type: m5.xlarge
+        volume_size: 200
+        operation_system: windows
+        termination_protection: true
+        hostname_create: true
+        hostname: servcon01.coreloan.pagol.com.br
+        hosted_zone: coreloan.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.27.0.0/16"
+        enable_default_ingress: true          
+        ports_tcp: [80, 3389, 445]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true
+        shutdown_schedule:
+          enabled: true
+          cron_stop:  "0 3 ? * * *" # 3h UTC -> 0h GMT-3
+          cron_start: "30 8 ? * * *"  # 8h30 UTC -> 5h30 GMT-3
+      - name: credito-servcon-02
+        instance_name: FUNLOASRCPRD002
+        ami_id: ami-08843af00d5dd5eab
+        instance_type: m5.xlarge
+        volume_size: 200
+        operation_system: windows
+        termination_protection: true
+        hostname_create: false
+        hostname: servcon02.coreloan.pagol.com.br
+        hosted_zone: coreloan.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.27.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [80, 3389]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true
+        shutdown_schedule:
+          enabled: true
+          cron_stop:  "0 3 ? * * *" # 3h UTC -> 0h GMT-3
+          cron_start: "30 8 ? * * *"  # 8h30 UTC -> 5h30 GMT-3
+      - name: credito-reporting-service-01
+        instance_name: FUNSQLREPPRD001
+        ami_id: ami-0a69173cf40b98fba
+        instance_type: m5.xlarge
+        volume_size: 65
+        operation_system: windows
+        termination_protection: true
+        hostname_create: true
+        hostname: reporting01.coreloan.pagol.com.br
+        hosted_zone: coreloan.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.27.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [1433, 3389, 80]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true
+        shutdown_schedule:
+          enabled: true
+          cron_stop:  "0 3 ? * * *" # 3h UTC -> 0h GMT-3
+          cron_start: "30 8 ? * * *"  # 8h30 UTC -> 5h30 GMT-3
+      - name: credito-reporting-service-02
+        instance_name: FUNSQLREPPRD002
+        ami_id: ami-002676ed51b32f98d
+        instance_type: m5.xlarge
+        volume_size: 65
+        operation_system: windows
+        termination_protection: true
+        hostname_create: true
+        hostname: reporting02.coreloan.pagol.com.br
+        hosted_zone: coreloan.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.27.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [1433, 3389, 80]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true
+        shutdown_schedule:
+          enabled: true
+          cron_stop:  "0 3 ? * * *" # 3h UTC -> 0h GMT-3
+          cron_start: "30 8 ? * * *"  # 8h30 UTC -> 5h30 GMT-3
+    ec2_asg: []
+    fsx:
+      enabled: true
+      domain_name: pagol.com.br
+      username: adm.fsx
+      secret_name: /shared/AD/pagol/admin
+      throughput_capacity: 32
+      aliases:
+        - funprdawsfsx01.pagol.com.br
+      dns_ips:
+        - 10.27.47.53
+        - 10.27.42.117
+      multi_az: true
+      storage_capacity: 250
+      automatic_backup_retention_days: 7
+      audit_log:
+        enabled: true
+    shared_grafana:
+      enabled: true
+      service_enabled: false
+      trust_account_id: 839318532592
+    vpc_links_http:
+      - name: vpc-link-http-integration
+        description: vpc link for integration http apig
+        cidr_blocks: []
+        security_groups: []
+        from_port: 0
+        to_port: 0              
+    vpc_links_rest: []
+    #   - name: vpc-link-rest-integration
+    #     description: vpc link for integration rest apig
+    #     targets_alb:
+    #       - name: apps
+    #         alb_arn: arn:aws:elasticloadbalancing:us-east-1:355430234621:loadbalancer/app/ecs-hml-apps/a6840a9556090502
+    #         port_listener: 443
+    #         port_tg: 443
+    #         port_alb: 443
+    #         protocol: TCP
+    sftp:
+      enabled: true
+      identity_provider_type: SERVICE_MANAGED    
+      protocols:  ["SFTP"]
+      domain: "S3"  
+      endpoint_type: "PUBLIC"
+      force_destroy: false
+      security_policy_name: "TransferSecurityPolicy-2018-11"
+     #endpoint_details: 
+      logging_enabled: true
+      s3_kms_key_arn: "arn:aws:kms:us-east-1:058999017419:key/221bbc69-6649-4467-b322-de30b838e71b"
+      users:
+        - name: teste
+          home_directory_mappings:
+            - name: "root"
+              entry: /
+              target: /pagol-funcao-prod/renato-dnx
+          public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDYfV+qI8Sh1fjqBQCGtfs+W2RhVBdXEVRxsRB0imsvDoHdnUZb5iVtAGdOE3igCMTjIksKCEZCNU4kwvart2RzneQXMozbFruqWgCODhaYRqWr+p+fUBwYO7YaCuCTzadmD5YY1FO2Q4t62DJIft9GpHD6TtE1LWc71H/xo2wR3aqxAo6k31iN+VZeMomq6DjGRdxeI4+7ds8PK/BISvwjpvk3M9wacME1eQINAeJ1dNLyDDBC+deRE+a9hLqr1dqTjzdnGqrH+W1ljx/ysmJOblzvrX+uxxEnNg94oUOi09wAY8BiLeT5Kk5TBuzuR+KEWbpjeL7C7Y02iN3uLgeJMZ5jqNrRIq2BCf1ppJ5ZSSupPnaWmIyIznPQKoyKtCcRdO78HRN/hEkybBrgWZaqXrnRwwTKJZVu2n9G+LcxJqWjHYzLq1BQ4DbweHyWRrwzAlRNMZ+il5CUesARNO/iMrMzec+JsBqbIX/yi7Mc+2f+mYZJPMeQ3fZqv5PBtc5uNHKa+8fqzwTHMQIGleZOQ3bQiPMhfImv5mE7tcFC53T8TV06S5zfaKhtpMxfvOfSea6jEFBi7/99+GzK7ydvcOkITDZBPVmCdjwSGjlHY5+6mkozrz6f6M2jIljLuUdyGXgw94gzbwl+7Bh/tzINZcSx1i1X125K7wNsdklLIw== Ubuntu"
+        - name: gabrielareis
+          home_directory_mappings:
+            - name: "gabrielareis"
+              entry: /
+              target: /pagol-funcao-prod/gabrielareis
+          public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCCmskAqMKI98oVoH4GpMF/Mi/9g2GO1MplvHLJfXAmXitqfT1NhHYVTLfjZG3RClsn212yFPGBiArrU34/09af+nU9BCKl25XpnV2ZTZOIvy8MbKd7mpdIuGC2E/RdcDlNmrgA21e0ZfbcnXLPLB7zqsECFNY3iukpRu1AyLEUJTRmIYH5WcT2mCGO7IbGZ8WW3kkusXHoH96Kp1Ku8SgHr8uL0svTegdqvovDKYXgnuunDL3FR8CqOrdLxuhU6RhNa2t09njULi2KgGxs4wCxIt1Q4Q/2Yge9dlooLTXPWoNgtRbVZhnkB9zZi0d4Ufkq0OjSvG7R2/memEc6ZcSH rsa-key-20230322"
+        - name: thaynaralazaro
+          home_directory_mappings:
+            - name: "thaynaralazaro"
+              entry: /
+              target: /pagol-funcao-prod/thaynaralazaro
+          public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCSKkppamoFkA/T7N56U0VeE7zgzfTe4l0GCNGrnG02qRnnGdhY/s5r4PtfYuhp61Lc3E1a2YdwDOsnfz6PlGSr2M063c6Mkj+CWW/TIrgmYX6Neao/cBNaE6UFgsIFr+fydaT79BAcNwdm4YXH5EmMVsvQfocgLrbmkmYBUYwwgtBxJ5Jk/N2BweZuljISKalysRDaDyEq7UMXzdhhl2ZuA12xg1M6XuqCN5i2DRiPtMmmrCiTzpUFP9EB6y2WZ5Y8xYJLsjcWRn/khCGNZD5+nu2FsapqBTdG/FXjAm18eYSuWDylm7i71AU4T7ChnMyCMEzRna/eAEpkAFvWN4IJ rsa-key-20230322"
+        - name: camilaaraujo
+          home_directory_mappings:
+            - name: "camilaaraujo"
+              entry: /
+              target: /pagol-funcao-prod/camilaaraujo
+          public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDafyVot76XyEDbr2WThLVe3oSBR7TUTeRuwwGpXWlfkomOSfzzYOtAn4d1+QTDmML5jilTXZkTgyIXJFzb1DjcTyh6TKmn+ayoaRK0yr15oBCOWCpOjzjP5HZRcYZH4VqxwnVIaN8Q+Yc4Rc9WMXcM49AP5HsD3wUhj8ZeDybpswnsaktKs4iFEGbmvPD1VZ3AT33qdjBxY9wvMBOGPT5TvJzCm33tfAD8WDx579PIT5CwXXUf6cCzd5kLVAOmmBE9RLa7pgLSagV363uGDRnNu5Io5q7IHiUauGxWReUGJvlCoFdNynU1RdBRqDwYdftrY8nqr+yxhhXtIhk5l5p rsa-key-20230322"
+          

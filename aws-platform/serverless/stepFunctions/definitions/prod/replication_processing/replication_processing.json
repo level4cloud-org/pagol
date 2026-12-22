@@ -1,0 +1,114 @@
+{
+  "Comment": "A description of my state machine",
+  "StartAt": "DataLakeGetCluster",
+  "States": {
+    "DataLakeGetCluster": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-get-cluster:LATEST",
+        "Payload.$": "$"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "MaxAttempts": 5,
+          "BackoffRate": 2,
+          "IntervalSeconds": 5
+        }
+      ],
+      "Next": "VerifyGetCluster",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "AdjustedFailStatusExistProcessing",
+          "ResultPath": "$.Error"
+        }
+      ],
+      "ResultPath": "$.GetCluster",
+      "ResultSelector": {
+        "ClusterId.$": "$.Payload.ClusterId",
+        "status_code.$": "$.Payload.status_code"
+      }
+    },
+    "VerifyGetCluster": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.GetCluster.status_code",
+          "NumericEquals": 200,
+          "Next": "AdjusteInputEMRAddStep"
+        }
+      ],
+      "Default": "AdjustedFailStatusExistProcessing"
+    },
+    "AdjusteInputEMRAddStep": {
+      "Type": "Pass",
+      "Next": "EMRStepReplication",
+      "Parameters": {
+        "ClusterId.$": "$.GetCluster.ClusterId",
+        "Step": {
+          "Name.$": "States.Format('pagol-datalake-replication-{}.{}-{}', $.database, $.table, $.date_processing)",
+          "HadoopJarStep": {
+            "Jar": "command-runner.jar",
+            "Args.$": "States.Array('spark-submit', '/home/hadoop/scripts/dataframework/main.py', '--step', 'store', '--database', $.database, '--table', $.table, '--date_processing', $.date_processing, '--path', $.path)"
+          },
+          "ActionOnFailure": "CONTINUE"
+        }
+      },
+      "ResultPath": "$.EMRAddStep"
+    },
+    "EMRStepReplication": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::elasticmapreduce:addStep.sync",
+      "Parameters": {
+        "ClusterId.$": "$.EMRAddStep.ClusterId",
+        "Step.$": "$.EMRAddStep.Step"
+      },
+      "Next": "AdjustedSuccessStatusExistProcessing",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "VerifyErrorHandlerEMR",
+          "ResultPath": "$.Error"
+        }
+      ]
+    },
+    "VerifyErrorHandlerEMR": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.Error.Cause",
+          "StringMatches": "*ThrottlingException*",
+          "Next": "Wait"
+        }
+      ],
+      "Default": "AdjustedFailStatusExistProcessing"
+    },
+    "Wait": {
+      "Type": "Wait",
+      "Seconds": 5,
+      "Next": "AdjusteInputEMRAddStep"
+    },
+    "AdjustedSuccessStatusExistProcessing": {
+      "Type": "Pass",
+      "Next": "Success"
+    },
+    "Success": {
+      "Type": "Succeed"
+    },
+    "AdjustedFailStatusExistProcessing": {
+      "Type": "Pass",
+      "Next": "Fail"
+    },
+    "Fail": {
+      "Type": "Fail"
+    }
+  }
+}

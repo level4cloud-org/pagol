@@ -1,0 +1,150 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  us-east-1:
+    aws_region: us-east-1
+    aws_account_id: 731554995671   # Account Audit 
+    org_name: pagol                # Name of this organization (slug)
+    securityhub:
+      enabled: true
+      subscriptions:
+        pci: false
+        cis: true
+        foundational: true
+      members:
+        - account_id: "839318532592"
+          email: "aws-shared-services@pagol.com.br"
+        - account_id: "355430234621"
+          email: "aws-nonprod@pagol.com.br"
+        - account_id: "449647456576"
+          email: "aws-bankeiro-prod@pagol.com.br"
+        - account_id: "501793939592"
+          email: "aws-funcao-nonprod@pagol.com.br"
+        - account_id: "058999017419"
+          email: "aws-funcao-prod@pagol.com.br"
+        - account_id: "934385601246"
+          email: "aws-matera-nonprod@pagol.com.br"
+        - account_id: "449017856916"
+          email: "aws-matera-prod@pagol.com.br"
+        - account_id: "136587780966"
+          email: "aws-apps-nonprod@pagol.com.br"
+        - account_id: "769505386482"
+          email: "aws-credito-nonprod@pagol.com.br"    
+        - account_id: "445509378436"
+          email: "aws-apps-prod@pagol.com.br"  
+        - account_id: "262237450766"
+          email: "aws-apps-dev@pagol.com.br"  
+        - account_id: "714307783515"
+          email: "aws-bankeiro-dev@pagol.com.br"
+        - account_id: "866535463725"
+          email: "aws+antecipacao-dev@pagol.com.br"  
+        - account_id: "674699586558"
+          email: "aws+antecipacao-nonprod@pagol.com.br"  
+        - account_id: "365339066021"
+          email: "aws+antecipacao-prod@pagol.com.br"  
+        - account_id: "339713067359"
+          email: "aws-sistemas-pagamento-dev@pagol.com.br"   
+        - account_id: "975050206043"
+          email: "aws-sistemas-pagamento-hml@pagol.com.br"  
+        - account_id: "767397905466"
+          email: "aws-sistemas-pagamento-prod@pagol.com.br"  
+              
+        # - account_id: "--------"
+        #   email: "aws-matera-prod@pagol.com.br"
+    lambda:
+      enabled: true
+      alarms:
+        webhook_teams: ""
+        webhook_google: ""
+        slack_channel: "test-alerts"
+        slack_token: "xoxb-1566542108101-6115685886549-Fd09BSXlpaTniqBdRgergnId"
+        endpoint_type: "slack" 
+    iam_role_auditor:
+      enabled: true
+      # trust_type: saml
+      # saml_provider_arn: arn:aws:iam::922692570731:saml-provider/pagol-sso
+      # or ...
+      trust_type: iam
+      iam_principal_arn: arn:aws:iam::731554995671:root # Audit
+    guardduty:
+      enabled: true
+    logs_buckets:
+      transition_to_glacier_in_days: 90
+      allow_from_account_ids: # Accounts allowed to send logs to this account
+        - "731554995671" # Audit
+        - "839318532592" # Services
+        - "355430234621" # Bankeiro-Nonprod
+        - "449647456576" # Bankeiro-Prod
+        - "501793939592" # Funcao-Nonprod
+        - "058999017419" # Funcao-Prod
+        - "934385601246" # Matera-Nonprod
+        - "449017856916" # Matera-Prod
+        - "136587780966" # Apps-nonprod
+        - "769505386482" # Credito-Nonprod
+        - "445509378436" # Apps-prod
+        - "262237450766" # Apps-dev
+        - "714307783515" # Bankeiro-dev
+        - "866535463725" # Antecipacao-Dev
+        - "674699586558" # Antecipacao-Nonprod
+        - "365339066021" # Antecipacao-Prod
+        - "339713067359" # sistemas-pagamento-dev
+        - "975050206043" # sistemas-pagamento-hml
+        - "767397905466" # sistemas-pagamento-prod
+        # - "-----" # Apps-prod
+    chatbot:
+      enabled: false
+      slack_channel_id: C01MKRTE01G # DNX #test-general-alerts
+      slack_workspace_id: TH8BC35NJ # DNX
+    notifications:
+      enabled: true
+      allow_from_account_ids: # Accounts allowed to send SNS notifications to this account
+        - "731554995671" # Audit
+        - "839318532592" # Services
+        - "355430234621" # Bankeiro-Nonprod
+        - "449647456576" # Bankeiro-Prod
+        - "501793939592" # Funcao-Nonprod
+        - "058999017419" # Funcao-Prod
+        - "934385601246" # Matera-Nonprod
+        - "449017856916" # Matera-Prod
+        - "136587780966" # Apps-nonprod
+        - "769505386482" # Credito-nonprod
+        - "445509378436" # Apps-prod
+        - "262237450766" # Apps-dev
+        - "714307783515" # Bankeiro-dev
+        - "866535463725" # Antecipacao-Dev
+        - "674699586558" # Antecipacao-Nonprod
+        - "365339066021" # Antecipacao-Prod
+        - "339713067359" # sistemas-pagamento-dev
+        - "975050206043" # sistemas-pagamento-hml
+        - "767397905466" # sistemas-pagamento-prod
+        # - "-----" # Apps-prod
+      email: "aws@pagol.com.br" # optional
+      # slack_endpoint: https://hooks.slack.com/services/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 # optional
+    access_logs_buckets:
+      transition_to_glacier_in_days: 90
+      allow_from_account_ids: # Dictionary of environment and account ids, where the environment is the prefix used in the alb config
+        audit: "731554995671" # Audit
+        shared: "839318532592" # Services
+        bankeiro-nonprod: "355430234621" # Bankeiro-Nonprod
+        bankeiro-prod: "449647456576" # Bankeiro-Prod
+        funcao-nonprod: "501793939592" # Funcao-Nonprod
+        funcao-prod: "058999017419" # Funcao-Prod
+        matera-nonprod: "934385601246" # Matera-Nonprod
+        matera-prod: "449017856916" # Matera-Prod
+        apps-nonprod: "136587780966" # Apps-Nonprod
+        credito-nonprod: "769505386482" # Credito-Nonprod
+        apps-prod: "445509378436" # Apps-Prod
+        apps-dev: "262237450766" # Apps-Dev
+        bankeiro-dev: "714307783515" # Bankeiro-dev
+        antecipacao-dev: "866535463725" # Antecipacao-Dev
+        antecipacao-nonprod: "674699586558" # Antecipacao-Nonprod
+        antecipacao-prod: "365339066021" # Antecipacao-Prod
+        sistemas-pagamento-dev: "339713067359" # sistemas-pagamento-dev
+        sistemas-pagamento-hml: "975050206043" # sistemas-pagamento-hml
+        sistemas-pagamento-prod: "767397905466" # sistemas-pagamento-prod
+        #apps-prod: "--------" # Apps-nonprod

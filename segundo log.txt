@@ -1,0 +1,162 @@
+2024-04-16 10:42:44.253  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] c.m.m.a.g.lock.dynamo.DynamoLockManager  : Trying to acquire lock with id qr-code-decoding.e4c54fc3-3000-0a02-8623-bb7b818429477ac53663-7887-4d81-b5b4-7cc63d51cf94 within 10000 ms
+2024-04-16 10:42:44.267  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] c.m.m.a.g.lock.dynamo.DynamoLockManager  : Lock with id qr-code-decoding.e4c54fc3-3000-0a02-8623-bb7b818429477ac53663-7887-4d81-b5b4-7cc63d51cf94 acquired
+2024-04-16 10:42:44.268  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] c.m.m.a.g.lock.dynamo.DynamoLockManager  : Lock with id qr-code-decoding.e4c54fc3-3000-0a02-8623-bb7b818429477ac53663-7887-4d81-b5b4-7cc63d51cf94 acquired
+2024-04-16 10:42:44.279  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] c.m.p.s.i.p.QRCodeStaticServiceImpl      : Getting provider QrCodesApi by SPI Integration Client
+2024-04-16 10:42:44.288  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] com.matera.spi.client.log.FeignLogger    : ===========================request begin================================================
+2024-04-16 10:42:44.289  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] com.matera.spi.client.log.FeignLogger    : URI : http://qrcode-backend-48176336.hml.bpp.com.br/api/v1/br_spi/qrcodes/decoding
+2024-04-16 10:42:44.289  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] com.matera.spi.client.log.FeignLogger    : Method : POST
+2024-04-16 10:42:44.289  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] com.matera.spi.client.log.FeignLogger    : Request Body : {"spiQRCode":"00020126830014br.gov.bcb.pix01364004901d-bd85-4769-8e52-cb4c42c506dc0221Jornada pagador 611945204000053039865406568.165802BR5903Pix6008BRASILIA62290525e0a8c972a9b94c969e7e31432630483D9","dateForPayment":"2024-04-16"}
+2024-04-16 10:42:44.289  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] com.matera.spi.client.log.FeignLogger    : ===========================request end==================================================
+2024-04-16 10:42:44.567  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] com.matera.spi.client.log.FeignLogger    : ===========================response begin================================================
+2024-04-16 10:42:44.568  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] com.matera.spi.client.log.FeignLogger    : URI : http://qrcode-backend-48176336.hml.bpp.com.br/api/v1/br_spi/qrcodes/decoding
+2024-04-16 10:42:44.568  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] com.matera.spi.client.log.FeignLogger    : Status : 201
+2024-04-16 10:42:44.568  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] com.matera.spi.client.log.FeignLogger    : Response Body : {
+  "data" : {
+    "qrcodeType" : "STATIC",
+    "staticQrcodeData" : {
+      "pointOfInitiationMethod" : 11,
+      "country" : "BR",
+      "currency" : "986",
+      "value" : 568.16,
+      "merchantName" : "Pix",
+      "merchantCity" : "BRASILIA",
+      "reference" : "e0a8c972a9b94c969e7e31432",
+      "addressingKey" : "4004901d-bd85-4769-8e52-cb4c42c506dc",
+      "additionalInformation" : "Jornada pagador 61194"
+    },
+    "brCodeArrangements" : [ {
+      "emvId" : 26,
+      "gui" : "br.gov.bcb.pix"
+    } ]
+  }
+}
+2024-04-16 10:42:44.568  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] com.matera.spi.client.log.FeignLogger    : ===========================response end==================================================
+2024-04-16 10:42:44.585  INFO [payment-api-server,52f76d33e27c8354,52f76d33e27c8354] 7032 --- [http-nio-8080-exec-7] c.m.m.a.g.lock.dynamo.DynamoLockManager  : Lock with id qr-code-decoding.e4c54fc3-3000-0a02-8623-bb7b818429477ac53663-7887-4d81-b5b4-7cc63d51cf94 released
+2024-04-16 10:42:48.382  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.a.delegate.AliasesApiDelegateImpl  : Getting v2 account data by alias: 4004901d-bd85-4769-8e52-cb4c42c506dc
+2024-04-16 10:42:48.398  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.api.services.AliasQueryService     : Starting alias query for accountId 21092769-0169-BF3E-7042-C2FAAAFCF56D, alias 4004901d-bd85-4769-8e52-cb4c42c506dc and includeStatistics false
+2024-04-16 10:42:48.412  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] .m.p.s.i.a.AddressingKeyQueryServiceImpl : Start getting key query for taxId 65000704029, alias 4004901d-bd85-4769-8e52-cb4c42c506dc and includeStatistics
+2024-04-16 10:42:48.412  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] .m.p.s.i.a.AddressingKeyQueryServiceImpl : Getting provider AddressingKeysApi by Addressing Integration Client
+2024-04-16 10:42:48.421  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.i.commons.feign.FeignLogger        : =========================== request begin ===========================
+2024-04-16 10:42:48.422  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.i.commons.feign.FeignLogger        : Method: GET
+2024-04-16 10:42:48.422  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.i.commons.feign.FeignLogger        : URI: http://mip-addressing-service-internal.hml.corebank.pagol.com.br/v2/addressing-connector/keys/4004901d-bd85-4769-8e52-cb4c42c506dc?userIdentification=65000704029&includeStatistics=false
+2024-04-16 10:42:48.422  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.i.commons.feign.FeignLogger        : ============================ request end ============================
+2024-04-16 10:42:48.861  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.i.commons.feign.FeignLogger        : =========================== response begin ==========================
+2024-04-16 10:42:48.862  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.i.commons.feign.FeignLogger        : Status: 200 - OK
+2024-04-16 10:42:48.862  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.i.commons.feign.FeignLogger        : Elapsed time: 439ms
+2024-04-16 10:42:48.862  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.i.commons.feign.FeignLogger        : Response body (512 bytes): {"data":{"key":"4004901d-bd85-4769-8e52-cb4c42c506dc","keyType":"EVP","id":null,"pspIdentification":"99999008","accountHolder":{"taxId":"11111111000191","taxIdMask":"**.111.111/0001-**","name":"QRTester","tradeName":"Teste de Interoperabilidade para QR Codes Pix"},"status":null,"accountAdditionalInformation":{"branch":"0001","accountNumber":"12345678","accountType":"CACC"},"creationDate":"2020-12-29T14:21:51.544Z","endToEndId":"E48176336202404161342dm0hANDGHXg","personStatistics":null,"keyStatistics":null}}
+2024-04-16 10:42:48.862  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.i.commons.feign.FeignLogger        : ============================ response end ===========================
+2024-04-16 10:42:48.885  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.api.services.AliasQueryService     : Successful querying alias
+2024-04-16 10:42:48.885  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] c.m.p.api.services.AliasQueryService     : Start saving aliasOperationAudit for query of alias 4004901d-bd85-4769-8e52-cb4c42c506dc and accountId 21092769-0169-BF3E-7042-C2FAAAFCF56D
+2024-04-16 10:42:48.910  INFO [payment-api-server,a3c0448fa1f2f167,a3c0448fa1f2f167] 7032 --- [http-nio-8080-exec-10] .s.i.p.InstantPaymentProviderServiceImpl : Finding list of PSP in MainEngine from country BRA.
+2024-04-16 10:42:52.921  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.a.d.WithdrawApiDelegateImpl        : Starting withdraw process. By accountId: 21092769-0169-BF3E-7042-C2FAAAFCF56D
+2024-04-16 10:42:52.936  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] .m.p.a.v.WithdrawInstantPaymentValidator : Finding list of PSP in MainEngine.
+2024-04-16 10:42:52.936  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] .s.i.p.InstantPaymentProviderServiceImpl : Finding list of PSP in MainEngine from country BRA.
+2024-04-16 10:42:52.972  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.lock.dynamoDB.DynamoDBLockManager  : Acquiring lock for identification /v1/accounts/{accountId}/withdrawe4c54fc3-3000-0a02-8623-bb7b818429477ac53663-7887-4d81-b5b4-7cc63d51cf94
+2024-04-16 10:42:52.973  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.m.a.g.lock.dynamo.DynamoLockManager  : Trying to acquire lock with id MP./v1/accounts/{accountId}/withdrawe4c54fc3-3000-0a02-8623-bb7b818429477ac53663-7887-4d81-b5b4-7cc63d51cf94 within 60000 ms
+2024-04-16 10:42:53.000  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.m.a.g.lock.dynamo.DynamoLockManager  : Lock with id MP./v1/accounts/{accountId}/withdrawe4c54fc3-3000-0a02-8623-bb7b818429477ac53663-7887-4d81-b5b4-7cc63d51cf94 acquired
+2024-04-16 10:42:53.012  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.s.InstantPaymentWithdrawService    : Creating new withdraw-transaction for externalIdentifier: 7ac53663-7887-4d81-b5b4-7cc63d51cf94
+2024-04-16 10:42:53.013  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] .s.i.p.InstantPaymentProviderServiceImpl : Finding list of PSP in MainEngine from country BRA.
+2024-04-16 10:42:53.013  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.s.CreateWithdrawTransactionService : WithdrawTransaction generated with transactionId: 7EED6F41-3DF3-4C66-C135-707D57691AFC for externalIdentifier: 7ac53663-7887-4d81-b5b4-7cc63d51cf94
+2024-04-16 10:42:53.047  INFO [payment-api-server,e5418c295727bf09,d660c0ee39885f34] 7032 --- [http-nio-8080-exec-4] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request begin================================================
+2024-04-16 10:42:53.048  INFO [payment-api-server,e5418c295727bf09,d660c0ee39885f34] 7032 --- [http-nio-8080-exec-4] c.m.r.c.web.LoggingRequestInterceptor    : URI : http://apis.standin.hml.corebank.pagol.com.br/api/v1/sistema/status
+2024-04-16 10:42:53.048  INFO [payment-api-server,e5418c295727bf09,d660c0ee39885f34] 7032 --- [http-nio-8080-exec-4] c.m.r.c.web.LoggingRequestInterceptor    : Method : GET
+2024-04-16 10:42:53.048  INFO [payment-api-server,e5418c295727bf09,d660c0ee39885f34] 7032 --- [http-nio-8080-exec-4] c.m.r.c.web.LoggingRequestInterceptor    : Request Body :
+2024-04-16 10:42:53.048  INFO [payment-api-server,e5418c295727bf09,d660c0ee39885f34] 7032 --- [http-nio-8080-exec-4] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request end================================================
+2024-04-16 10:42:53.123  INFO [payment-api-server,e5418c295727bf09,d660c0ee39885f34] 7032 --- [http-nio-8080-exec-4] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response begin==========================================
+2024-04-16 10:42:53.124  INFO [payment-api-server,e5418c295727bf09,d660c0ee39885f34] 7032 --- [http-nio-8080-exec-4] c.m.r.c.web.LoggingRequestInterceptor    : status code: 200 OK
+2024-04-16 10:42:53.124  INFO [payment-api-server,e5418c295727bf09,d660c0ee39885f34] 7032 --- [http-nio-8080-exec-4] c.m.r.c.web.LoggingRequestInterceptor    : status text:
+2024-04-16 10:42:53.143  INFO [payment-api-server,e5418c295727bf09,d660c0ee39885f34] 7032 --- [http-nio-8080-exec-4] c.m.r.c.web.LoggingRequestInterceptor    : Response Body: {
+  "data" : {
+    "situacao" : "ABERTO",
+    "dataCorrenteSistema" : "2024-04-16",
+    "dataMinLancamento" : "2024-04-15"
+  }
+}
+
+2024-04-16 10:42:53.143  INFO [payment-api-server,e5418c295727bf09,d660c0ee39885f34] 7032 --- [http-nio-8080-exec-4] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response end=================================================
+2024-04-16 10:42:53.177  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.i.commons.feign.FeignLogger        : =========================== request begin ===========================
+2024-04-16 10:42:53.180  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.i.commons.feign.FeignLogger        : Method: POST
+2024-04-16 10:42:53.180  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.i.commons.feign.FeignLogger        : URI: http://apis.standin.hml.corebank.pagol.com.br/api/v2/lancamentos
+2024-04-16 10:42:53.180  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.i.commons.feign.FeignLogger        : Request body (321 bytes): {"subSistema":"MP","nomeUsuario":"MP","lancamentos":[{"agencia":1,"numConta":351776,"dataLancamento":"2024-04-16","historico":811,"valor":568.16,"referenciaMovimento":"7EED6F41-3DF3-4C66-C135-707D57691AFC","exibeLancamentoAgrupado":false,"validaSaldo":true,"detalhes":"{\"transactionType\":\"WithdrawInstantPayment\"}"}]}
+2024-04-16 10:42:53.180  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.i.commons.feign.FeignLogger        : ============================ request end ============================
+2024-04-16 10:42:53.558  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.i.commons.feign.FeignLogger        : =========================== response begin ==========================
+2024-04-16 10:42:53.558  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.i.commons.feign.FeignLogger        : Status: 200 - OK
+2024-04-16 10:42:53.558  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.i.commons.feign.FeignLogger        : Elapsed time: 377ms
+2024-04-16 10:42:53.575  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.i.commons.feign.FeignLogger        : Response body (662 bytes): {
+  "data" : {
+    "nomeUsuario" : "MP",
+    "subSistema" : "MP",
+    "loteEntrada" : 297362905788679650369688812673260929870,
+    "lancamentos" : [ {
+      "idLancamento" : 727999589083280129532013678020203579,
+      "agencia" : 1,
+      "numConta" : 351776,
+      "dataLancamento" : "2024-04-16",
+      "historico" : 811,
+      "valor" : 568.16,
+      "tipoLimite" : 3,
+      "referenciaMovimento" : "7EED6F41-3DF3-4C66-C135-707D57691AFC",
+      "exibeLancamentoAgrupado" : false,
+      "enviaNotificacao" : true,
+      "validaSaldo" : true,
+      "atualizaValorLote" : false,
+      "detalhes" : "{\"transactionType\":\"WithdrawInstantPayment\"}"
+    } ]
+  }
+}
+2024-04-16 10:42:53.575  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.i.commons.feign.FeignLogger        : ============================ response end ===========================
+2024-04-16 10:42:53.577  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] .p.s.WithdrawTransactionEntryServiceImpl : Created entry batch 297362905788679650369688812673260929870 for transaction 7EED6F41-3DF3-4C66-C135-707D57691AFC
+2024-04-16 10:42:53.577  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.p.s.InstantPaymentWithdrawService    : Processing SPI Integration for withdraw-transaction: 7EED6F41-3DF3-4C66-C135-707D57691AFC
+2024-04-16 10:42:53.646  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] .s.i.InstantPaymentSettlementServiceImpl : Processing SPI Integration Settlement v2 with transactionId: 7EED6F41-3DF3-4C66-C135-707D57691AFC
+2024-04-16 10:42:54.154  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] com.matera.spi.client.log.FeignLogger    : ===========================request begin================================================
+2024-04-16 10:42:54.154  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] com.matera.spi.client.log.FeignLogger    : URI : http://main-engine-backend-48176336.hml.bpp.com.br/api/v2/settlements/instant-payments
+2024-04-16 10:42:54.154  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] com.matera.spi.client.log.FeignLogger    : Method : POST
+2024-04-16 10:42:54.154  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] com.matera.spi.client.log.FeignLogger    : Request Body : {"receiver":{"receiverInstitutionISPB":99999008,"receiverTaxId":"11111111000191","addressingKey":"4004901d-bd85-4769-8e52-cb4c42c506dc","endToEndIdQuery":"E48176336202404161342dm0hANDGHXg","account":{"branch":"0001","accountNumber":"12345678","accountType":"CACC"}},"value":568.16,"originalSystemTransactionIdentifier":"7EED6F41-3DF3-4C66-C135-707D57691AFC","informationAccountHolder":"7EED6F41-3DF3-4C66-C135-707D57691AFC","originSystem":"mp","instructionPriority":"HIGH","initiationForm":"QRES","payer":{"account":{"branch":1,"accountNumber":351776,"accountType":"CACC"},"checkCustomerAccountBalance":true,"name":"juan cleiton","taxId":"65000704029","personType":"PF"},"performCustomerDebit":false,"instructionType":"PAGPRI","transactionPurpose":"IPAY"}
+2024-04-16 10:42:54.154  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] com.matera.spi.client.log.FeignLogger    : ===========================request end==================================================
+2024-04-16 10:42:56.612  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] com.matera.spi.client.log.FeignLogger    : ===========================response begin================================================
+2024-04-16 10:42:56.612  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] com.matera.spi.client.log.FeignLogger    : URI : http://main-engine-backend-48176336.hml.bpp.com.br/api/v2/settlements/instant-payments
+2024-04-16 10:42:56.612  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] com.matera.spi.client.log.FeignLogger    : Status : 202
+2024-04-16 10:42:56.612  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] com.matera.spi.client.log.FeignLogger    : Response Body : {
+  "data" : {
+    "receiver" : {
+      "receiverInstitutionISPB" : 99999008,
+      "receiverTaxId" : "11111111000191",
+      "addressingKey" : "4004901d-bd85-4769-8e52-cb4c42c506dc",
+      "endToEndIdQuery" : "E48176336202404161342dm0hANDGHXg",
+      "account" : {
+        "branch" : "0001",
+        "accountNumber" : "12345678",
+        "accountType" : "CACC"
+      }
+    },
+    "value" : 568.16,
+    "customerInitiationTimestampUTC" : "2024-04-16T13:42:54.382816513",
+    "originalSystemTransactionIdentifier" : "7EED6F41-3DF3-4C66-C135-707D57691AFC",
+    "informationAccountHolder" : "7EED6F41-3DF3-4C66-C135-707D57691AFC",
+    "originSystem" : "mp",
+    "initiationForm" : "QRES",
+    "payer" : {
+      "account" : {
+        "branch" : 1,
+        "accountNumber" : 351776,
+        "accountType" : "CACC"
+      },
+      "checkCustomerAccountBalance" : true,
+      "name" : "juan cleiton",
+      "taxId" : "65000704029",
+      "personType" : "PF"
+    },
+    "instantPaymentId" : "018ee725-70f8-3268-c47a-95aee9d5762e",
+    "eventStatus" : {
+      "code" : "2",
+      "description" : "Waiting payment confirm"
+    },
+    "endToEndId" : "E48176336202404161342dm0hANDGHXg",
+    "customerDebitMadeByMip" : false,
+    "instructionPriority" : "HIGH",
+    "instructionType" : "PAGPRI",
+    "transactionPurpose" : "IPAY"
+  }
+}
+2024-04-16 10:42:56.612  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] com.matera.spi.client.log.FeignLogger    : ===========================response end==================================================
+2024-04-16 10:42:56.684  INFO [payment-api-server,e5418c295727bf09,e5418c295727bf09] 7032 --- [http-nio-8080-exec-4] c.m.m.a.g.lock.dynamo.DynamoLockManager  : Lock with id MP./v1/accounts/{accountId}/withdrawe4c54fc3-3000-0a02-8623-bb7b818429477ac53663-7887-4d81-b5b4-7cc63d51cf94 released

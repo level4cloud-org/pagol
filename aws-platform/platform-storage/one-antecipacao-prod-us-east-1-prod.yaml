@@ -1,0 +1,199 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  antecipacao-prod-us-east-1-prod:
+    aws_region: us-east-1
+    aws_account_id: "365339066021"
+    org_name: pagol # Name of this organization (slug)
+    org_id: "o-8ecwon9a3k"
+    account_name: antecipacao
+    environment_name: prod
+    account_alias: false # Create account alias using account_name as value
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    redis_create_custom_kms:
+      enabled: false
+    sqs_kms_policies: []
+    sqs: []
+    redis: []
+    dynamodb: []
+    s3:
+      - bucket: antecipacao-envionfe-prod
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "365339066021"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-envionfe-prod"
+              - "arn:aws:s3:::antecipacao-envionfe-prod/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: antecipacao-retorno-pagamento-prod
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "365339066021"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-prod"
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-prod/*"
+          - Effect: Allow
+            Principal: "*"
+            Action:
+              - "s3:GetObject"
+              - "s3:PutObject"
+              - "s3:ListBucket"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-prod"
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-prod/*"
+            Condition:
+              IpAddress:
+                aws:SourceIp:
+                  - "144.22.249.66/32"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+        trigger:
+          - lambda_name: payment-processor-prd-s3Enveloper
+            events: [s3:ObjectCreated:*]
+      - bucket: antecipacao-pagador-prod
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "365339066021"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-pagador-prod"
+              - "arn:aws:s3:::antecipacao-pagador-prod/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: antecipacao-emissor-prod
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "365339066021"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-emissor-prod"
+              - "arn:aws:s3:::antecipacao-emissor-prod/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: antecipacao-data-prod
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "365339066021"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-data-prod"
+              - "arn:aws:s3:::antecipacao-data-prod/*.xml"
+          - Effect: Deny
+            Principal: "*"
+            Action:
+              - "s3:PutObject"
+            NotResource:
+              - "arn:aws:s3:::antecipacao-data-prod/*.xml"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+        trigger:
+          - lambda_name: nfe-receptor-prd-s3Enveloper
+            events: [s3:ObjectCreated:*]
+      - bucket: sftp-antecipacao-prod
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "365339066021"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::sftp-antecipacao-prod"
+              - "arn:aws:s3:::sftp-antecipacao-prod/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+        eventbridge: true
+    emr: []
+    opensearch: []
+    rds_proxy:
+      - name: antecipacao-rds-proxy # Proxy name
+        debug_logging: false 
+        engine_family: "POSTGRESQL"
+        engine: aurora-postgresql
+        db_cluster_identifier: prod-antecipacao
+        port: 5432 # DB Port
+        iam_auth: true # require or disallow IAM authentication for connections to the proxy
+        allow_cidrs: # Allow CIDRs connect to db proxy
+          - 10.27.0.0/16
+          - 10.146.80.0/20
+          - 10.146.96.0/20
+          - 10.146.112.0/20
+        allow_security_groups: [] # Allow security groups connect to db proxy
+        target_db_security_groups: ["sg-0e835740c54534962"] # Allow DB Proxy to connect to DB
+        secrets: # keys with USERNAME and PASSWORD from DB for proxy connection to DB. This is for DB Proxy consuming
+          - username: master
+            arn: arn:aws:secretsmanager:us-east-1:365339066021:secret:/rds/prod-antecipacao-Gbo6Vj
+            kms_key_id: 17475ea3-aace-41e8-96dc-0025ced864bf
+            external_consuming_secret_path: /antecipacao/database # Based on the username provided, a new secret will be created for *external consuming* (not db proxy)
+        endpoints: []

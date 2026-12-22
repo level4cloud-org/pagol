@@ -1,0 +1,25 @@
+{
+  "name": "layer-node-nd",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-appconfigdata": "^3.388.0",
+    "@middy/core": "^3.6.2",
+    "@middy/http-error-handler": "^4.5.5",
+    "@middy/http-event-normalizer": "^4.5.5",
+    "@middy/http-json-body-parser": "^4.5.5",
+    "@middy/input-output-logger": "^4.5.5",
+    "aws-embedded-metrics": "^4.1.0",
+    "aws-sdk": "^2.1455.0",
+    "middy": "^0.36.0",
+    "pg": "^8.11.3",
+    "typeorm": "^0.3.17",
+    "uuid": "^9.0.0",
+    "dotenv": "^16.3.1"
+  }
+}

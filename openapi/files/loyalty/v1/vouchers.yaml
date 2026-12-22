@@ -1,0 +1,43 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/vouchers
+  description: Pagol Loyalty App Vouchers Available
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+paths:
+  /available:
+    get:
+      summary: Endpoint that returns available vouchers by query parameters
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: text/html; charset=utf-8
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: text/html; charset=utf-8
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/vouchers/available
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    StringResponse:
+      type: string

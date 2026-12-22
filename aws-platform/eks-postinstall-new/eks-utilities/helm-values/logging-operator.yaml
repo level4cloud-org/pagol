@@ -1,0 +1,14 @@
+resources: 
+  requests: 
+    cpu: 100m
+    memory: 128Mi
+  limits: 
+    cpu: 100m
+    memory: 128Mi
+tolerations: 
+  - key: appstype
+    operator: Equal
+    value: ${node_type_monitoring}
+    effect: NoSchedule
+nodeSelector: 
+  appstype: ${node_type_monitoring}

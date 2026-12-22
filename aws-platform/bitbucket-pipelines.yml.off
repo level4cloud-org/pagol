@@ -1,0 +1,427 @@
+definitions:
+  services:
+    docker:
+      memory: 2048
+      image: docker:dind
+
+  tf-step-default: &tf-step-base
+    image: dnxsolutions/musketeers:1.3.1
+    services:
+      - docker
+    caches:
+      - docker
+    runs-on:
+      # - "eks"
+      - "self.hosted"
+      - "shared.services"
+
+  tf-step-audit: &tf-step-audit
+    <<: *tf-step-base
+    artifacts:
+      - audit/.terraform-plan-*
+
+  tf-step-baseline: &tf-step-baseline
+    <<: *tf-step-base
+    artifacts:
+      - baseline/.terraform-plan-*
+
+  tf-step-identity: &tf-step-identity
+    <<: *tf-step-base
+    artifacts:
+      - identity/.terraform-plan-*
+
+  tf-step-platform: &tf-step-platform
+    <<: *tf-step-base
+    artifacts:
+      - platform/.terraform-plan-*
+  
+  tf-step-platform-storage: &tf-step-platform-storage
+    <<: *tf-step-base
+    artifacts:
+      - platform-storage/.terraform-plan-*
+
+pipelines:
+  custom:
+    audit:
+      - parallel:
+          - step:
+              <<: *tf-step-audit
+              name: plan-audit-shared-services
+              script:
+                - export WORKSPACE=us-east-1
+                - cd audit
+                - make init
+                - make plan
+      - parallel:
+          - step:
+              <<: *tf-step-audit
+              name: apply-audit-shared-services
+              trigger: manual
+              script:
+                - export WORKSPACE=us-east-1
+                - cd audit
+                - make init
+                - make apply
+
+    baseline:
+      - parallel:
+          - step:
+              <<: *tf-step-baseline
+              name: plan-baseline-audit
+              script:
+                - export WORKSPACE=audit-us-east-1-default
+                - cd baseline
+                - make init
+                - make plan
+          - step:
+              <<: *tf-step-baseline
+              name: plan-baseline-shared-services
+              script:
+                - export WORKSPACE=shared-services-us-east-1-default
+                - cd baseline
+                - make init
+                - make plan
+          - step:
+              <<: *tf-step-baseline
+              name: plan-baseline-bankeiro-nonprod
+              script:
+                - export WORKSPACE=bankeiro-nonprod-us-east-1-default
+                - cd baseline
+                - make init
+                - make plan
+          - step:
+              <<: *tf-step-baseline
+              name: plan-baseline-bankeiro-prod
+              script:
+                - export WORKSPACE=bankeiro-prod-us-east-1-default
+                - cd baseline
+                - make init
+                - make plan
+          - step:
+              <<: *tf-step-baseline
+              name: plan-baseline-apps-nonprod
+              script:
+                - export WORKSPACE=apps-nonprod-us-east-1-default
+                - cd baseline
+                - make init
+                - make plan
+          - step:
+              <<: *tf-step-baseline
+              name: plan-baseline-apps-prod
+              script:
+                - export WORKSPACE=apps-nonprod-us-east-1-default
+                - cd baseline
+                - make init
+                - make plan
+
+      - parallel:
+          - step:
+              <<: *tf-step-baseline
+              name: apply-baseline-shared-services
+              trigger: manual
+              script:
+                - export WORKSPACE=shared-services-us-east-1-default
+                - cd baseline
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-baseline
+              name: apply-baseline-bankeiro-nonprod
+              trigger: manual
+              script:
+                - export WORKSPACE=bankeiro-nonprod-us-east-1-default
+                - cd baseline
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-baseline
+              name: apply-baseline-bankeiro-prod
+              trigger: manual
+              script:
+                - export WORKSPACE=bankeiro-prod-us-east-1-default
+                - cd baseline
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-baseline
+              name: apply-baseline-apps-nonprod
+              trigger: manual
+              script:
+                - export WORKSPACE=apps-nonprod-us-east-1-default
+                - cd baseline
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-baseline
+              name: apply-baseline-apps-prod
+              trigger: manual
+              script:
+                - export WORKSPACE=apps-prod-us-east-1-default
+                - cd baseline
+                - make init
+                - make apply
+
+    identity:
+      - parallel:
+          - step:
+              <<: *tf-step-identity
+              name: plan-identity-shared-services
+              script:
+                - export WORKSPACE=shared-services
+                - cd identity
+                - make init
+                - make plan
+          - step:
+              <<: *tf-step-identity
+              name: plan-identity-bankeiro-nonprod
+              script:
+                - export WORKSPACE=bankeiro-nonprod
+                - cd identity
+                - make init
+                - make plan
+          - step:
+              <<: *tf-step-identity
+              name: plan-identity-bankeiro-prod
+              script:
+                - export WORKSPACE=bankeiro-prod
+                - cd identity
+                - make init
+                - make plan
+          - step:
+              <<: *tf-step-identity
+              name: plan-identity-apps-nonprod
+              script:
+                - export WORKSPACE=apps-nonprod
+                - cd identity
+                - make init
+                - make plan
+          - step:
+              <<: *tf-step-identity
+              name: plan-identity-apps-prod
+              script:
+                - export WORKSPACE=apps-nonprod
+                - cd identity
+                - make init
+                - make plan
+
+      - parallel:
+          - step:
+              <<: *tf-step-identity
+              name: apply-identity-shared-services
+              trigger: manual
+              script:
+                - export WORKSPACE=shared-services
+                - cd identity
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-identity
+              name: apply-identity-bankeiro-nonprod
+              trigger: manual
+              script:
+                - export WORKSPACE=bankeiro-nonprod
+                - cd identity
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-identity
+              name: apply-identity-bankeiro-prod
+              trigger: manual
+              script:
+                - export WORKSPACE=bankeiro-prod
+                - cd identity
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-identity
+              name: apply-identity-apps-nonprod
+              trigger: manual
+              script:
+                - export WORKSPACE=apps-nonprod
+                - cd identity
+                - make init
+                - make apply
+
+    platform:
+      - parallel:
+          - step:
+              <<: *tf-step-platform
+              name: plan-platform-shared-services
+              script:
+                - unset AWS_SECRET_ACCESS_KEY
+                - unset AWS_ACCESS_KEY_ID
+                - export INFRACOST_API_KEY=$INFRACOST_API_KEY
+                - export WORKSPACE=shared-services-us-east-1-default
+                - cd platform
+                - make init
+                - make plan
+                - make show
+                - make cost               
+          - step:
+              <<: *tf-step-platform
+              name: plan-platform-bankeiro-nonprod
+              script:
+                - unset AWS_SECRET_ACCESS_KEY
+                - unset AWS_ACCESS_KEY_ID
+                - export INFRACOST_API_KEY=$INFRACOST_API_KEY
+                - export WORKSPACE=bankeiro-nonprod-us-east-1-hml
+                - cd platform
+                - make init
+                - make plan
+                - make show
+                - make cost               
+          - step:
+              <<: *tf-step-platform
+              name: plan-platform-bankeiro-prod
+              script:
+                - unset AWS_SECRET_ACCESS_KEY
+                - unset AWS_ACCESS_KEY_ID
+                - export INFRACOST_API_KEY=$INFRACOST_API_KEY
+                - export WORKSPACE=bankeiro-prod-us-east-1-prod
+                - cd platform
+                - make init
+                - make plan
+                - make show
+                - make cost                                          
+          - step:
+              <<: *tf-step-platform
+              name: plan-platform-apps-nonprod
+              script:
+                - unset AWS_SECRET_ACCESS_KEY
+                - unset AWS_ACCESS_KEY_ID
+                - export INFRACOST_API_KEY=$INFRACOST_API_KEY
+                - export WORKSPACE=apps-nonprod-us-east-1-hml
+                - cd platform
+                - make init
+                - make plan
+                - make show
+                - make cost                              
+          - step:
+              <<: *tf-step-platform
+              name: plan-platform-apps-prod
+              script:
+                - unset AWS_SECRET_ACCESS_KEY
+                - unset AWS_ACCESS_KEY_ID
+                - export INFRACOST_API_KEY=$INFRACOST_API_KEY
+                - export WORKSPACE=apps-prod-us-east-1-prod
+                - cd platform
+                - make init
+                - make plan
+                - make show
+                - make cost                            
+      - parallel:
+          - step:
+              <<: *tf-step-platform
+              name: apply-platform-shared-services
+              trigger: manual
+              script:
+                - export WORKSPACE=shared-services-us-east-1-default
+                - cd platform
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-platform
+              name: apply-platform-bankeiro-nonprod
+              trigger: manual
+              script:
+                - export WORKSPACE=bankeiro-nonprod-us-east-1-hml
+                - cd platform
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-platform
+              name: apply-platform-bankeiro-prod
+              trigger: manual
+              script:
+                - export WORKSPACE=bankeiro-prod-us-east-1-prod
+                - cd platform
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-platform
+              name: apply-platform-apps-nonprod
+              trigger: manual
+              script:
+                - export WORKSPACE=apps-nonprod-us-east-1-hml
+                - cd platform
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-platform
+              name: apply-platform-apps-prod
+              trigger: manual
+              script:
+                - export WORKSPACE=apps-prod-us-east-1-prod
+                - cd platform
+                - make init
+                - make apply
+    
+    platform-storage:
+      - parallel:
+          - step:
+              <<: *tf-step-platform-storage
+              name: plan-platform-storage-shared-services
+              script:
+                - unset AWS_SECRET_ACCESS_KEY
+                - unset AWS_ACCESS_KEY_ID
+                - export INFRACOST_API_KEY=$INFRACOST_API_KEY
+                - export WORKSPACE=shared-services-us-east-1-default
+                - cd platform-storage
+                - make init
+                - make plan
+                - make show
+                - make cost               
+          - step:
+              <<: *tf-step-platform-storage
+              name: plan-platform-storage-apps-nonprod
+              script:
+                - unset AWS_SECRET_ACCESS_KEY
+                - unset AWS_ACCESS_KEY_ID
+                - export INFRACOST_API_KEY=$INFRACOST_API_KEY
+                - export WORKSPACE=apps-nonprod-us-east-1-hml
+                - cd platform-storage            
+                - make init
+                - make plan
+                - make show
+                - make cost               
+          - step:
+              <<: *tf-step-platform-storage
+              name: plan-platform-storage-apps-prod
+              script:
+                - unset AWS_SECRET_ACCESS_KEY
+                - unset AWS_ACCESS_KEY_ID
+                - export INFRACOST_API_KEY=$INFRACOST_API_KEY
+                - export WORKSPACE=apps-prod-us-east-1-prod
+                - cd platform-storage
+                - make init
+                - make plan
+                - make show
+                - make cost               
+      - parallel:
+          - step:
+              <<: *tf-step-platform-storage
+              name: apply-platform-storage-shared-services
+              trigger: manual
+              script:
+                - export WORKSPACE=shared-services-us-east-1-default
+                - cd platform-storage
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-platform-storage
+              name: apply-platform-storage-apps-nonprod
+              trigger: manual
+              script:
+                - export WORKSPACE=apps-nonprod-us-east-1-hml
+                - cd platform-storage
+                - make init
+                - make apply
+          - step:
+              <<: *tf-step-platform-storage
+              name: apply-platform-storage-apps-prod
+              trigger: manual
+              script:
+                - export WORKSPACE=apps-prod-us-east-1-prod
+                - cd platform-storage
+                - make init
+                - make apply

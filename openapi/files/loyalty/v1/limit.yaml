@@ -1,0 +1,36 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/limit
+  description: Pagol Loyalty App Limit Available
+  version: 1.0.0
+paths:
+  /available:
+    get:
+      summary: Endpoint that returns purchase limits by query parameters
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/limit/available
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    StringResponse:
+      type: string

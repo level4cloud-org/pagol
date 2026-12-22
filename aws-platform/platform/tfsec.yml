@@ -1,0 +1,5 @@
+minimum_severity: HIGH
+exclude:
+  - aws-vpc-no-public-egress-sgr
+  - aws-vpc-no-public-ingress-sgr
+  - aws-vpc-no-public-ingress-acl

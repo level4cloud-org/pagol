@@ -1,0 +1,25 @@
+nodeSelector:
+  appstype: general
+rbac: 
+  create: true
+  serviceAccountName: ${runner_name}-gitlab-runner
+  serviceAccountAnnotations: 
+    "eks.amazonaws.com/role-arn": ${runner_role}
+runners:
+  config: |
+    [[runners]]
+      [runners.kubernetes]
+        namespace = "{{.Release.Namespace}}"
+        image = "ubuntu:16.04"
+      [runners.cache]
+        Type = "s3"
+        Shared = false
+        [runners.cache.s3]
+          ServerAddress = "s3.amazonaws.com"
+          BucketName = "${bucket_name}"
+          BucketLocation = "${aws_region}"
+          Insecure = false 
+  tags: ${runner_tags}
+  privileged: true
+gitlabUrl: https://gitlab.com
+runnerRegistrationToken: ${runner_token}  

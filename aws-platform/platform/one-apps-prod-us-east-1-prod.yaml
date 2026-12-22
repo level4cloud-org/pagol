@@ -1,0 +1,1716 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  apps-prod-us-east-1-prod:
+    aws_region: us-east-1
+    aws_account_id: "445509378436"
+    org_name: pagol # Name of this organization (slug)
+    org_id: "o-8ecwon9a3k"
+    account_name: apps-prod
+    environment_name: prod
+    shared_account_id: "839318532592"
+    account_alias: false # Create account alias using account_name as value
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    appconfig: []    
+    domain:
+      enabled: true
+      zones:
+        - route53_domain: pagol.com.br
+          private: false
+        - route53_domain: apps.pagol.com.br
+          private: false
+        - route53_domain: openfinance.pagol.com.br
+          private: false
+    network:
+      enabled: true
+      name: apps
+      vpc_cidr: 10.150.0.0/16
+      vpc_newbits: 4 # size of subnets:  16 + 4 = /20
+      multi_nat: false
+      transit_subnet: false
+      create_nat: false
+      vpc_endpoints:
+        - execute-api
+    transit-gateway:
+      enabled: true
+      vpc_attachments: []
+      nacls: # Adiciona regras no NACL para permitir o tráfego entre as VPCs do transit
+        private:
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5000
+            protocol: tcp
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5500
+            protocol: udp
+          - name: bankeiro-prod
+            cidr_block: 10.147.0.0/16
+            rule_number: 6000
+            protocol: tcp
+          - name: bankeiro-prod
+            cidr_block: 10.147.0.0/16
+            rule_number: 6500
+            protocol: udp
+          - name: matera-prod
+            cidr_block: 10.148.0.0/16
+            rule_number: 7000
+            protocol: tcp
+          - name: matera-prod
+            cidr_block: 10.148.0.0/16
+            rule_number: 7500
+            protocol: udp
+          - name: ssh-sftp
+            cidr_block: 0.0.0.0/0
+            rule_number: 8000
+            protocol: tcp
+            from_port: 22
+            to_port: 22
+        secure:
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5000
+            protocol: tcp
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5500
+            protocol: udp
+          - name: bankeiro-prod
+            cidr_block: 10.147.112.0/20
+            rule_number: 6000
+            protocol: tcp
+          - name: bankeiro-prod
+            cidr_block: 10.147.80.0/20
+            rule_number: 6100
+            protocol: tcp
+          - name: bankeiro-prod
+            cidr_block: 10.147.96.0/20
+            rule_number: 6200
+            protocol: tcp
+      routes: # required to create route to tgw
+        private:
+          - name: shared
+            destination_cidr_block: 0.0.0.0/0
+          - name: bankeiro-prod
+            destination_cidr_block: 10.147.0.0/16
+          - name: matera-prod
+            destination_cidr_block: 10.148.0.0/16
+        secure:
+          - name: shared
+            destination_cidr_block: 10.27.0.0/16
+          - name: bankeiro-prod
+            destination_cidr_block: 10.147.0.0/16
+    vpn:
+      enabled: false # requires network.enabled
+    vpn_client:
+      enabled: false
+    elb: []
+    mblabs:
+      enabled: false
+      builds: []
+      static_builds:  []
+    eks:
+      enabled: false
+    ecs:
+      libs: []
+      create_iam_service_linked_role: true
+      clusters:
+        - name: prod-apps
+          certificate: default
+          container_insights: true
+          instance_types:
+            - t3.medium
+            - t3a.medium
+            - t3.large
+            - t3a.large
+            - m5a.large
+            - m6a.large
+            - c6a.xlarge
+          shutdown_schedule:
+            enabled: false
+            cron_start: "0 11 ? * MON-FRI *"
+            cron_stop:  "0 22 ? * MON-FRI *"
+          create_capacity_provider: false
+          asg_min: 0
+          asg_max: 0
+          spot_instance_pools: 2
+          fargate_only: false
+          alb: true
+          alb_internal: true
+          create_efs: true
+          alb_sg_extra_rules: 
+            - name: ag-sg
+              ecs_name: prod-apps
+              description: api gateway access
+              type: ingress
+              from_port: 433
+              to_port: 433
+              protocol: tcp
+              cidr_blocks: 10.27.0.0/16
+      efs_aps: 
+        - name: loyalty-miles-yield-api
+          cluster_name: prod-apps
+          root_dir: /loyalty/miles-yield-api
+          guid: 0
+          uid: 0
+      apps: 
+        - name: prospect-client
+          cluster_name: prod-apps
+          hostnames:
+            - prospect.apps.pagol.com.br
+          hosted_zone: apps.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health/status"
+          healthcheck_matcher: 200-499
+          cloudwatch_logs_export: true
+          create_iam_codedeployrole: false
+          launch_type: "EC2"
+          container_port: 3000
+          alb_type: "EXTERNAL"
+          codepipeline:
+            enabled: false
+          ecr_repo: proespect
+          autoscaling_min: 1
+          autoscaling_max: 10
+          custom_role_enabled: true
+          custom_roles:            
+            name: loyalty-app
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"                         
+                resources:
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/prod-apps/loyalty-app:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:GOL-LOYALTY-APP-develop:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:GOL-LOYALTY-APP-production:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: S3Access   
+                actions: 
+                  - "s3:PutObject"
+                  - "s3:PutObjectAcl"
+                  - "s3:GetObject"
+                  - "s3:GetObjectAcl"
+                  - "s3:DeleteObject"
+                resources:
+                  - "arn:aws:s3:::loyalty-apps-prod/*"
+                  - "arn:aws:s3:::loyalty-apps-prod/*/*"
+              - name: S3AccessList
+                actions: 
+                  - "s3:ListBucket"
+                  - "s3:GetBucketLocation"
+                resources:
+                  - "arn:aws:s3:::loyalty-apps-prod" 
+              - name: SecretManager   
+                actions:
+                  - "secretsmanager:GetResourcePolicy"
+                  - "secretsmanager:GetSecretValue"
+                  - "secretsmanager:DescribeSecret"
+                  - "secretsmanager:ListSecretVersionIds"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/prod/loyalty/app-*"
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:loyalty-proxy*"
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/prod/loyalty/database/rds-proxy*"
+              - name: KmsAccess
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:445509378436:key/1f9e4777-0155-4d1d-ad38-9aba0f8cbad5"  
+                  - "arn:aws:kms:us-east-1:445509378436:key/8ff5309e-faea-452d-951f-47d0ccd18837" 
+              - name: ListAllMyBuckets   
+                actions:
+                  - "s3:ListAllMyBuckets"
+                  - "s3:ListBucket"
+                resources:
+                  - "*"
+              - name: SSM
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/xray/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/ecs-cwagent*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/flagsmith/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/common/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/prospect/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/loyalty-app/APPLICATION_BACKEND_APP_URL"
+        - name: loyalty-backoffice
+          cluster_name: prod-apps
+          hostnames:
+            - loyalty-backoffice.apps.pagol.com.br
+          hosted_zone: apps.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health/status"
+          cloudwatch_logs_export: true
+          create_iam_codedeployrole: false
+          launch_type: "EC2"
+          container_port: 80
+          branch_name: "main"
+          alb_type: "INTERNAL"
+          codepipeline:
+            enabled: false
+          ecr_repo: loyalty-backoffice
+          custom_role_enabled: true
+          autoscaling_min: 1
+          autoscaling_max: 10
+          custom_roles:
+            name: loyalty-backoffice
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/prod-apps/loyalty-backoffice:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:GOL-LOYALTY-BACKOFFICE-production:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: S3Access   
+                actions: 
+                  - "s3:PutObject"
+                  - "s3:PutObjectAcl"
+                  - "s3:GetObject"
+                  - "s3:GetObjectAcl"
+                  - "s3:DeleteObject"
+                  - "s3:ListBucket"
+                resources:
+                  - "arn:aws:s3:::loyalty-apps-prod/*"
+                  - "arn:aws:s3:::loyalty-miles-yield-output-prod/*"
+                  - "arn:aws:s3:::loyalty-miles-yield-output-prod"
+              - name: S3AccessList
+                actions: 
+                  - "s3:ListBucket"
+                  - "s3:GetBucketLocation"
+                resources:
+                  - "arn:aws:s3:::loyalty-apps-prod"
+              - name: ListAllMyBuckets
+                actions: 
+                  - "s3:ListAllMyBuckets"
+                resources:
+                  - "*"                            
+              - name: SecretManager   
+                actions:
+                  - "secretsmanager:GetResourcePolicy"
+                  - "secretsmanager:GetSecretValue"
+                  - "secretsmanager:DescribeSecret"
+                  - "secretsmanager:ListSecretVersionIds"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/prod/loyalty/backoffice-*"
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:loyalty-proxy*"
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/prod/loyalty/database/rds-proxy*"
+              - name: KmsAccess
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:445509378436:key/1f9e4777-0155-4d1d-ad38-9aba0f8cbad5" #secret
+                  - "arn:aws:kms:us-east-1:445509378436:key/8ff5309e-faea-452d-951f-47d0ccd18837" #s3
+              - name: RoleAssume
+                actions:
+                  - "sts:AssumeRole"                        
+                resources:
+                  - arn:aws:iam::355430234621:role/pinpoint-loyalty20220824163411034900000001
+                  - arn:aws:iam::449647456576:role/pinpoint-loyalty20221110144813042700000001
+              - name: SSM                  
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/loyalty-backoffice/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/common/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/flagsmith/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/xray/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/ecs-cwagent*"
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:445509378436:dbuser:prx-087bd4f2ea06c1976/*"
+        - name: loyalty-app
+          cluster_name: prod-apps
+          hostnames:
+            - loyalty-app.apps.pagol.com.br
+          hosted_zone: apps.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health/status"
+          cloudwatch_logs_export: true
+          create_iam_codedeployrole: false
+          launch_type: "EC2"
+          container_port: 80
+          alb_type: "INTERNAL"
+          codepipeline:
+            enabled: false
+          custom_role_enabled: true
+          custom_roles:            
+            name: loyalty-app
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/prod-apps/loyalty-app:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:GOL-LOYALTY-APP-develop:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:GOL-LOYALTY-APP-production:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: S3Access   
+                actions: 
+                  - "s3:PutObject"
+                  - "s3:PutObjectAcl"
+                  - "s3:GetObject"
+                  - "s3:GetObjectAcl"
+                  - "s3:DeleteObject"
+                resources:
+                  - "arn:aws:s3:::loyalty-apps-prod/*"
+                  - "arn:aws:s3:::loyalty-apps-prod/*/*"
+              - name: S3AccessList
+                actions: 
+                  - "s3:ListBucket"
+                  - "s3:GetBucketLocation"
+                resources:
+                  - "arn:aws:s3:::loyalty-apps-prod"
+              - name: ListAllMyBuckets
+                actions: 
+                  - "s3:ListAllMyBuckets"
+                resources:
+                  - "*"
+              - name: SecretManager   
+                actions:
+                  - "secretsmanager:GetResourcePolicy"
+                  - "secretsmanager:GetSecretValue"
+                  - "secretsmanager:DescribeSecret"
+                  - "secretsmanager:ListSecretVersionIds"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/prod/loyalty/app-*"
+                  - arn:aws:secretsmanager:us-east-1:445509378436:secret:loyalty-proxy*
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/prod/loyalty/database/rds-proxy*"
+              - name: KmsAccess
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:445509378436:key/1f9e4777-0155-4d1d-ad38-9aba0f8cbad5"  
+                  - "arn:aws:kms:us-east-1:445509378436:key/8ff5309e-faea-452d-951f-47d0ccd18837" 
+              - name: RoleAssume
+                actions:
+                  - "sts:AssumeRole"
+                resources:
+                  - arn:aws:iam::355430234621:role/pinpoint-loyalty20220824163411034900000001
+                  - arn:aws:iam::449647456576:role/pinpoint-loyalty20221110144813042700000001
+              - name: SSM
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/xray/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/ecs-cwagent*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/flagsmith/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/common/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/loyalty-app/APPLICATION_BACKEND_APP_URL"
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:445509378436:dbuser:prx-087bd4f2ea06c1976/*"
+          autoscaling_min: 1
+          autoscaling_max: 10
+        - name: loyalty-miles-yield-api
+          cluster_name: prod-apps
+          hostnames:
+            - loyalty-miles-yield-api.apps.pagol.com.br
+          hosted_zone: apps.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health/status"
+          healthy_threshold: 3
+          healthcheck_interval: 10
+          healthcheck_matcher: 200
+          healthcheck_timeout: 5
+          cloudwatch_logs_export: true
+          create_iam_codedeployrole: false
+          launch_type: "EC2"
+          container_port: 80
+          alb_type: "INTERNAL"
+          codepipeline:
+            enabled: false
+          custom_role_enabled: true
+          custom_roles:            
+            name: loyalty-miles-yield-api
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/prod-apps/loyalty-miles-yield-api:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:GOL-loyalty-miles-yield-api-develop:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:GOL-loyalty-miles-yield-api-production:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: S3Access   
+                actions: 
+                  - "s3:PutObject"
+                  - "s3:PutObjectAcl"
+                  - "s3:GetObject"
+                  - "s3:GetObjectAcl"
+                  - "s3:DeleteObject"
+                resources:
+                  - "arn:aws:s3:::loyalty-miles-yield-api-prod/*"
+                  - "arn:aws:s3:::loyalty-miles-yield-api-prod/*/*"
+                  - "arn:aws:s3:::loyalty-miles-yield-input-prod/*"
+                  - "arn:aws:s3:::loyalty-miles-yield-input-prod"
+              - name: S3AccessList
+                actions: 
+                  - "s3:ListBucket"
+                  - "s3:GetBucketLocation"
+                resources:
+                  - "arn:aws:s3:::loyalty-miles-yield-api-prod"
+              - name: ListAllMyBuckets
+                actions: 
+                  - "s3:ListAllMyBuckets"
+                resources:
+                  - "*"
+              - name: SecretManager   
+                actions:
+                  - "secretsmanager:GetResourcePolicy"
+                  - "secretsmanager:GetSecretValue"
+                  - "secretsmanager:DescribeSecret"
+                  - "secretsmanager:ListSecretVersionIds"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/prod/loyalty/miles-yield-api-*"
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:loyalty-proxy*"
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/prod/loyalty/database/rds-proxy*"
+              - name: KmsAccess
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:445509378436:key/1f9e4777-0155-4d1d-ad38-9aba0f8cbad5"  
+                  - "arn:aws:kms:us-east-1:445509378436:key/8ff5309e-faea-452d-951f-47d0ccd18837" 
+                  - "arn:aws:kms:us-east-1:445509378436:key/fc5207db-b603-4586-8dcc-7402273fb6e1"
+              - name: EMRAccess
+                actions:
+                  - "emr-serverless:CreateApplication"
+                  - "emr-serverless:UpdateApplication"
+                  - "emr-serverless:DeleteApplication"
+                  - "emr-serverless:ListApplications"
+                  - "emr-serverless:GetApplication"
+                  - "emr-serverless:StartApplication"
+                  - "emr-serverless:StopApplication"
+                  - "emr-serverless:StartJobRun"
+                  - "emr-serverless:CancelJobRun"
+                  - "emr-serverless:ListJobRuns"
+                  - "emr-serverless:GetJobRun"
+                resources: arn:aws:emr-serverless:us-east-1:445509378436:/applications/00f4mggt9b2ic609
+              - name: DynamoDBAccess
+                actions:
+                  - "dynamodb:BatchGet*"
+                  - "dynamodb:DescribeStream"
+                  - "dynamodb:DescribeTable"
+                  - "dynamodb:Get*"
+                  - "dynamodb:Query"
+                  - "dynamodb:Scan"
+                  - "dynamodb:BatchWrite*"
+                  - "dynamodb:CreateTable"
+                  - "dynamodb:Delete*"
+                  - "dynamodb:Update*"
+                  - "dynamodb:PutItem"          
+                resources:      
+                  - "arn:aws:dynamodb:us-east-1:445509378436:table/pagol_miles_yield_exception_days_table"
+                  - "arn:aws:dynamodb:us-east-1:445509378436:table/pagol_miles_yield_journey_table"
+                  - "arn:aws:dynamodb:us-east-1:445509378436:table/pagol_miles_yield_rules_table"
+                  - "arn:aws:dynamodb:us-east-1:445509378436:table/pagol_miles_yield_exception_execution_table"
+              - name: SSMAccess
+                actions: 
+                  - "ssmmessages:CreateControlChannel"
+                  - "ssmmessages:CreateDataChannel"
+                  - "ssmmessages:OpenControlChannel"
+                  - "ssmmessages:OpenDataChannel"
+                resources:
+                  -  "*"
+              - name: SSMParameter
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/xray/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/ecs-cwagent*"
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:445509378436:dbuser:prx-087bd4f2ea06c1976/*"
+          autoscaling_min: 1
+          autoscaling_max: 10
+        - name: autorizador-debito
+          cluster_name: prod-apps
+          hostnames:
+            - autorizador-debito.apps.pagol.com.br
+          hosted_zone: apps.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health"
+          healthcheck_matcher: 200
+          cloudwatch_logs_export: true
+          create_iam_codedeployrole: false
+          launch_type: "EC2"
+          container_port: 8080
+          alb_type: "INTERNAL"
+          codepipeline:
+            enabled: false
+          codecommit_repo: autorizador-debito
+          ecr_repo: autorizador-debito
+          custom_role_enabled: true
+          autoscaling_min: 1
+          autoscaling_max: 10 
+          custom_roles:
+            name: autorizador-debito
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/prod-apps/autorizador-debito:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:pagol-autorizador-debito-develop:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: SSMParameter
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/flagsmith/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/xray/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/ecs-cwagent*"
+        # - name: autorizador-saque
+        #   cluster_name: prod-apps
+        #   hostnames:
+        #     - autorizador-saque.apps.pagol.com.br
+        #   hosted_zone: apps.pagol.com.br
+        #   hostname_create: true
+        #   healthcheck_path: "/health"
+        #   healthcheck_matcher: 200
+        #   cloudwatch_logs_export: true
+        #   create_iam_codedeployrole: false
+        #   launch_type: "EC2"
+        #   container_port: 8080
+        #   alb_type: "INTERNAL"
+        #   codepipeline:
+        #     enabled: false
+        #   codecommit_repo: autorizador-saque
+        #   ecr_repo: autorizador-saque
+        #   custom_role_enabled: true
+        #   autoscaling_min: 1
+        #   autoscaling_max: 10 
+        #   custom_roles:            
+        #     name: autorizador-saque
+        #     managed_policies:
+        #       - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+        #       - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+        #     policies:
+        #       - name: XRayAccess
+        #         actions:
+        #           - "xray:PutTraceSegments"
+        #           - "xray:PutTelemetryRecords"
+        #           - "xray:GetSamplingRules"
+        #           - "xray:GetSamplingTargets"
+        #           - "xray:GetSamplingStatisticSummaries"
+        #         resources:
+        #           - "*"
+        #       - name: CloudWatchAccess
+        #         actions:
+        #           - "logs:DescribeLogGroups"
+        #           - "logs:CreateLogGroup"
+        #           - "logs:DescribeLogStreams"
+        #           - "logs:CreateLogStream"
+        #           - "logs:PutLogEvents"                         
+        #         resources:
+        #           - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/prod-apps/autorizador-saque:*"   
+        #           - "arn:aws:logs:us-east-1:445509378436:log-group:pagol-autorizador-saque-develop:*"   
+        #           - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/ecs-cwagent-fargate:*"    
+        #       - name: SSMParameter
+        #         actions:
+        #           - "ssm:DescribeParameters"
+        #           - "ssm:GetParametersByPath"
+        #           - "ssm:GetParameters"
+        #           - "ssm:GetParameter"
+        #           - "ssm:GetParameterHistory"
+        #         resources:
+        #           - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/flagsmith/*"
+        #           - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/xray/*"
+        #           - "arn:aws:ssm:us-east-1:445509378436:parameter/ecs-cwagent*"
+        - name: loyalty-motor
+          cluster_name: prod-apps
+          hostnames:
+            - loyalty-motor.apps.pagol.com.br
+          hosted_zone: apps.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health"
+          cloudwatch_logs_export: true
+          create_iam_codedeployrole: false
+          launch_type: "EC2"
+          container_port: 3000
+          alb_type: "INTERNAL"
+          codepipeline:
+            enabled: false
+          # codecommit_repo: loyalty-motor
+          ecr_repo: loyalty-motor
+          custom_role_enabled: true
+          autoscaling_min: 1
+          autoscaling_max: 10
+          custom_roles:            
+            name: loyalty-motor
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"    
+                resources:
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/prod-apps/loyalty-motor:*"
+                  - "arn:aws:logs:us-east-1:445509378436:log-group:/ecs/ecs-cwagent-fargate:*"    
+              - name: SecretManager   
+                actions:
+                  - "secretsmanager:GetResourcePolicy"
+                  - "secretsmanager:GetSecretValue"
+                  - "secretsmanager:DescribeSecret"
+                  - "secretsmanager:ListSecretVersionIds"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/prod/loyalty/motor-*"
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:loyalty-proxy*"
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/prod/loyalty/database/rds-proxy*"
+              - name: KmsAccess
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:445509378436:key/1f9e4777-0155-4d1d-ad38-9aba0f8cbad5" #secrets manager
+                  - "arn:aws:kms:us-east-1:445509378436:key/ec783c3f-4f73-49a4-8d2b-6a2422f14717"
+                  - "arn:aws:kms:us-east-1:445509378436:key/0cf4181c-2fb0-4723-b1e9-de551995960f" #qs-apps
+              - name: SQSAccess
+                actions:
+                  - "sqs:GetQueueUrl"
+                  - "sqs:ReceiveMessage"
+                  - "sqs:DeleteMessage"
+                resources:
+                  - "arn:aws:sqs:us-east-1:445509378436:loyalty-motor"  
+              - name: RoleAssume
+                actions:
+                  - "sts:AssumeRole"                        
+                resources:
+                  - arn:aws:iam::355430234621:role/pinpoint-loyalty20220824163411034900000001
+                  - arn:aws:iam::449647456576:role/pinpoint-loyalty20221110144813042700000001
+              - name: SSM                  
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"                      
+                resources:
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/common/*" 
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/flagsmith/*"  
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/loyalty-motor/APPLICATION_BACKEND_APP_URL"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/xray/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/ecs-cwagent*"
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:445509378436:dbuser:prx-087bd4f2ea06c1976/*"
+
+        - name: consents-listener # https://bitbucket.org/pagolbank/consents-listener/src/dev/
+          cluster_name: prod-apps
+          hostnames:
+            - consents-listener.apps.pagol.com.br
+          hosted_zone: apps.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health/status"
+          cloudwatch_logs_export: false
+          create_iam_codedeployrole: false
+          launch_type: "EC2"
+          container_port: 80
+          alb_type: "INTERNAL"
+          ecr_repo: consents-listener
+          custom_role_enabled: true
+          desired_count: 0
+          autoscaling_min: 0
+          autoscaling_max: 0
+          custom_roles:
+            name: consents-listener
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: SecretAccess
+                actions:
+                  - "secretsmanager:GetSecretValue"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/aws/rds-bankeiro-*"
+                  - "arn:aws:secretsmanager:us-east-1:445509378436:secret:/sensedia/auth-*"
+              - name: SSM
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/flagsmith/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/FLAGSMITH/*"
+                  - "arn:aws:ssm:us-east-1:445509378436:parameter/prod/consent-listener/*"
+              - name: KmsAcces
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:445509378436:key/1f9e4777-0155-4d1d-ad38-9aba0f8cbad5" # aws secretsmanager
+              - name: AppConfig
+                actions:
+                  - "appconfig:StartConfigurationSession"
+                  - "appconfig:GetLatestConfiguration"
+                resources:
+                  - "arn:aws:appconfig:us-east-1:445509378436:application/f19cs85/*" # Appconfig: consents
+      apps_v2: []
+      workers: []
+    frontend:
+      hosted_zones: []
+        #- pagol.com.br
+      s3:
+        - name: loyalty-apps
+          environment_name: prod
+          acl: private
+          object_ownership: BucketOwnerEnforced
+          encryption: true
+          versioning: true
+          version_lifecycle: true
+          ecs_access: true
+          cluster_name: prod-apps
+          cors_rule:
+            - allowed_headers: ["*"]
+              allowed_methods: ["HEAD", "GET", "PUT", "POST", "DELETE"]
+              allowed_origins: ["*"]
+          bucket_log: []
+          policies:
+            - Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::445509378436:root"
+              Action:
+                - "S3:*"
+              Resource: 
+                - "arn:aws:s3:::loyalty-apps-prod"
+                - "arn:aws:s3:::loyalty-apps-prod/*"
+          public_access_block:
+            block_public_acls: true
+            block_public_policy: true
+            ignore_public_acls: true
+            restrict_public_buckets: true
+        - name: site-institucional
+          environment_name: "prod"
+          acl: private
+          object_ownership: BucketOwnerEnforced
+          cors_rule: []
+          bucket_log: []
+          policies:
+            - Sid: "" 
+              Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E361MS1EJQ4KII"
+              Action:
+                - "s3:GetObject"
+              Resource:
+                - "arn:aws:s3:::site-institucional-prod/*"
+            - Sid: "" 
+              Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E361MS1EJQ4KII"
+              Action:
+                - "s3:ListBucket"
+              Resource:
+                - "arn:aws:s3:::site-institucional-prod"
+            - Sid: "ForceSSLOnlyAccess"
+              Effect: Deny
+              Principal:
+                AWS: "*"
+              Action:
+                - "s3:*"
+              Resource:
+                - "arn:aws:s3:::site-institucional-prod/*"
+                - "arn:aws:s3:::site-institucional-prod"
+              Condition:
+                Bool:
+                  "aws:SecureTransport": "false"
+          public_access_block:
+            block_public_acls: true
+            block_public_policy: true
+            ignore_public_acls: true
+            restrict_public_buckets: true
+          sse_s3_encryption: false
+          website:
+            enabled: true
+            index_document: index.html
+            error_document: 404.html
+            hostname: pagol.com.br
+            hosted_zone: pagol.com.br
+        - name: openfinance-pagol
+          environment_name: prod
+          acl: private
+          object_ownership: BucketOwnerEnforced
+          cors_rule: []
+          bucket_log: []
+          policies:
+            - Sid: ""
+              Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E1SNBM8QLMNC77"
+              Action:
+                - "s3:GetObject"
+              Resource:
+                - "arn:aws:s3:::openfinance-pagol-prod/*"
+            - Sid: ""
+              Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E1SNBM8QLMNC77"
+              Action:
+                - "s3:ListBucket"
+              Resource:
+                - "arn:aws:s3:::openfinance-pagol-prod"
+            - Sid: "ForceSSLOnlyAccess"
+              Effect: Deny
+              Principal:
+                AWS: "*"
+              Action:
+                - "s3:*"
+              Resource:
+                - "arn:aws:s3:::openfinance-pagol-prod/*"
+                - "arn:aws:s3:::openfinance-pagol-prod"
+              Condition:
+                Bool:
+                  "aws:SecureTransport": "false"
+          public_access_block:
+            block_public_acls: true
+            block_public_policy: true
+            ignore_public_acls: true
+            restrict_public_buckets: true
+          sse_s3_encryption: false
+          website:
+            enabled: false
+            index_document: index.html
+            error_document: 404.html
+            hostname: wwww.prod.openfinance.pagol.com.br
+            hosted_zone: prod.openfinance.pagol.com.br
+      cf:
+        - name: site-institucional
+          environment_name: prod
+          hostnames:
+            - pagol.com.br
+            - www.pagol.com.br
+          hostname_create: false
+          hosted_zone: pagol.com.br
+          certificate: default
+          bucket: site-institucional
+          lambda_edge: []
+        - name: openfinance
+          environment_name: prod
+          hostnames:
+            - www.openfinance.pagol.com.br
+          hostname_create: true
+          hosted_zone: openfinance.pagol.com.br
+          certificate: openfinance
+          bucket: openfinance-pagol
+          lambda_edge: []
+      s3_pipeline: []
+    lambdas:
+      - name: pagol_miles_yield_main_lambda
+        description: Main lambda function for miles
+        filename: miles_main_prod.zip
+        #s3_bucket:
+        #s3_key:
+        #s3_object_version:
+        handler: main.handler
+        layers:
+          - layer_name: boto3
+            file_name: boto3.zip
+            description: boto3
+            compatible_architectures:
+              - "x86_64"
+        publish: true
+        timeout: 5
+        #image_uri: dnxbrasil/lambda-node:latest
+        #package_type: Zip
+        runtime: python3.9
+        environment:
+          #- variables:
+          ACCOUNTS_FILENAME:	accounts
+          BUCKET:	loyalty-miles-yield-input-prod
+          BUCKET_OUT:	loyalty-miles-yield-output-prod
+          DATES_TABLE:	pagol_miles_yield_exception_days_table
+          EMR_APPLICATION_ID:	00f54r3jih5n1c09
+          EMR_EXECUTOR_ARN:	arn:aws:iam::445509378436:role/miles20221028143622481400000001
+          EMR_SCRIPT_LOCATION:	s3://miles-emr-s3-prod/main.py
+          JOURNEY_TABLE:	pagol_miles_yield_journey_table
+          LOGS_BUCKET:	miles-emr-s3-prod
+          PLANS_FILENAME:	plans
+          TRANSACTIONS_FILENAME: transactions
+        #example: lambda_fucntion.py
+        #source_code_hash:
+        memory_size: 128
+        #file_system_config:
+        retention_log_days: 7
+        enable_subnet: false
+        s3_trigger: 
+          - name: input
+            bucket_id: loyalty-miles-yield-input-prod
+            events: [s3:ObjectCreated:*]
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "emr-serverless:StopApplication"
+              - "emr-serverless:ListTagsForResource"
+              - "emr-serverless:GetApplication"
+              - "emr-serverless:StartJobRun"
+              - "emr-serverless:ListJobRuns"
+              - "emr-serverless:StartApplicatio"
+            Resource: 
+              - "arn:aws:emr-serverless:*:*:/applications/*"
+          - Effect: Allow
+            Action:
+              - "emr-serverless:ListTagsForResource"
+              - "emr-serverless:GetJobRun"
+              - "emr-serverless:CancelJobRun"
+            Resource: 
+              - "arn:aws:emr-serverless:*:*:/applications/*/jobruns/*"
+          - Effect: Allow
+            Action:
+              - "dynamodb:*"
+            Resource: 
+              - "*"
+          - Effect: Allow
+            Action:
+              - "s3:PutObject"
+              - "s3:GetObject"
+              - "s3:ListBucket"
+              - "s3:DeleteObject"
+            Resource: 
+              - "arn:aws:s3:::loyalty-miles-yield-input-prod"
+              - "arn:aws:s3:::loyalty-miles-yield-input-prod/*"
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:DescribeKey"
+              - "kms:Encrypt"    
+              - "kms:GenerateDataKey"
+            Resource: 
+              - "arn:aws:kms:us-east-1:445509378436:key/fc5207db-b603-4586-8dcc-7402273fb6e1"  
+              - "arn:aws:kms:us-east-1:445509378436:key/ae201a1c-7d33-4b22-9603-fbea9a9a3701"
+          - Effect: Allow
+            Action:
+              - "iam:PassRole"
+            Resource: 
+              - "arn:aws:iam::445509378436:role/miles20221028143622481400000001"       
+      - name: pagol_miles_yield_notify_lambda
+        description: Notification lambda function for miles
+        filename: miles_notify.zip
+        #s3_bucket:
+        #s3_key:
+        #s3_object_version:
+        handler: handler.handler
+        layers: []
+        publish: true
+        timeout: 5
+        #image_uri: dnxbrasil/lambda-node:latest
+        #package_type: Zip
+        runtime: python3.9
+        #example: lambda_fucntion.py
+        #source_code_hash:
+        memory_size: 128
+        #file_system_config:
+        enable_outgoing_traffic: true
+        retention_log_days: 7
+        environment:
+          "JOURNEY_TABLE": "pagol_miles_yield_journey_table"
+          "NOTIFY_URL": "https://loyalty-backoffice.apps.pagol.com.br/yield-orders/save-file"
+        enable_subnet: true
+        s3_trigger:
+          - name: output
+            bucket_id: loyalty-miles-yield-output-prod
+            events: [s3:ObjectCreated:*]
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "dynamodb:*"
+            Resource: 
+              - "*"
+          - Effect: Allow
+            Action:
+              - "s3:PutObject"
+              - "s3:GetObject"
+              - "s3:ListBucket"
+              - "s3:DeleteObject"
+            Resource: 
+              - "arn:aws:s3:::loyalty-miles-yield-output-prod"
+              - "arn:aws:s3:::loyalty-miles-yield-output-prod/*"
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:DescribeKey"
+              - "kms:Encrypt"    
+              - "kms:GenerateDataKey"
+            Resource: 
+              - "arn:aws:kms:us-east-1:445509378436:key/fc5207db-b603-4586-8dcc-7402273fb6e1"  
+              - "arn:aws:kms:us-east-1:445509378436:key/ae201a1c-7d33-4b22-9603-fbea9a9a3701"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeInstances"
+              - "ec2:CreateNetworkInterface"
+              - "ec2:AttachNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DeleteNetworkInterface"
+            Resource: 
+              - "*"
+        service_principals:
+          - lambda.amazonaws.com
+          - edgelambda.amazonaws.com
+
+      - name: report_service_backend_lambda
+        description: Report Service lambda that performs queries in database
+        # filename:
+        #s3_bucket:
+        #s3_key:
+        #s3_object_version:
+        handler: lambda_fucntion.lambda_handler
+        layers: []
+        #   - layer_name: boto3
+        #     file_name: boto3.zip
+        #     description: boto3
+        #     compatible_architectures:
+        #       - "x86_64"
+        publish: true
+        timeout: 5
+        #image_uri: dnxbrasil/lambda-node:latest
+        #package_type: Zip
+        runtime: python3.9
+        environment:
+          TESTE: TESTE
+        example: lambda_fucntion.py
+        #source_code_hash:
+        memory_size: 128
+        #file_system_config:
+        retention_log_days: 7
+        enable_subnet: true
+        # s3_trigger: 
+        #   - name: input
+        #     bucket_id: reports-hml
+        #     events: [s3:ObjectCreated:*]
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "ec2:*"
+            Resource: 
+              - "arn:aws:ec2:us-east-1:934385601246:instance/i-0703820e5360bc100"
+          - Effect: Allow
+            Action:
+              - "rds:*"
+            Resource: 
+              - "arn:aws:rds:us-east-1:449647456576:db:prod-bankeiro"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeInstances"
+              - "ec2:CreateNetworkInterface"
+              - "ec2:AttachNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DeleteNetworkInterface"
+            Resource: 
+              - "*"
+          - Effect: Allow
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::pagol-reports-prod"
+          - Effect: Allow
+            Action:
+              - "s3:PutObject"
+              - "s3:GetObject"
+              - "s3:ListBucket"
+              - "s3:DeleteObject"
+            Resource: 
+              - "arn:aws:s3:::pagol-reports-prod"
+              - "arn:aws:s3:::pagol-reports-prod/*"
+          # - Effect: Allow
+          #   Action:
+          #     - "iam:PassRole"
+          #   Resource: 
+          #     - "arn:aws:iam::934385601246:role/pagol-mp-hml-backoffice"       
+      - name: report_service_api_lambda
+        description: Report Service lambda to handle API requests and access S3 
+        # filename:
+        #s3_bucket:
+        #s3_key:
+        #s3_object_version:
+        handler: lambda_fucntion.lambda_handler
+        layers: []
+        #   - layer_name: boto3
+        #     file_name: boto3.zip
+        #     description: boto3
+        #     compatible_architectures:
+        #       - "x86_64"
+        publish: true
+        timeout: 5
+        #image_uri: dnxbrasil/lambda-node:latest
+        #package_type: Zip
+        runtime: python3.9
+        environment: 
+          TESTE: TESTE
+        example: lambda_fucntion.py
+        #source_code_hash:
+        memory_size: 128
+        #file_system_config:
+        retention_log_days: 7
+        enable_subnet: false
+        # s3_trigger: 
+        #   - name: input
+        #     bucket_id: reports-hml
+        #     events: [s3:ObjectCreated:*]
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::pagol-reports-prod"
+          - Effect: Allow
+            Action:
+              - "s3:PutObject"
+              - "s3:GetObject"
+              - "s3:ListBucket"
+              - "s3:DeleteObject"
+            Resource: 
+              - "arn:aws:s3:::pagol-reports-prod"
+              - "arn:aws:s3:::pagol-reports-prod/*"
+
+      - name: update_names_lambda
+        description: Lambda to access event-hub (accountUpdated) and bucket updateNames
+        # filename:
+        #s3_bucket:
+        #s3_key:
+        #s3_object_version:
+        handler: lambda_fucntion.lambda_handler
+        layers: []
+        #   - layer_name: boto3
+        #     file_name: boto3.zip
+        #     description: boto3
+        #     compatible_architectures:
+        #       - "x86_64"
+        publish: true
+        timeout: 30
+        #image_uri: dnxbrasil/lambda-node:latest
+        #package_type: Zip
+        runtime: nodejs14.x
+        environment: {}
+        example: lambda_fucntion.py
+        #source_code_hash:
+        memory_size: 128
+        #file_system_config:
+        retention_log_days: 7
+        enable_subnet: true
+        enable_outgoing_traffic: true
+        # s3_trigger: 
+        #   - name: input
+        #     bucket_id: reports-prod
+        #     events: [s3:ObjectCreated:*]
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeInstances"
+              - "ec2:CreateNetworkInterface"
+              - "ec2:AttachNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DeleteNetworkInterface"
+            Resource: 
+              - "*"
+          - Effect: Allow
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::update-names-prod"
+          - Effect: Allow
+            Action:
+              - "s3:PutObject"
+              - "s3:GetObject"
+              - "s3:ListBucket"
+              - "s3:DeleteObject"
+            Resource: 
+              - "arn:aws:s3:::update-names-prod"
+              - "arn:aws:s3:::update-names-prod/*"
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:DescribeKey"
+              - "kms:Encrypt"    
+              - "kms:GenerateDataKey"
+            Resource:
+              - arn:aws:kms:us-east-1:445509378436:key/fc5207db-b603-4586-8dcc-7402273fb6e1
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:445509378436:dbuser:db-2RZX2DSYLRX43HASMDCKVIWGOY/*" # loyalty db
+              - "arn:aws:rds-db:us-east-1:445509378436:dbuser:prx-087bd4f2ea06c1976/*"
+    rds:
+      proxy_role: true
+      serverless_dbs: []
+      aurora_dbs:
+        - name: credito
+          serverless: false
+          serverlessMinCapacity: ""
+          serverlessMaxCapacity: ""
+          deletion_protection: true
+          environment_name: prod
+          ecs_cluster_names: []
+          user: master
+          retention: 35
+          instance_class: "db.t4g.medium"
+          engine: "aurora-postgresql"
+          preferred_backup_window: "02:00-04:00"
+          enabled_cloudwatch_logs_exports: [postgresql]
+          port: 5432
+          engine_version: "14.9"
+          family: aurora-postgresql14
+          create_db_parameter_group: false
+          parameter_group_name: credito
+          secret_method: secretsmanager
+          allocated_storage: 10
+          apply_immediately: true
+          skip_final_snapshot: false
+          monitoring_interval: 60
+          snapshot_identifier: ""
+          shutdown_schedule: # Shuts down the DB at night to save costs (use only on non-production)
+            enabled: false
+            cron_stop: "0 22 ? * MON-FRI *"
+            cron_start: "0 11 ? * MON-FRI *"
+          backup: true
+          storage_encrypted: true # t2.micro does not support encryption
+          allow_cidrs: ["10.47.0.0/16","10.27.0.0/16"]
+        # - name: loyalty-aurora
+        #   serverless: false
+        #   serverlessMinCapacity: ""
+        #   serverlessMaxCapacity: ""
+        #   environment_name: prod
+        #   deletion_protection: false
+        #   ecs_cluster_names:
+        #     - prod-apps
+        #   user: master
+        #   retention: 35
+        #   instance_class: "db.r6g.xlarge"
+        #   engine: "aurora-postgresql"
+        #   port: 5432
+        #   engine_version: "15.5"
+        #   family: aurora-postgresql15
+        #   create_db_parameter_group: false
+        #   parameter_group_name: loyalty-aurora
+        #   secret_method: secretsmanager
+        #   storage_encrypted: true
+        #   allocated_storage: 20
+        #   max_allocated_storage: 30
+        #   storage_type: gp3
+        #   apply_immediately: true
+        #   skip_final_snapshot: true
+        #   monitoring_interval: 0
+        #   snapshot_identifier: "arn:aws:rds:us-east-1:445509378436:snapshot:prod-loyalty-2024-05-22"
+        #   db_parameters: []
+        #   shutdown_schedule:
+        #     enabled: false
+        #     cron_stop: "0 22 ? * MON-FRI *"
+        #     cron_start: "0 11 ? * MON-FRI *"
+        #   backup: false
+        #   allow_cidrs: ["10.147.0.0/16","10.27.0.0/16", "10.147.112.0/20", "10.147.80.0/20", "10.147.96.0/20"]
+        #   db_proxy: true
+        #   enabled_cloudwatch_logs_exports:
+        #     - postgresql
+        #     # - upgrade
+      dbs: 
+        - name: loyalty
+          environment_name: prod
+          ecs_cluster_names:
+            - prod-apps
+          user: master
+          deletion_protection: true
+          # allow_cidrs: # Allow these CIDRs connect to this DB
+          #   - "10.47.0.0/16"
+          retention: 35
+          instance_class: "db.r6g.xlarge"
+          engine: "postgres"
+          port: 5432
+          engine_version: "12.17"
+          family: postgres12
+          create_db_parameter_group: true
+          parameter_group_name: apps
+          secret_method: secretsmanager
+          allocated_storage: 100
+          max_allocated_storage: 200
+          storage_type: gp3
+          multi_az: true
+          apply_immediately: true
+          skip_final_snapshot: true
+          performance_insights_enabled: true
+          monitoring_interval: 60
+          snapshot_identifier: "arn:aws:rds:us-east-1:445509378436:snapshot:loyalty-production"
+          shutdown_schedule: # Shuts down the DB at night to save costs (use only on non-production)
+            enabled: false
+            cron_stop: "0 22 ? * MON-FRI *"
+            cron_start: "0 11 ? * MON-FRI *"
+          backup: true
+          storage_encrypted: true # t2.micro does not support encryption
+          allow_cidrs: ["10.147.0.0/16","10.27.0.0/16", "10.147.112.0/20", "10.147.80.0/20", "10.147.96.0/20"]
+          db_proxy: true
+          enabled_cloudwatch_logs_exports:
+            - postgresql
+            - upgrade
+      sql_dbs: []
+    iam_roles:
+      - name: apigateway-invoke-lambda-role
+        is_name_prefix: false
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions: []
+        managed_policies:
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaRole
+      - name: apigateway-send-sqs-role
+        is_name_prefix: false
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "kms:Encrypt*"
+              - "kms:Decrypt*"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey*"
+              - "kms:Describe*"
+            Resource:
+              - "*"
+      - name: loyalty-pagol-dms-s3-role
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: dms.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+            - s3:PutObject
+            - s3:GetObject
+            - s3:ListBucket
+            - s3:DeleteObject
+            Resource: [
+                arn:aws:s3:::aws-s3-pagol-datalake-stage-prod,
+                arn:aws:s3:::aws-s3-pagol-datalake-stage-prod/*]
+      - name: dms-vpc-role
+        is_name_prefix: false
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: dms.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+            - ec2:CreateNetworkInterface
+            - ec2:DescribeAvailabilityZones
+            - ec2:DescribeInternetGateways
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcs
+            - ec2:DeleteNetworkInterface
+            - ec2:ModifyNetworkInterfaceAttribute
+            Resource: "*"                
+    ecr:
+      trust_account_ids:
+        - 839318532592
+      repositories: []
+      #  - name: prospect-client        
+    ssm:
+      strings:
+        /prod/consents-listener/APPLICATION_BACKEND_APP_URL: "NO_VALUE" # Preencher manualmente via console
+      secured_strings:
+        - /prod/common/FAROL_KEY_CLIENT
+        - /prod/common/FAROL_KEY_ADM
+        - /prod/flagsmith/FLAGSMITH_URL
+        - /prod/loyalty-app/APPLICATION_BACKEND_APP_URL
+        - /prod/loyalty-motor/APPLICATION_BACKEND_APP_URL
+        - /prod/loyalty-backoffice/APPLICATION_BACKEND_APP_URL
+        - /prod/loan-bff/APPLICATION_BACKEND_APP_URL
+        - /prod/prospect/SEND_GRID_URL
+        - /prod/prospect/SEND_GRID_API_KEY
+        - /prod/prospect/SEND_GRID_LIST_CONTACT_KEY
+        - ecs-cwagent
+        - /prod/prospect/SEND_GRID_URL
+        - /prod/prospect/SEND_GRID_API_KEY
+        - /prod/prospect/SEND_GRID_LIST_CONTACT_KEY
+        - /prod/credito/saque-fgts/BANKEIRO_BASE_URL
+        - /prod/credito/saque-fgts/IDENTITYSERVER_BASE_URL
+        - /prod/credito/saque-fgts/IDENTITYSERVER_REALM
+        - /prod/credito/saque-fgts/IDENTITYSERVER_CLIENT_ID
+        - /prod/credito/saque-fgts/IDENTITYSERVER_SECRET
+        - /prod/credito/saque-fgts/TWILIO_EMAIL_SENDER
+        - /prod/credito/saque-fgts/TWILIO_SENDGRID_API_URL
+        - /prod/credito/saque-fgts/TWILIO_SENDGRID_API_KEY
+        - /prod/credito/saque-fgts/TWILIO_SENDGRID_TEMPLATE_ID
+        - /prod/credito/saque-fgts/BUSINESS_EMAIL_TO_NOTIFICATE
+        - /prod/credito/saque-fgts/DB_HOST
+        - /prod/credito/saque-fgts/DB_NAME
+        - /prod/credito/saque-fgts/DB_USER
+        - /prod/credito/saque-fgts/AWS_REGION
+        - /prod/credito/saque-fgts/DB_REGION
+        - /DYNAMODB/TABLE/DATALAKE
+        - /DYNAMODB/TABLE/DATALAKECLUSTER
+        - /DYNAMODB/TABLE/SALDOGERAMILHAS
+        - /EMR/BOOTSTRAP
+        - /EMR/LOG/BUCKET
+        - /EMR/LOG/TABLE
+        - /EMR/ROLE/INSTANCEPROFILE
+        - /EMR/ROLE/SERVICEPROFILE
+        - /EMR/SIZECLUSTERS/CONCURRENCY
+        - /EMR/SIZECLUSTERS/CORES
+        - /EMR/SUBNET
+        - /ENV/NAME
+        - /FLAGSMITH/ENVIRONMENT/KEY
+        - /FLAGSMITH/ENVIRONMENT/URL
+        - /FLAGSMITH/SALDOGERAMILHAS/INGESTION
+        - /FLAGSMITH/SALDOGERAMILHAS/INTEGRATION
+        - /FLAGSMITH/SALDOGERAMILHAS/PROCESSING
+        - /S3/BUCKET/ANALYTICS
+        - /S3/BUCKET/ARTEFATOS
+        - /S3/BUCKET/LOG
+        - /S3/BUCKET/REFINED
+        - /S3/BUCKET/STAGE
+        - /SALDOGERAMILHAS/TABLE
+        - /STEPFUNCTIONS/STATEMACHINE/REPLICATION
+        - /SALDOGERAMILHAS/SMILES/PARTNERALIAS
+        - /SALDOGERAMILHAS/SMILES/PRODUCTNAME
+        - /DYNAMODB/TABLE/HOLIDAYS
+        - /DYNAMODB/TABLES/BALANCEMONITOR
+        - /S3/BUCKET/BALANCEMONITOR
+        - /EMR/BOOTSTRAP/BALANCEMONITOR
+        - /BALANCEMONITOR/ANALYSIS/NOTIFY/INTERVAL
+    secrets: 
+      - name: /prod/loyalty/app
+      - name: /prod/loyalty/backoffice
+      - name: /prod/loyalty/motor
+      - name: /prod/loan/bff
+      - name: /prod/loan/dc
+      - name: /prod/loyalty/miles-yield-api
+      - name: /prod/credito/rds
+      # - name: /bankeiro/rds-proxy-token
+      - name: /conta/jwt-public-key-backoffice/pix-serverless
+        description: "PUBLIC KEY para abrir o Token gerado pelo Keycloak Caminho : bankeiro-backoffice -> Realm Settings -> Keys -> Item : RS256 - RSA - rsa-generated -> Botão Public Key"
+      - name: /conta/general/pix-serverless
+      - name: /conta/database/pix-serverless/rds-proxy
+        description: Essas credenciais são para conexão com o banco de dados da conta bankeiro-prod, via RDS Proxy.
+      - name: /conta/2rpnet/pix-serverless
+      - name: /conta/pin-encrypter/pix-serverless
+      - name: /conta/firebase/pix-serverless
+      - name: /conta/twilio/pix-serverless
+      - name: /conta/jwt-public-key/pix-serverless
+        description: "PUBLIC KEY para abrir o Token gerado pelo Keycloak Caminho : bankeiro-app -> Realm Settings -> Keys -> Item : RS256 - RSA - rsa-generated -> Botão Public Key"
+      - name: /conta/matera/pix-serverless
+      - name: /conta/database/pix-serverless
+        description: Credenciais de banco de dados dedicadas as lambdas de pix indireto, para acessar o banco bankeiro-prod via conexão direta.
+      - name: /freshdesk/account/app
+      - name: aws/saldogeramilhas/redshiftmatera
+      - name: aws/replication/dms/bankeiro
+      - name: aws/replication/dms/loyalty
+      - name: /loyalty/smiles/acumulo
+      - name: /aws/saldogeramilhas/loyaltyorders
+      - name: /loyalty/sqs/reconciliacao
+      - name: /vindi/vr
+      - name: /vindi/vp
+      - name: /conta/secrets-pix-indireto/pix-serverless
+      - name: /open-finance/pix/configs
+      - name: /aws/balancemonitor/slack
+      - name: /aws/balancemonitor/twilio
+      - name: /aws/balancemonitor/matera
+      - name: /conta/pix-payments
+    bankeiro:
+      enabled: false
+    backups:
+      enabled: true
+      name: "prod"
+      rule_schedule: "cron(0 6 * * ? *)" # 12:00pm UTC -> 10:00pm AEST (http://crontab.org/)
+    log_exporter:
+      enabled: true
+      cloudwatch_logs_export_bucket: "pagol-audit-logs-us-east-1"
+    codepipeline:
+      enabled: false
+      bucket_public_access_block:
+        block_public_acls: true
+        block_public_policy: true
+        ignore_public_acls: true
+        restrict_public_buckets: true
+      bucket_policy:
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: "445509378436"
+            Action:
+              - "S3:*"
+            Resource: "*"
+    app_codecommit_user:
+      enabled: false
+    worker_codecommit_user:
+      enabled: false
+    gitlab_runner:
+      infra_deploy:
+        enabled: false
+      ci_deploy:
+        enabled: false
+    waf: []
+    waf_white_list: []
+    event_hub:
+      enabled: true
+    enable_openapi_deploy: true
+    external_ec2_shutdown_scheduler: []
+    ec2: []
+    ec2_asg: []
+    fsx:
+      enabled: false
+    shared_grafana:
+      enabled: true
+      service_enabled: false
+      trust_account_id: 839318532592
+    vpc_links_http: []
+    vpc_links_rest: 
+      - name: vpc-link-rest-integration
+        description: vpc link for integration rest apig
+        targets_alb:
+          - name: apps
+            alb_arn: arn:aws:elasticloadbalancing:us-east-1:445509378436:loadbalancer/app/ecs-prod-apps-internal/8835c871d48dd387
+            port_listener: 443
+            port_tg: 443
+            port_alb: 443
+            protocol: TCP

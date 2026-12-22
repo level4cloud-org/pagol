@@ -1,0 +1,75 @@
+image:
+  name: docker:18.03.1-ce
+  entrypoint: [""]
+services:
+  - docker:dind # needs to match gitlab runner version
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+
+stages:
+  - plan-nonprod-dev
+  - apply-nonprod-dev
+###
+  - plan-prod
+  - apply-prod
+
+
+"terraform plan nonprod-dev":
+  stage: plan-nonprod-dev
+  tags: [paylivre_runner_infra, docker]
+  variables:
+    WORKSPACE: nonprod-us-east-1-dev
+  artifacts:
+    paths:
+      - .terraform-plan-*
+  before_script:
+    - apk add make
+  script:
+    - make init plan
+
+"terraform apply nonprod-dev":
+  stage: apply-nonprod-dev
+  when: manual
+  tags: [paylivre_runner_infra, docker]
+  variables:
+    WORKSPACE: nonprod-us-east-1-dev  
+  dependencies:
+    - "terraform plan nonprod-dev"
+  before_script:
+    - apk add make
+  script:
+    - make init apply
+  only:
+    - main
+
+###
+
+"terraform plan prod":
+  stage: plan-prod
+  tags: [paylivre_runner_infra, docker]
+  variables:
+    WORKSPACE: prod-us-east-1-default   
+  artifacts:
+    paths:
+      - .terraform-plan-*
+  before_script:
+    - apk add make
+  script:
+    - make init plan
+
+"terraform apply prod":
+  stage: apply-prod
+  when: manual
+  tags: [paylivre_runner_infra, docker]
+  variables:
+    WORKSPACE: prod-us-east-1-default  
+  dependencies:
+    - "terraform plan prod"
+  before_script:
+    - apk add make
+  script:
+    - make init apply
+  only:
+    - main

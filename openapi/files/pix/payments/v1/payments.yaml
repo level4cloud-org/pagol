@@ -1,0 +1,603 @@
+openapi: 3.0.1
+info:
+  title: pix-payments
+  version: 1.0.0
+
+tags:
+  - name: Payments > Callback Cash-in Recebido
+  - name: Payments > Backoffice > Detalhes da transação
+paths:
+  /pix/payment/cash-in/receipt/{transactionId}:
+    get:
+      parameters:
+      - name: "transactionId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      security:
+      - bearerAuth: []
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-cashInReceipt/invocations"
+        passthroughBehavior: "when_no_match"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+  /pix/payment/{alias}:
+    get:
+      parameters:
+      - name: "alias"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      security:
+        - bearerAuth: []
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-getKey/invocations"
+        passthroughBehavior: "when_no_match"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role  
+  /pix/payment:
+    post:
+      security:
+      - bearerAuth: []
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-payment/invocations"
+        passthroughBehavior: "when_no_match"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+  /pix/payment/has-balance/{amount}:
+    get:
+      parameters:
+      - name: "amount"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      security:
+      - bearerAuth: []
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-hasBalance/invocations"
+        passthroughBehavior: "when_no_match"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+  /pix/payment/callback:
+    post:
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-paymentCallback/invocations"
+        passthroughBehavior: "when_no_match"
+  /pix/payment/receipt/{transactionId}:
+    get:
+      parameters:
+      - name: "transactionId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      security:
+      - bearerAuth: []
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-getReceipt/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+  /pix/payment/account/{taxIdentifier}:
+    get:
+      parameters:
+      - name: "taxIdentifier"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      security:
+      - bearerAuth: []
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-getByTaxIdentifier/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+  /pix/payment/callback/cash-in-received:
+    post:
+      tags:
+        - Payments > Callback Cash-in Recebido
+      summary: Callback Deposit Instant Payment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/callbackCashInReceivedBody"
+      responses:
+        "204":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-request-validator: basic
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-cashInReceivedCallback/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+  /pix/backoffice/transaction/{transactionId}:
+    get:
+      tags:
+        - Payments > Backoffice > Detalhes da transação
+      summary: Detlhar Transações Cash-in Pix
+      parameters:
+        - name: "transactionId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      security:
+        - backofficeAuthorizer: []
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: "string"
+            Access-Control-Allow-Methods:
+              schema:
+                type: "string"
+            Access-Control-Allow-Headers:
+              schema:
+                type: "string"
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-getTransactionDetailsBackoffice/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+    options:
+      parameters:
+      - name: "transactionId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          description: "200 response"
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: "string"
+            Access-Control-Allow-Methods:
+              schema:
+                type: "string"
+            Access-Control-Allow-Headers:
+              schema:
+                type: "string"
+          content: {}
+      x-amazon-apigateway-integration:
+        type: "mock"
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Methods: "'OPTIONS,GET'"
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+        requestTemplates:
+          application/json: "{statusCode:200}"
+        passthroughBehavior: "when_no_match"
+        contentHandling: "CONVERT_TO_TEXT"
+  /pix/payment-orders:
+    post:
+      tags:
+        - Payments > Payment Order
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-createPaymentOrder/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+    get:
+      tags:
+        - Payments > Payment Order
+      summary: Listar Pagamentos Agendados
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-getPaymentOrder/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+    options:
+      responses:
+        "200":
+          description: "200 response"
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: "string"
+            Access-Control-Allow-Methods:
+              schema:
+                type: "string"
+            Access-Control-Allow-Headers:
+              schema:
+                type: "string"
+          content: {}
+      x-amazon-apigateway-integration:
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Methods: "'OPTIONS,GET'"
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+        requestTemplates:
+          application/json: "{statusCode:200}"
+        passthroughBehavior: "when_no_match"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "mock"
+  /pix/payment-orders/{paymentOrderId}/cancel/:
+    put:
+      tags:
+        - Payments > Payment Order
+      summary: Cancelar Pagamentos Agendados
+      parameters:
+        - name: "orderId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-cancelPaymentOrder/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+    options:
+      parameters:
+      - name: "paymentOrderId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          description: "200 response"
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: "string"
+            Access-Control-Allow-Methods:
+              schema:
+                type: "string"
+            Access-Control-Allow-Headers:
+              schema:
+                type: "string"
+          content: {}
+      x-amazon-apigateway-integration:
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Methods: "'OPTIONS,PUT'"
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+        requestTemplates:
+          application/json: "{statusCode:200}"
+        passthroughBehavior: "when_no_match"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "mock"
+  /pix/payment-orders/receipt/{id}:
+    get:
+      tags:
+        - Payments > Payment Order
+      summary: Get Payment Order by ID
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-getPaymentOrderById/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+  /pix/backoffice/transaction/cash-out/{transactionId}:
+    get:
+      parameters:
+      - name: "transactionId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      security:
+        - backofficeAuthorizer: []
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-getTransactionDetailsBackofficeCashOut/invocations"
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        passthroughBehavior: "when_no_match"
+    options:
+      parameters:
+      - name: "transactionId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          description: "200 response"
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: "string"
+            Access-Control-Allow-Methods:
+              schema:
+                type: "string"
+            Access-Control-Allow-Headers:
+              schema:
+                type: "string"
+          content: {}
+      x-amazon-apigateway-integration:
+        type: "mock"
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Methods: "'OPTIONS,GET'"
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+        requestTemplates:
+          application/json: "{statusCode:200}"
+        passthroughBehavior: "when_no_match"
+        contentHandling: "CONVERT_TO_TEXT"
+  /pix/devolution:
+    post:
+      # requestBody:
+      #   content:
+      #     application/json:
+      #       schema:
+      #         $ref: "#/components/schemas/devolutionBody"
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-devolution/invocations"
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+  /pix/payment/receipt/devolution-cash-in/{transactionId}:
+    get:
+      parameters:
+        - name: "transactionId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-cashInReceipt/invocations"
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+  /pix/payment/receipt/devolution/{transactionId}:
+    get:
+      parameters:
+        - name: "transactionId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:pix-payments-<ENV>-getReceipt/invocations"
+        passthroughBehavior: "when_no_match"
+        type: "aws_proxy"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: apiKey
+      name: Authorization
+      in: header
+      x-amazon-apigateway-authtype: custom
+      x-amazon-apigateway-authorizer:
+        authorizerUri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:custom-authorizer-<ENV>-appAuthorizer/invocations
+        authorizerCredentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        authorizerResultTtlInSeconds: 300
+        type: token
+    backofficeAuthorizer:
+      type: apiKey
+      name: Authorization
+      in: header
+      x-amazon-apigateway-authtype: "custom"
+      x-amazon-apigateway-authorizer:
+        type: "token"
+        authorizerUri: "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:custom-authorizer-<ENV>-backofficeAuthorizer/invocations"
+        authorizerCredentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        authorizerResultTtlInSeconds: 300
+  schemas:
+    callbackCashInReceivedBody:
+      required:
+      - "callbackType"
+      - "transaction"
+      type: "object"
+      properties:
+        transaction:
+          required:
+          - "endToEndId"
+          - "financialStatementStatus"
+          - "id"
+          - "originalAmount"
+          - "receivedAmount"
+          - "recipient"
+          - "sender"
+          type: "object"
+          properties:
+            financialStatementStatus:
+              type: "string"
+              enum:
+              - "CREATED"
+              - "APPROVED"
+              - "CANCELED"
+              - "REJECTED"
+              - "ERROR"
+            additionalInformation:
+              type: "string"
+            originalAmount:
+              type: "number"
+            sender:
+              required:
+              - "bank"
+              - "taxIdentifier"
+              type: "object"
+              properties:
+                bank:
+                  required:
+                  - "account"
+                  - "accountType"
+                  - "branch"
+                  - "name"
+                  - "pspId"
+                  type: "object"
+                  properties:
+                    accountType:
+                      type: "string"
+                      enum:
+                      - "CC"
+                      - "POUPANCA"
+                      - "SALARIO"
+                      - "IP"
+                    pspId:
+                      type: "string"
+                    name:
+                      type: "string"
+                    branch:
+                      type: "string"
+                    account:
+                      type: "string"
+                accountCorebankId:
+                  type: "string"
+                name:
+                  type: "string"
+                taxIdentifier:
+                  type: "string"
+            recipient:
+              required:
+              - "bank"
+              - "taxIdentifier"
+              type: "object"
+              properties:
+                bank:
+                  required:
+                  - "account"
+                  - "accountType"
+                  - "branch"
+                  - "name"
+                  - "pspId"
+                  type: "object"
+                  properties:
+                    accountType:
+                      type: "string"
+                      enum:
+                      - "CC"
+                      - "POUPANCA"
+                      - "SALARIO"
+                      - "IP"
+                    pspId:
+                      type: "string"
+                    name:
+                      type: "string"
+                    branch:
+                      type: "string"
+                    account:
+                      type: "string"
+                accountCorebankId:
+                  type: "string"
+                name:
+                  type: "string"
+                taxIdentifier:
+                  type: "string"
+            id:
+              type: "string"
+            receivedAmount:
+              type: "number"
+            endToEndId:
+              type: "string"
+        callbackType:
+          type: "string"
+          enum:
+          - "PAYMENT_BOLETO"
+          - "PAYMENT_BOLETO_COBRANCA"
+          - "DEPOSIT_BOLETO"
+          - "DEPOSIT_DIRECT_DEBIT"
+          - "PAYMENT_DIRECT_DEBIT"
+          - "ACCOUNT_CREATION"
+          - "WITHDRAW_BANK_TRANSFER"
+          - "WITHDRAW_BOLETO"
+          - "DEPOSIT_INSTANT_PAYMENT"
+          - "PAYMENT_INSTANT_PAYMENT"
+          - "WITHDRAW_INSTANT_PAYMENT"
+          - "WITHDRAW_INSTANT_PAYMENT_RE"
+          - "TURN"
+          - "INSTANT_PAYMENT_ALIAS"
+          - "MED"
+          - "CUSTOM_UPDATE_ALIAS"
+x-amazon-apigateway-request-validators:
+  basic:
+    validateRequestBody: true
+    validateRequestParameters: true
+x-amazon-apigateway-minimum-compression-size: 1024

@@ -1,0 +1,27 @@
+- name: private-nfe-receptor
+  type: rest
+  api_id: t3xj5nquik
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:674699586558:certificate/887569f9-e2be-49c9-a9ea-475c4a38bd7f
+  domains:
+    - name: private-nfe-receptor.hml.antecipacao.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-payment-processor
+  type: rest
+  api_id: cqrcivh3f2
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:674699586558:certificate/887569f9-e2be-49c9-a9ea-475c4a38bd7f
+  domains:
+    - name: private-payment-processor.hml.antecipacao.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-report
+  type: rest
+  api_id: jajcv8ufv5
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:674699586558:certificate/887569f9-e2be-49c9-a9ea-475c4a38bd7f
+  domains:
+    - name: private-report.hml.antecipacao.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true

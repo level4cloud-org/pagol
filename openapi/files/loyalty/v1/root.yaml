@@ -1,0 +1,167 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/
+  description: Pagol Loyalty App
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+paths:
+  /redemption:
+    post:
+      summary: Realiza uma operação de redenção
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RedemptionRequestInput"
+      responses:
+        "200":
+          description: Operação de redenção realizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RedemptionResponse"
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/redemption
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /account:
+    get:
+      summary: Get Account
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/objectSchema"
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/account
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /balance:
+    get:
+      summary: Get Points Balance
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/objectSchema"
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/balance
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /credential:
+    post:
+      summary: create credential
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/objectSchema"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/objectSchema"
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/credential
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+
+components:
+  schemas:
+    objectSchema:
+      type: object
+    RedemptionRequestInput:
+      type: object
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        transaction:
+          $ref: "#/components/schemas/Transaction"
+    Metadata:
+      type: object
+      properties:
+        deviceInfo:
+          $ref: "#/components/schemas/DeviceInfo"
+        position:
+          $ref: "#/components/schemas/Position"
+    DeviceInfo:
+      type: object
+      properties:
+        carrier:
+          type: string
+        deviceId:
+          type: string
+        deviceType:
+          type: integer
+        platform:
+          type: string
+        manufacturer:
+          type: string
+        model:
+          type: string
+        macAddress:
+          type: string
+        ipAddress:
+          type: string
+        deviceOSVersion:
+          type: string
+        availableStorage:
+          type: integer
+        appVersion:
+          type: string
+    Position:
+      type: object
+      properties:
+        timestamp:
+          type: integer
+        mocked:
+          type: boolean
+        provider:
+          type: string
+        coords:
+          $ref: "#/components/schemas/Coords"
+    Coords:
+      type: object
+      properties:
+        speed:
+          type: number
+        heading:
+          type: number
+        altitude:
+          type: number
+        accuracy:
+          type: number
+        longitude:
+          type: number
+        altitudeAccuracy:
+          type: number
+        latitude:
+          type: number
+    Transaction:
+      type: object
+      properties:
+        conversionPackageId:
+          type: string
+    RedemptionResponse:
+      type: object

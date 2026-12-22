@@ -1,0 +1,247 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/favored-contact
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+tags:
+  - name: App-FavoredContact
+paths:
+  "/account-receiver/{taxIdentifier}":
+    get:
+      tags:
+        - App-FavoredContact
+      summary: Get Bank Accounts By TaxIdentifier
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+        - name: taxIdentifier
+          in: path
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Content-Type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            Content-Length:
+              schema:
+                type: integer
+                example: "571"
+            ETag:
+              schema:
+                type: string
+                example: W/"23b-WLeea5FZSTUU/6MYGVlpy6Jk0FQ"
+            Vary:
+              schema:
+                type: string
+                example: Accept-Encoding
+            Date:
+              schema:
+                type: string
+                example: Tue, 23 Mar 2021 01:21:05 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/objectResponse"
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/favored-contact/account-receiver/{taxIdentifier}
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.taxIdentifier: method.request.path.taxIdentifier
+  "/{id}":
+    put:
+      summary: "{{domain}}/statement/create-pdf Copy"
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              $ref: "#/components/schemas/stringInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/favored-contact/{id}
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.id: method.request.path.id
+    delete:
+      summary: delete
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/favored-contact/{id}
+        httpMethod: DELETE
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.id: method.request.path.id
+components:
+  schemas:
+    stringInput:
+      type: string
+    favoredContactResponse:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              createdBy:
+                type: string
+              createdAt:
+                type: string
+              updatedBy:
+                type: string
+              updatedAt:
+                type: string
+              deletedBy:
+                type: string
+              deletedAt:
+                type: string
+              userId:
+                type: string
+              accountFavoredId:
+                type: string
+              alias:
+                type: string
+              taxIdentifier:
+                type: string
+              bankUserName:
+                type: string
+              bankCode:
+                type: string
+              bankAgency:
+                type: string
+              bankAccount:
+                type: string
+              bankAccountDigit:
+                type: string
+              isFavorite:
+                type: boolean
+              accountType:
+                type: integer
+        count:
+          type: integer
+    objectResponse:
+      type: object

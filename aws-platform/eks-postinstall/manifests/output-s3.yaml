@@ -1,0 +1,13 @@
+apiVersion: logging.banzaicloud.io/v1beta1
+kind: Output
+metadata:
+  name: ${name}
+  namespace: ${namespace}
+spec:
+ s3:
+   s3_bucket: ${s3_bucket}
+   s3_region: ${s3_region}
+   path: "logs/$${tag}/%Y/%m/%d/"
+   buffer:
+    timekey: 1m
+    timekey_wait: 30s

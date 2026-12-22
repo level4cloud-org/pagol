@@ -1,0 +1,17 @@
+{
+  "header": "Changelog Lambda Boilerplate",
+  "types": [
+    { "type": "feat", "section": "Features" },
+    { "type": "fix", "section": "Bug Fixes" },
+    { "type": "chore", "hidden": true },
+    { "type": "docs", "hidden": true },
+    { "type": "style", "hidden": true },
+    { "type": "refactor", "section": "Refactor" },
+    { "type": "perf", "hidden": true },
+    { "type": "test", "hidden": true }
+  ],
+  "userUrlFormat": "{{user}}",
+  "releaseCommitMessageFormat": "ci/cd: update files [skip ci]",
+  "commitUrlFormat": "https://bitbucket.org/pagolbank/pix-my-limits-accounts/commits/{{hash}}",
+  "compareUrlFormat": "https://bitbucket.org/pagolbank/pix-my-limits-accounts/branches/compare/{{previousTag}}%0D{{currentTag}}"
+}

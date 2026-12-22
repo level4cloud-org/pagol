@@ -1,0 +1,46 @@
+swagger: "2.0"
+info:
+  version: 1.0.0
+  title: proxy-integration
+  description: A sample API to demonstrate AWS API Gateway integration of HTTP
+    Type (proxy mode) in the swagger-2.0 specification
+  termsOfService: http://swagger.io/terms/
+  contact:
+    name: Swagger API Team
+    email: apiteam@swagger.io
+    url: http://swagger.io
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+host: petstore.swagger.io
+basePath: /api
+schemes:
+  - http
+consumes:
+  - application/json
+produces:
+  - application/json
+paths:
+  /test:
+    get:
+      description: Serve as a proxy to an endpoint.
+      responses:
+        "200":
+          description: 200 response
+          schema:
+            $ref: "#/definitions/Empty"
+          headers:
+            Content-Type:
+              type: string
+      x-amazon-apigateway-integration:
+        uri: https://google.com.br/
+        httpMethod: GET
+        type: http_proxy
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: ""
+definitions:
+  Empty:
+    type: object

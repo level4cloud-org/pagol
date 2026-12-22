@@ -1,0 +1,428 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/order
+  description: Loyalty App Endpoints
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+paths:
+  /:
+    post:
+      summary: Endpoint that makes points purchase operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                value: "reference #/components/schemas/IOrderPurchaseRequest not found in the
+                  OpenAPI spec"
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: text/html; charset=utf-8
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: text/html; charset=utf-8
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/order/
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+    get:
+      summary: Endpoint that returns order history by search params
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: text/html; charset=utf-8
+        - name: offset
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: orderBy
+          in: query
+          schema:
+            type: string
+          example: deserunt aute
+        - name: isDESC
+          in: query
+          schema:
+            type: string
+          example: deserunt aute
+        - name: limit
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: sort
+          in: query
+          schema:
+            type: string
+          example: deserunt aute
+        - name: taxIdentifier
+          in: query
+          schema:
+            type: string
+          example: deserunt aute
+        - name: flow
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: pointType
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: paymentMethod
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: status
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: type
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: month
+          in: query
+          schema:
+            type: string
+          example: deserunt aute
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: text/html; charset=utf-8
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/order/
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /backend/simulate:
+    post:
+      summary: Endpoint that simulates points purchase operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                value: "reference #/components/schemas/IOrderSimulateRequest not found in the
+                  OpenAPI spec"
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: text/html; charset=utf-8
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: text/html; charset=utf-8
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/order/backend/simulate
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /simulate:
+    post:
+      summary: Endpoint that simulates points purchase operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                value: "reference #/components/schemas/IOrderSimulateRequest not found in the
+                  OpenAPI spec"
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: text/html; charset=utf-8
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: text/html; charset=utf-8
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/order/simulate
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /cancel:
+    post:
+      summary: Endpoint used to cancel orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                value: "reference #/components/schemas/IOrderCancelRequest not found in the
+                  OpenAPI spec"
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: text/html; charset=utf-8
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: text/html; charset=utf-8
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/order/cancel
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  "/external/{externalId}":
+    get:
+      summary: "Endpoint that returns order data by externalId "
+      parameters:
+        - name: externalId
+          in: path
+          schema:
+            type: string
+          required: true
+          example: deserunt aute
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: text/html; charset=utf-8
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/order/external/{externalId}
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.externalId: method.request.path.externalId
+  /export-pdf:
+    post:
+      summary: Endpoint that export order history by search params
+      requestBody:
+        content: {}
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: text/html; charset=utf-8
+        - name: offset
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: orderBy
+          in: query
+          schema:
+            type: string
+          example: deserunt aute
+        - name: isDESC
+          in: query
+          schema:
+            type: string
+          example: deserunt aute
+        - name: limit
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: sort
+          in: query
+          schema:
+            type: string
+          example: deserunt aute
+        - name: taxIdentifier
+          in: query
+          schema:
+            type: string
+          example: deserunt aute
+        - name: flow
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: pointType
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: paymentMethod
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: status
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: type
+          in: query
+          schema:
+            type: number
+          example: "39162600.26825404"
+        - name: month
+          in: query
+          schema:
+            type: string
+          example: deserunt aute
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: text/html; charset=utf-8
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/order/export-pdf
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /balances:
+    get:
+      summary: Endpoint that returns order history by search params
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: text/html; charset=utf-8
+        - name: initDate
+          in: query
+          schema:
+            type: string
+          example: deserunt aute
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/order/balances
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    StringResponse:
+      type: string

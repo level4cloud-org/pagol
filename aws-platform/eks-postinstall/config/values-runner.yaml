@@ -1,0 +1,60 @@
+affinity: {}
+checkInterval: 30
+concurrent: 10
+configMaps: {}
+hostAliases: []
+imagePullPolicy: IfNotPresent
+metrics:
+  enabled: true
+  port: 9252
+  portName: metrics
+  serviceMonitor:
+    enabled: true
+nodeSelector: {}
+podAnnotations: {}
+podLabels: {}
+rbac:
+  clusterWideAccess: false
+  create: true
+  podSecurityPolicy:
+    enabled: false
+    resourceNames:
+      - gitlab-runner
+  rules: []
+  serviceAccountAnnotations:
+    eks.amazonaws.com/role-arn: ${role_arn}
+resources: {}
+runners:
+  builds: {}
+  cache: {}
+  config: |
+    [[runners]]
+      [runners.kubernetes]
+        namespace = "{{.Release.Namespace}}"
+        image = "ubuntu:16.04"
+      [runners.cache]
+        Type = "s3"
+        Shared = false
+        [runners.cache.s3]
+          ServerAddress = "s3.amazonaws.com"
+          BucketName = "${bucket_name}"
+          BucketLocation = "${region}"
+          Insecure = false        
+  helpers: {}
+  services: {}
+  privileged: true
+  runUntagged: false
+  tags: ${tags_gitlab}
+secrets: []
+securityContext:
+  fsGroup: 65533
+  runAsUser: 100
+service:
+  enabled: false
+  type: ClusterIP
+sessionServer:
+  enabled: false
+terminationGracePeriodSeconds: 3600
+tolerations: []
+gitlabUrl: ${gitlab_url}
+runnerRegistrationToken: ${token_gitlab}

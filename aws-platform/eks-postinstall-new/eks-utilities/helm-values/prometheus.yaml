@@ -1,0 +1,64 @@
+prometheus: 
+  prometheusOperator: 
+    tolerations: 
+      - key: appstype
+        operator: Equal
+        value: ${node_type_monitoring}
+        effect: NoSchedule
+    nodeSelector: 
+      appstype: ${node_type_monitoring}
+  prometheusSpec: 
+    tolerations:
+      - key: appstype
+        operator: Equal
+        value: ${node_type_monitoring}
+        effect: NoSchedule
+    nodeSelector: 
+      appstype: ${node_type_monitoring}
+    evaluationInterval: 1m
+    scrapeInterval: 1m
+    retention: ${prometheus_retention}
+    resources: 
+      requests: 
+        cpu: ${prometheus_requests_cpu}
+        memory: ${prometheus_requests_memory}
+      limits: 
+        cpu: ${prometheus_limits_cpu}
+        memory: ${prometheus_limits_memory}
+    storageSpec: 
+      volumeClaimTemplate: 
+        spec: 
+          volumeMode: Filesystem
+          storageClassName: ${storage_class}
+          accessModes:
+            - ReadWriteOnce
+          resources: 
+            requests: 
+              storage: ${prometheus_storage}
+    retentionSize: ${prometheus_retention_size}
+grafana: 
+  serviceAccount: 
+    annotations: 
+      "eks.amazonaws.com/role-arn": ${grafana_role}
+  initChownData: 
+    enabled: false
+  resources: 
+    requests: 
+      cpu: ${grafana_requests_cpu}
+      memory: ${grafana_requests_memory}
+    limits: 
+      cpu: ${grafana_limits_cpu}
+      memory: ${grafana_limits_memory}
+  tolerations:
+    - key: appstype
+      operator: Equal
+      value: ${node_type_monitoring}
+      effect: NoSchedule
+  nodeSelector: 
+    appstype: ${node_type_monitoring}
+  persistence: 
+    enabled: true
+    accessModes:
+      - ReadWriteOnce
+    storageClassName: ${storage_class}
+    size: ${grafana_storage}

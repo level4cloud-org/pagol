@@ -1,0 +1,71 @@
+openapi: 3.0.0
+info:
+  title: pix-callbacks
+  version: 1.0.0
+tags:
+  - name: Notifications
+paths:
+  /webhook:
+    post:
+      tags:
+        - Notifications
+      summary: Notification request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/callbackBody"
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        type: aws
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-send-sqs-role
+        httpMethod: POST
+        uri: arn:aws:apigateway:us-east-1:sqs:path/<ACCOUNT_ID>/PIX_CALLBACKS_QUEUE
+        responses:
+          default:
+            statusCode: "200"
+        requestParameters:
+          integration.request.header.Content-Type: "'application/x-www-form-urlencoded'"
+        requestTemplates:
+          application/json: "Action=SendMessage&MessageBody=$input.body"
+        passthroughBehavior: when_no_templates
+  /webhook/addressing-key-notification:
+    post:
+      tags:
+        - Notifications
+      summary: Notification request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/callbackBody"
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        type: aws
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-send-sqs-role
+        httpMethod: POST
+        uri: arn:aws:apigateway:us-east-1:sqs:path/<ACCOUNT_ID>/PIX_CALLBACKS_QUEUE
+        responses:
+          default:
+            statusCode: "200"
+        requestParameters:
+          integration.request.header.Content-Type: "'application/x-www-form-urlencoded'"
+        requestTemplates:
+          application/json: "Action=SendMessage&MessageBody={\n    \"callbackType\"\
+            : \"CUSTOM_UPDATE_ALIAS\",\n    \"data\": $input.body\n}"
+        passthroughBehavior: when_no_templates
+components:
+  schemas:
+    callbackBody:
+      type: object
+      properties:
+        callbackType:
+          type: string

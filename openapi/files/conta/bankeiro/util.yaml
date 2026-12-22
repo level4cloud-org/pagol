@@ -1,0 +1,213 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/util
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+tags:
+  - name: App-User-Password
+paths:
+  /create-permissions:
+    post:
+      tags:
+        - App-User-Password
+      summary: 4. Create Permissions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/createPermissionsInput"
+      responses:
+        "204":
+          description: No Content
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Date:
+              schema:
+                type: string
+                example: Fri, 07 May 2021 14:26:10 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/util/create-permissions
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /address:
+    get:
+      summary: 4 - Get Address
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: accountid
+          in: header
+          schema:
+            type: string
+        - name: cep
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Date:
+              schema:
+                type: string
+                example: Fri, 07 May 2021 14:26:10 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddressResponse"
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/util/address
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    AddressResponse:
+      type: object
+      properties:
+        zipCode:
+          type: string
+        state:
+          type: string
+        neighborhood:
+          type: string
+        city:
+          type: string
+        street:
+          type: string
+        country:
+          type: string
+    StringResponse:
+      type: string
+    createPermissionsInput:
+      type: object
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+        taxIdentifier:
+          type: string
+      required:
+        - token
+        - password
+        - taxIdentifier

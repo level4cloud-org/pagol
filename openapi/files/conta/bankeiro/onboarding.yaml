@@ -1,0 +1,859 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/onboarding
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+tags:
+  - name: App-Onboarding-Jornada-1
+  - name: App-Onboarding-Jornada-2
+paths:
+  /validate-token:
+    post:
+      tags:
+        - App-Onboarding-Jornada-1
+      summary: 5- Validate Token SMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/validateTokenInput"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/validate-token
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /validate-email:
+    get:
+      tags:
+        - App-Onboarding-Jornada-1
+      summary: 6- Validate email
+      parameters:
+        - name: value
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/validate-email
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /validate-document:
+    get:
+      tags:
+        - App-Onboarding-Jornada-1
+      summary: 2- Validate Document (Tax Identifier)
+      parameters:
+        - name: value
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/validate-document
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  "/validate-document/{installation_id}":
+    get:
+      tags:
+        - App-Onboarding-Jornada-1
+      summary: 2- Validate Document (Tax Identifier)
+      parameters:
+        - name: value
+          in: query
+          schema:
+            type: string
+        - name: installation_id
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/validate-document/{installation_id}
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.installation_id: method.request.path.installation_id
+  /validate-cellphone:
+    get:
+      tags:
+        - App-Onboarding-Jornada-1
+      summary: 3- Validate Cellphone
+      parameters:
+        - name: value
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Content-Type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            Content-Length:
+              schema:
+                type: integer
+                example: "15"
+            ETag:
+              schema:
+                type: string
+                example: W/"f-VaSQ4oDUiZblZNAEkkN+sX+q3Sg"
+            Vary:
+              schema:
+                type: string
+                example: Accept-Encoding
+            Date:
+              schema:
+                type: string
+                example: Tue, 23 Mar 2021 00:57:57 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/validateCellphoneResponse"
+              examples:
+                example-0:
+                  summary: Cellphone in use
+                  value:
+                    status: in-use
+                example-1:
+                  summary: Cellphone valid
+                  value:
+                    status: ok
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/validate-cellphone
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  "/account/{accountId}/update":
+    put:
+      tags:
+        - App-Onboarding-Jornada-2
+      summary: 3- Update Account PF
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/updateAccountInput"
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+        - name: accountId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/account/{accountId}/update
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.accountId: method.request.path.accountId
+  /settings:
+    get:
+      tags:
+        - App-Onboarding-Jornada-1
+      summary: 1- Get settings
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/settings
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /register-device:
+    post:
+      tags:
+        - App-Onboarding-Jornada-1
+      summary: 4- Register Device (Send SMS)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/registerDeviceInput"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/register-device
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  "/account/{accountId}/create-user":
+    put:
+      tags:
+        - App-Onboarding-Jornada-1
+      summary: 7- Create User PF
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/createUserInput"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+        - name: accountId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: OK
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Content-Length:
+              schema:
+                type: integer
+                example: "969"
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            Content-Type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            Date:
+              schema:
+                type: string
+                example: Wed, 31 Aug 2022 20:39:03 GMT
+            Etag:
+              schema:
+                type: string
+                example: W/"3c9-wsEJzi3bsaeIyVnLHR7CApjM3P0"
+            Expect-Ct:
+              schema:
+                type: string
+                example: max-age=0
+            Ngrok-Agent-Ips:
+              schema:
+                type: string
+                example: 2804:d51:4725:3e00:cc0b:71c5:76b:c115
+            Ngrok-Trace-Id:
+              schema:
+                type: string
+                example: 4b7046bd05560a5b1b354422a1a98466
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            Vary:
+              schema:
+                type: string
+                example: Accept-Encoding
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Dns-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            X-Request-Id:
+              schema:
+                type: string
+                example: db2aec2a-ea37-43a2-a3a8-3ba13fd2cecf
+            X-Xss-Protection:
+              schema:
+                type: integer
+                example: "0"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/createUserResponse"
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/account/{accountId}/create-user
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.accountId: method.request.path.accountId
+  /address:
+    post:
+      tags:
+        - App-Onboarding-Jornada-2
+      summary: 4- Create Address
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/createAddressInput"
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Content-Type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            Content-Length:
+              schema:
+                type: integer
+                example: "446"
+            ETag:
+              schema:
+                type: string
+                example: W/"1be-gNwQZkPXWPaWo8nm5G4oDhbUtVk"
+            Vary:
+              schema:
+                type: string
+                example: Accept-Encoding
+            Date:
+              schema:
+                type: string
+                example: Tue, 23 Mar 2021 01:06:21 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/createAddressResponse"
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/address
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /validate-token-email:
+    post:
+      tags:
+        - default
+      summary: Validate Email Token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                validade-token-email:
+                  type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/validate-token-email
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /confirm-pin:
+    post:
+      tags:
+        - App-Onboarding-Jornada-2
+      summary: 5- Confirm Pin - Finished
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/confirmPinInput"
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: Bearer {{token}}
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/onboarding/confirm-pin
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    validateTokenInput:
+      type: object
+      properties:
+        code:
+          type: string
+        cellphone:
+          type: string
+      required:
+        - code
+        - cellphone
+    validateCellphoneResponse:
+      type: object
+      properties:
+        status:
+          type: string
+    updateAccountInput:
+      type: object
+      properties:
+        type:
+          type: integer
+        name:
+          type: string
+        taxIdentifier:
+          type: string
+        email:
+          type: string
+        cellphone:
+          type: string
+        bornAt:
+          type: string
+        motherName:
+          type: string
+        gender:
+          type: string
+        onboardSteps:
+          type: integer
+        finished:
+          type: boolean
+      required:
+        - type
+        - name
+        - taxIdentifier
+        - email
+        - cellphone
+        - bornAt
+        - motherName
+        - gender
+        - onboardSteps
+        - finished
+    registerDeviceInput:
+      type: object
+      properties:
+        deviceInfo:
+          type: object
+          properties:
+            deviceId:
+              type: string
+            cellphone:
+              type: string
+            deviceType:
+              type: integer
+            model:
+              type: string
+            manufacturer:
+              type: string
+            carrier:
+              type: string
+          required:
+            - deviceId
+            - cellphone
+            - deviceType
+            - model
+            - manufacturer
+            - carrier
+        publicKey:
+          type: string
+      required:
+        - deviceInfo
+        - publicKey
+    createUserInput:
+      type: object
+      properties:
+        login:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+        cellphone:
+          type: string
+        account:
+          type: object
+          properties:
+            gender:
+              type: string
+            type:
+              type: integer
+            name:
+              type: string
+            taxIdentifier:
+              type: string
+            email:
+              type: string
+            cellphone:
+              type: string
+            bornAt:
+              type: string
+            motherName:
+              type: string
+            income:
+              type: number
+            tokenSms:
+              type: string
+            tokenEmail:
+              type: string
+          required:
+            - gender
+            - type
+            - name
+            - taxIdentifier
+            - email
+            - cellphone
+            - bornAt
+            - motherName
+            - income
+        pin:
+          type: object
+          properties:
+            token:
+              type: string
+            type:
+              type: integer
+          required:
+            - token
+            - type
+      required:
+        - login
+        - password
+        - name
+        - cellphone
+        - account
+        - pin
+    createUserResponse:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            name:
+              type: string
+            cellphone:
+              type: string
+            login:
+              type: string
+            accountId:
+              type: string
+            mustChangePassword:
+              type: boolean
+            mustChangePin:
+              type: boolean
+            email:
+              type: string
+            loginCount:
+              type: integer
+            firstLogin:
+              type: boolean
+            id:
+              type: string
+            deletedAt:
+              type: string
+            createdAt:
+              type: string
+            updatedAt:
+              type: string
+          required:
+            - name
+            - cellphone
+            - login
+            - accountId
+            - mustChangePassword
+            - mustChangePin
+            - email
+            - loginCount
+            - firstLogin
+            - id
+            - deletedAt
+            - createdAt
+            - updatedAt
+        publicKey:
+          type: string
+      required:
+        - user
+        - publicKey
+    createAddressInput:
+      type: object
+      properties:
+        alias:
+          type: string
+        zipCode:
+          type: string
+        state:
+          type: string
+        neighborhood:
+          type: string
+        city:
+          type: string
+        street:
+          type: string
+        country:
+          type: string
+        addressNumber:
+          type: string
+        complement:
+          type: string
+        finished:
+          type: boolean
+      required:
+        - alias
+        - zipCode
+        - state
+        - neighborhood
+        - city
+        - street
+        - country
+        - addressNumber
+        - complement
+        - finished
+    createAddressResponse:
+      type: object
+      properties:
+        accountId:
+          type: string
+        alias:
+          type: string
+        zipCode:
+          type: string
+        country:
+          type: string
+        state:
+          type: string
+        city:
+          type: string
+        neighborhood:
+          type: string
+        street:
+          type: string
+        addressNumber:
+          type: string
+        complement:
+          type: string
+        createdBy:
+          type: string
+        deletedAt:
+          type: string
+        id:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+    confirmPinInput:
+      type: object
+      properties:
+        authenticate:
+          type: object
+          properties:
+            pin:
+              type: string
+            attempts:
+              type: integer
+        accountId:
+          type: string
+    validadeTokenEmail:
+      type: object
+      properties:
+        validade-token-email:
+          type: string

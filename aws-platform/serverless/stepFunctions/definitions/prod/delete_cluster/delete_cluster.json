@@ -1,0 +1,53 @@
+{
+  "Comment": "A description of my state machine",
+  "StartAt": "DataLakeDeleteCluster",
+  "States": {
+    "DataLakeDeleteCluster": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-delete-cluster:LATEST",
+        "Payload.$": "$"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "MaxAttempts": 5,
+          "BackoffRate": 2,
+          "IntervalSeconds": 5
+        }
+      ],
+      "Next": "AdjustedSuccessDeleteClusterStatusExistProcessing",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "AdjustedFailDeleteClusterStatusExistProcessing",
+          "ResultPath": "$.Error"
+        }
+      ],
+      "ResultSelector": {
+        "StackName.$": "$.Payload.StackName",
+        "status_code.$": "$.Payload.status_code"
+      },
+      "ResultPath": "$.DeleteCluster"
+    },
+    "AdjustedFailDeleteClusterStatusExistProcessing": {
+      "Type": "Pass",
+      "Next": "Fail"
+    },
+    "AdjustedSuccessDeleteClusterStatusExistProcessing": {
+      "Type": "Pass",
+      "Next": "Success"
+    },
+    "Success": {
+      "Type": "Succeed"
+    },
+    "Fail": {
+      "Type": "Fail"
+    }
+  }
+}

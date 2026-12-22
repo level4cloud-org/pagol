@@ -1,0 +1,42 @@
+apiVersion: karpenter.k8s.aws/v1alpha1
+kind: AWSNodeTemplate
+metadata:
+  name: monitoring
+  namespace: kube-system
+spec:
+  subnetSelector:                             
+    Scheme: private
+  launchTemplate: template-karpenter-${cluster_name} 
+---
+apiVersion: karpenter.sh/v1alpha5
+kind: Provisioner
+metadata:
+  name: monitoring
+  namespace: kube-system
+spec:
+  requirements:
+    - key: karpenter.sh/capacity-type
+      operator: In
+      values: ["spot"]
+    - key: "node.kubernetes.io/instance-type" 
+      operator: In
+      values: ["t4g.large","t4g.xlarge"]
+    - key: "topology.kubernetes.io/zone" 
+      operator: In
+      values: ["us-east-1a","us-east-1b","us-east-1c"]
+    - key: "kubernetes.io/arch"
+      operator: In
+      values: ["arm64"]
+  taints:
+    - key: appstype
+      value: monitoring
+      effect: NoSchedule
+  labels:
+    appstype: monitoring
+  limits:
+    resources:
+      cpu: 16
+      memory: 64Gi
+  ttlSecondsAfterEmpty: 120
+  providerRef:
+    name: monitoring

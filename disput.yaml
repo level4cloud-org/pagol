@@ -1,0 +1,153 @@
+application:
+  keycloak:
+    url: https://keycloak.hml.corebank.pagol.com.br/
+    realm: Matera
+  queue:
+    prefix: pagol-mp-hml-
+  mip-dispute-client:
+    api:
+      baseUrl: http://dispute-backend.hml.bpp.com.br
+      oauth:
+         clientId: mp
+         secret: R9TXGNUfCXoYYpbwPBDhMg1YdIUG86SD
+         url: http://keycloak.hml.bpp.com.br/auth/realms/48176336/protocol/openid-connect/token #https://wd-teste.requestcatcher.com/test/mip-dispute/auth
+  #informações do standin
+  backoffice-client:
+    api:
+      baseUrl: http://apis.standin.hml.corebank.pagol.com.br
+      oauth:
+        clientId: standin
+        secret: standin
+        url: http://apis.standin.hml.corebank.pagol.com.br/api/oauth/token
+  #informações do MP
+  mp-server-client:
+    api:
+      secretKey: 50ea186b-b9f9-33ac-aceb-b18f42ad634b
+      baseUrl: https://api.hml.corebank.pagol.com.br
+      apikey:
+        header-name: Api-Access-Key
+        header-value: ce1b10a3-c408-ee6a-1bf4-b5e7b72fe83e
+  cloud:
+    aws:
+      enabled: true
+      region: us-east-1
+spring:
+  datasource:
+    url: jdbc:mysql://pagol-mp-hml-database-matera.cluster-coksjybpywlq.us-east-1.rds.amazonaws.com:3306/dispute?createDatabaseIfNotExist=true&serverTimezone=UTC&enabledTLSProtocols=TLSv1.2
+    username: admin
+    password: 'k+3PQD8N::Qu8~d5I7$YeQ#_uIhJ'
+    driver-class-name: com.mysql.cj.jdbc.Driver
+application.backoffice.history.refundRequest: 1205
+application.backoffice.history.refundCancelled: 1205
+application.account-monitoring.holdReasonId: 7
+application.account-monitoring.postedSystem: standin
+#Configurar as filas do Standin
+matera:
+  messages:
+    occurrences:
+      exposeEndpoints: false
+    sqs:
+      enabled: true
+    rabbit:
+      enabled: false
+    read:
+      sqs:
+        backOffTime: 1000
+        waitTimeOut: 1
+    queues:
+      - name: ${application.queue.prefix:}${application.queue.infractionReportReceivedQueue:infraction-report-received-queue}
+        description: Infraction Reported Queue where MIP Dispute will post messages
+        identifier-regex:
+        connection: sqs
+        read:
+          listener-bean-id: infractionReportReceivedQueueMessageListener
+          sqs:
+            deletionPolicy: ON_SUCCESS
+          dlq:
+            name: ${application.queue.prefix:}${application.queue.infractionReportReceivedQueueDlq:infraction-report-received-queue-dlq}
+      - name: ${application.queue.prefix:}${application.queue.accountMonitoringWorkQueue:account-monitoring-work-queue}
+        description: Account Monitoring Work Reported Queue where MP-Dispute will post messages
+        identifier-regex:
+        connection: sqs
+        read:
+          listener-bean-id: accountMonitoringQueueMessageListener
+          sqs:
+            deletionPolicy: ON_SUCCESS
+          dlq:
+            name: ${application.queue.prefix:}${application.queue.accountMonitoringWorkQueueDlq:account-monitoring-work-queue-dlq}
+            errorHandlerBeanId: accountMonitoringDlqQueueMessageListener
+      - name: ${application.queue.prefix:}${application.queue.accountReleaseHoldsWorkQueue:account-release-holds-work-queue}
+        description: Release Holds Balance Work Queue where MP-Dispute will post messages
+        identifier-regex:
+        connection: sqs
+        read:
+          listener-bean-id: mpDisAccountReleaseHoldsWorkQueueMessageListener
+          sqs:
+            deletionPolicy: ON_SUCCESS
+          dlq:
+            name: ${application.queue.prefix:}${application.queue.application.queue.accountReleaseHoldsWorkQueueDlq:account-release-holds-work-queue-dlq}
+            errorHandlerBeanId: accountReleaseHoldsWorkDlqQueueMessageListener
+      - name: ${application.queue.prefix:}${application.queue.refundRequestQueue:refund-request-queue}
+        description: Refund Request Queue is where will it be proccess the message from MIP-DIS-REFUND-REQUEST-TOPIC
+        identifier-regex:
+        connection: sqs
+        read:
+          listener-bean-id: mpDisRefundRequestQueueMessageListener
+          sqs:
+            deletionPolicy: ON_SUCCESS
+          dlq:
+            name: ${application.queue.prefix:}${application.queue.refundRequestQueueDlq:refund-request-queue-dlq}
+      - name: ${application.queue.prefix:}${application.queue.callbackTransactionQueue:callback-transaction-queue}
+        description: Callback Reported Queue where MP-Dispute will post messages to PSP
+        identifier-regex:
+        connection: sqs
+      - name: ${application.queue.accountUndoMonitoringQueue:account-undo-monitoring-queue}
+        description: Account undo monitoring queue where MP-MED will post messages
+        connection: sqs
+      - name: ${application.queue.accountUndoReleaseHoldsQueue:account-undo-release-holds-queue}
+        description: Account undo Debit queue where MP-MED will post messages
+        connection: sqs
+      - name: ${application.queue.prefix:}${application.queue.accountMonitoringBlockedQueue:account-monitoring-blocked-queue}
+        description: Monitoring blocking queue where the backoffice will post messages regarding the blocking or unblocking of an account balance
+        identifier-regex:
+        connection: sqs
+        read:
+          listener-bean-id: disAccountBlockReceivedQueueMessageListener
+          sqs:
+            deletionPolicy: ON_SUCCESS
+          dlq:
+            name: ${application.queue.prefix:}${application.queue.accountMonitoringBlockedQueueDlq:account-monitoring-blocked-queue-dlq}
+      - name: ${application.queue.prefix:}${application.queue.refundRequestReceivedQueue:refund-request-received-queue}
+        description: Monitoring queue that will receive messages of refund request
+        identifier-regex:
+        connection: sqs
+        read:
+          listener-bean-id: refundRequestReceivedQueueMessageListener
+          sqs:
+            deletionPolicy: ON_SUCCESS
+          dlq:
+            name: ${application.queue.prefix:}${application.queue.refundRequestReceivedQueueDlq:refund-request-received-queue-dlq}
+      - name: ${application.queue.prefix:}${application.queue.instantPaymentDebitSuccessQueue:instant-payment-debit-success-queue}
+        description: MIP Main Engine Queue that will receive messages of debit success result
+        identifier-regex:
+        connection: sqs
+        read:
+          listener-bean-id: instantPaymentDebitSuccessQueueMessageListener
+          sqs:
+            deletionPolicy: ON_SUCCESS
+          dlq:
+            name: ${application.queue.prefix:}${application.queue.instantPaymentDebitSuccessQueueDlq:instant-payment-debit-success-queue-dlq}
+      - name: ${application.queue.prefix:}${application.queue.instantPaymentDebitRejectQueue:instant-payment-debit-reject-queue}
+        description: MIP Main Engine Queue that will receive messages of debit reject result
+        identifier-regex:
+        connection: sqs
+        read:
+          listener-bean-id: instantPaymentDebitRejectQueueMessageListener
+          sqs:
+            deletionPolicy: ON_SUCCESS
+          dlq:
+            name: ${application.queue.prefix:}${application.queue.instantPaymentDebitRejectQueueDlq:instant-payment-debit-reject-queue-dlq}
+#logs
+logging.config: /home/mp/meiospagamento/logback.xml
+logging.file.name: /home/mp/logs/mp-dispute-service.log
+application.mip-main-engine-client.api.baseUrl: main-engine-backend-48176336.hml.bpp.com.br

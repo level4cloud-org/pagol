@@ -1,0 +1,6 @@
+[profile client-admin]
+sso_start_url = https://d-976718bcc5.awsapps.com/start
+sso_region = us-east-1
+sso_account_id = 148642451802
+sso_role_name = client-admin
+region = us-east-1

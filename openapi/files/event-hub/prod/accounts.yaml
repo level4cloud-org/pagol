@@ -1,0 +1,1073 @@
+openapi: 3.0.0
+info:
+  title: api-event-hub/prod/accounts
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+paths:
+  /account_detached:
+    post:
+      x-amazon-apigateway-request-validator: all
+      summary: Account Detached Event
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/accountDetachedInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "account_detached", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+  /account_associated:
+    post:
+      x-amazon-apigateway-request-validator: all
+      summary: Account Associated Event
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/accountAssociatedInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "account_associated", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+  /account_created:
+    post:
+      x-amazon-apigateway-request-validator: all
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/accountCreatedInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "account_created", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+  /account_updated:
+    post:
+      x-amazon-apigateway-request-validator: all
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/accountUpdatedInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "account_updated", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+  /account_cancelled:
+    post:
+      summary: Cancel an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountCancellationRequest'
+      responses:
+        '200':
+          description: Successful operation
+        '400':
+          description: Invalid request
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"}'
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "account_cancelled", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws        
+  /account_bgc_returned:
+    post:
+      x-amazon-apigateway-request-validator: all
+      summary: account-bgc-returned
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/accountBGCReturnedInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "account_bgc_returned", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+  /account_creation_failed:
+    post:
+      x-amazon-apigateway-request-validator: all
+      summary: account-creation-failed
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/accountCreationFailedInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "account_creation_failed", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+  /onboard_states:
+    post:
+      x-amazon-apigateway-request-validator: all
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/onboardStatesInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "onboard_states", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+components:
+  schemas:
+    AccountCancellationRequest:
+      type: object
+      properties:
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        user_account:
+          $ref: '#/components/schemas/UserAccount'
+    Metadata:
+      type: object
+      properties:
+        date:
+          type: string
+        origin:
+          type: string
+        device_id:
+          type: string
+    UserAccount:
+      type: object
+      properties:
+        name:
+          type: string
+        cpf:
+          type: string
+        email:
+          type: string
+        birth_date:
+          type: string
+        id:
+          type: string  
+    accountDetachedInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+            tax_identifier:
+              type: string
+            device_id:
+              type: string
+        association:
+          type: object
+          properties:
+            id:
+              type: string
+            partner:
+              type: object
+              properties:
+                id:
+                  type: string
+                type:
+                  type: string
+            created_at:
+              type: string
+            reason:
+              type: string
+      required:
+        - metadata
+        - account
+        - association
+    accountAssociatedInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+            tax_identifier:
+              type: string
+            device_id:
+              type: string
+        association:
+          type: object
+          properties:
+            id:
+              type: string
+            status:
+              type: integer
+            partner:
+              type: object
+              properties:
+                id:
+                  type: string
+                type:
+                  type: string
+            created_at:
+              type: string
+      required:
+        - metadata
+        - account
+        - association
+    accountCreatedInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        user_account:
+          type: object
+          properties:
+            account_id:
+              type: string
+            plan_id:
+              type: string
+            cpf:
+              type: string
+            person_type:
+              type: string
+            name:
+              type: string
+            corporate_name:
+              type: string
+            email:
+              type: string
+            birth_date:
+              type: string
+            mother_name:
+              type: string
+            updated_at:
+              type: string
+            created_at:
+              type: string
+            status:
+              type: string
+            payment_account:
+              type: object
+              properties:
+                id:
+                  type: string
+                core_bank_id:
+                  type: string
+                status:
+                  type: string
+                agency_number:
+                  type: string
+                bank_account_number:
+                  type: string
+                bank_account_digit:
+                  type: string
+                bank_code:
+                  type: string
+              required:
+                - core_bank_id
+            home_address:
+              type: object
+              properties:
+                number:
+                  type: number
+                street:
+                  type: string
+                complement:
+                  type: string
+                neighborhood:
+                  type: string
+                zip_code:
+                  type: string
+                city:
+                  type: string
+                federative_unit:
+                  type: string
+            corporate_address:
+              type: object
+              properties:
+                number:
+                  type: number
+                street:
+                  type: string
+                complement:
+                  type: string
+                neighborhood:
+                  type: string
+                zip_code:
+                  type: string
+                city:
+                  type: string
+                federative_unit:
+                  type: string
+                country_code:
+                  type: string
+            home_contact:
+              type: object
+              properties:
+                country_code:
+                  type: string
+                ddd:
+                  type: string
+                phone:
+                  type: string
+                branch_line:
+                  type: string
+            corporate_contact:
+              type: object
+              properties:
+                country_code:
+                  type: string
+                ddd:
+                  type: string
+                phone:
+                  type: string
+                branch_line:
+                  type: string
+            personal_contact:
+              type: object
+              properties:
+                ddd:
+                  type: string
+                phone:
+                  type: string
+            limits:
+              type: array
+              items:
+                type: object
+                properties:
+                  key:
+                    type: string
+                  value:
+                    type: string
+                  type:
+                    type: string
+            pix_keys:
+              type: array
+              items:
+                type: object
+                properties:
+                  key_value:
+                    type: string
+                  key_type:
+                    type: string
+                  created_at:
+                    type: string
+          required:
+            - account_id
+            - plan_id
+            - cpf
+            - name
+            - email
+            - birth_date
+            - payment_account
+      required:
+        - metadata
+        - user_account
+    accountUpdatedInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          required:
+            - date
+            - device_id
+            - origin
+          properties:
+            date:
+              type: string
+            device_id:
+              type: string
+            origin:
+              type: string
+        user_account:
+          type: object
+          required:
+            - cpf
+          properties:
+            name:
+              type: string
+            cpf:
+              type: string
+            email:
+              type: string
+            birth_date:
+              type: string
+            account_id:
+              type: string
+            payment_account:
+              type: object
+              required:
+                - cpf
+              properties:
+                id:
+                  type: string
+                core_bank_id:
+                  type: string
+                agency_number:
+                  type: string
+                bank_code:
+                  type: string
+                bank_account_number:
+                  type: string
+                bank_account_digit:
+                  type: string
+    accountBGCReturnedInput:
+      type: object
+      properties:
+        user_account:
+          type: object
+          properties:
+            id:
+              type: string
+            birth_date:
+              type: string
+            account_id:
+              type: string
+            updated_at:
+              type: string
+            tax_identifier:
+              type: string
+            cpf:
+              type: string
+            plan_id:
+              type: string
+            personal_contact:
+              type: object
+              properties:
+                ddd:
+                  type: string
+                branch_line:
+                  type: string
+                phone:
+                  type: string
+                country_code:
+                  type: string
+            email:
+              type: string
+            name:
+              type: string
+            status:
+              type: string
+            created_at:
+              type: string
+            home_address:
+              type: object
+              properties:
+                city:
+                  type: string
+                complement:
+                  type: string
+                country_code:
+                  type: string
+                street:
+                  type: string
+                neighborhood:
+                  type: string
+                number:
+                  type: integer
+                federative_unit:
+                  type: string
+                zip_code:
+                  type: string
+            mother_name:
+              type: string
+            person_type:
+              type: string
+            payment_account:
+              type: object
+              properties:
+                id:
+                  type: string
+                core_bank_id:
+                  type: string
+                status:
+                  type: string
+                agency_number:
+                  type: string
+                bank_account_digit:
+                  type: string
+                bank_account_number:
+                  type: string
+                bank_code:
+                  type: string
+            bgc_return:
+              type: object
+              properties:
+                status:
+                  type: string
+                created_at:
+                  type: string
+                report_id:
+                  type: string
+                return_message:
+                  type: string
+                report_status:
+                  type: string
+                updated_by:
+                  type: string
+          required:
+            - id
+            - cpf
+            - name
+            - email
+            - birth_date
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            device_id:
+              type: string
+            origin:
+              type: string
+          required:
+            - date
+            - device_id
+            - origin
+      required:
+        - user_account
+        - metadata
+    accountCreationFailedInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+            cpf:
+              type: string
+            person_type:
+              type: string
+            tax_identifier:
+              type: string
+            name:
+              type: string
+            corporate_name:
+              type: string
+            email:
+              type: string
+            birth_date:
+              type: string
+            mother_name:
+              type: string
+            updated_at:
+              type: string
+            created_at:
+              type: string
+            status:
+              type: string
+            payment_account:
+              type: object
+              properties:
+                id:
+                  type: string
+                core_bank_id:
+                  type: string
+                status:
+                  type: string
+                agency_number:
+                  type: string
+                bank_account_number:
+                  type: string
+                bank_account_digit:
+                  type: string
+                bank_code:
+                  type: string
+            home_address:
+              type: object
+              properties:
+                number:
+                  type: number
+                street:
+                  type: string
+                complement:
+                  type: string
+                neighborhood:
+                  type: string
+                zip_code:
+                  type: string
+                city:
+                  type: string
+                federative_unit:
+                  type: string
+            corporate_address:
+              type: object
+              properties:
+                number:
+                  type: number
+                street:
+                  type: string
+                complement:
+                  type: string
+                neighborhood:
+                  type: string
+                zip_code:
+                  type: string
+                city:
+                  type: string
+                federative_unit:
+                  type: string
+                country_code:
+                  type: string
+            home_contact:
+              type: object
+              properties:
+                country_code:
+                  type: string
+                ddd:
+                  type: string
+                phone:
+                  type: string
+                branch_line:
+                  type: string
+            corporate_contact:
+              type: object
+              properties:
+                country_code:
+                  type: string
+                ddd:
+                  type: string
+                phone:
+                  type: string
+                branch_line:
+                  type: string
+            personal_contact:
+              type: object
+              properties:
+                ddd:
+                  type: string
+                phone:
+                  type: string
+            limits:
+              type: array
+              items:
+                type: object
+                properties:
+                  key:
+                    type: string
+                  value:
+                    type: string
+                  type:
+                    type: string
+            pix_keys:
+              type: array
+              items:
+                type: object
+                properties:
+                  key_value:
+                    type: string
+                  key_type:
+                    type: string
+                  created_at:
+                    type: string
+            account_creation_corebank:
+              type: object
+              properties:
+                payment_account_id:
+                  type: string
+                status:
+                  type: string
+                core_bank_id:
+                  type: string
+                created_at:
+                  type: string
+          required:
+            - id
+            - cpf
+            - name
+            - email
+            - birth_date
+      required:
+        - metadata
+        - account
+    onboardStatesInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        user_account:
+          type: object
+          properties:
+            account_id:
+              type: string
+            name:
+              type: string
+            email:
+              type: string
+            birth_date:
+              type: string
+            plan_id:
+              type: string
+            person_type:
+              type: string
+            tax_identifier:
+              type: string
+            corporate_name:
+              type: string
+            mother_name:
+              type: string
+            updated_at:
+              type: string
+            created_at:
+              type: string
+            status:
+              type: string
+            payment_account:
+              type: object
+              properties:
+                id:
+                  type: string
+                core_bank_id:
+                  type: string
+                status:
+                  type: string
+                agency_number:
+                  type: string
+                bank_account_number:
+                  type: string
+                bank_account_digit:
+                  type: string
+                bank_code:
+                  type: string
+              required:
+                - id
+                - core_bank_id
+                - status
+                - agency_number
+                - bank_account_number
+                - bank_account_digit
+                - bank_code
+            home_address:
+              type: object
+              properties:
+                country_code:
+                  type: string
+                federative_unit:
+                  type: string
+                city:
+                  type: string
+                neighborhood:
+                  type: string
+                street:
+                  type: string
+                number:
+                  type: string
+                complement:
+                  type: string
+                zip_code:
+                  type: string
+              required:
+                - country_code
+                - federative_unit
+                - city
+                - neighborhood
+                - street
+                - number
+                - complement
+                - zip_code
+            corporate_address:
+              type: object
+              properties:
+                country_code:
+                  type: string
+                federative_unit:
+                  type: string
+                city:
+                  type: string
+                neighborhood:
+                  type: string
+                street:
+                  type: string
+                number:
+                  type: string
+                complement:
+                  type: string
+                zip_code:
+                  type: string
+              required:
+                - country_code
+                - federative_unit
+                - city
+                - neighborhood
+                - street
+                - number
+                - complement
+                - zip_code
+            home_contact:
+              type: object
+              properties:
+                country_code:
+                  type: string
+                ddd:
+                  type: string
+                phone:
+                  type: string
+                branch_line:
+                  type: string
+              required:
+                - country_code
+                - ddd
+                - phone
+                - branch_line
+            corporate_contact:
+              type: object
+              properties:
+                country_code:
+                  type: string
+                ddd:
+                  type: string
+                phone:
+                  type: string
+                branch_line:
+                  type: string
+              required:
+                - country_code
+                - ddd
+                - phone
+                - branch_line
+            personal_contact:
+              type: object
+              properties:
+                country_code:
+                  type: string
+                ddd:
+                  type: string
+                phone:
+                  type: string
+                branch_line:
+                  type: string
+              required:
+                - country_code
+                - ddd
+                - phone
+                - branch_line
+            limits:
+              type: object
+              properties:
+                key:
+                  type: string
+                value:
+                  type: string
+                type:
+                  type: string
+              required:
+                - key
+                - value
+                - type
+            pix_keys:
+              type: object
+              properties:
+                key_value:
+                  type: string
+                key_type:
+                  type: string
+                created_at:
+                  type: string
+              required:
+                - key_value
+                - key_type
+                - created_at
+          required:
+            - account_id
+            - name
+            - email
+            - birth_date
+            - person_type
+            - tax_identifier
+      required:
+        - metadata
+        - user_account

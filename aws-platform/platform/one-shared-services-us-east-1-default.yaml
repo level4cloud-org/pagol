@@ -1,0 +1,1973 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  shared-services-us-east-1-default:
+    aws_region: us-east-1
+    aws_account_id: "839318532592"
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: shared-services
+    account_alias: false # Create account alias using account_name as value
+    environment_name: default
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    eks_clusters:
+      - monitoring
+      - shared-services
+    domain:
+      enabled: true
+      zones:
+        - route53_domain: shared.pagol.com.br
+          private: false
+    network:
+      enabled: true
+      name: shared-services
+      is_service_acccount: true
+      vpc_cidr: 10.27.0.0/16
+      vpc_newbits: 5 # size of subnets:  16 + 4 = /20
+      multi_nat: true
+      transit_subnet: false
+      create_nat: true
+      vpc_endpoints:
+        - execute-api
+    transit-gateway:
+      enabled: true
+      create_tgw: true
+      share_tgw:
+        share: true
+        ram_principals: [ou-56wi-8gudu9w1]
+      vpc_attachments:
+        default_route_table_association: false
+        default_route_table_propagation: false
+      vpn_attachments:
+        - name: hml-2rpnet
+          customer_gateway_ip: 20.246.21.22
+        - name: prd-2rpnet
+          customer_gateway_ip: 52.167.231.41
+        # - name: prd-services
+        #   customer_gateway_ip: 200.186.56.101
+        - name: qradar
+          customer_gateway_ip: 138.59.52.250
+        - name: exsen  #funcao-prod
+          customer_gateway_ip: 187.120.1.70
+        - name: exsen-test-sophos
+          customer_gateway_ip: 177.126.2.190
+        - name: azure-pagol
+          customer_gateway_ip: 172.190.98.236
+      nacls: # Adiciona regras no NACL para permitir o tráfego entre as VPCs do transit
+             ## Atenção: para as redes de contas da pagol, adicionar duas regras, sendo uma para protocolo tcp e outra somando +500 na regra para o protocolo udp.
+             ## Para as demais redes, como VPN, é necessário apenas criar a regra do TCP.
+        private:
+          - name: apps-nonprod
+            cidr_block: 10.50.0.0/16
+            rule_number: 5000
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: funcao-nonprod
+            cidr_block: 10.49.0.0/16
+            rule_number: 5001
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: bankeiro-nonprod
+            cidr_block: 10.47.0.0/16
+            rule_number: 5002
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: matera-nonprod
+            cidr_block: 10.48.0.0/16
+            rule_number: 5003
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: matera-prod
+            cidr_block: 10.148.0.0/16
+            rule_number: 5004
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: 2rpnet-nonprod
+            cidr_block: 172.19.1.0/24
+            rule_number: 5005
+            protocol: tcp
+          - name: funcao-prod
+            cidr_block: 10.149.0.0/16
+            rule_number: 5006
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: bankeiro-prod
+            cidr_block: 10.147.0.0/16
+            rule_number: 5007
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: apps-prod
+            cidr_block: 10.150.0.0/16
+            rule_number: 5008
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: 2rpnet-prod
+            cidr_block: 172.21.0.0/24
+            rule_number: 5010
+            protocol: tcp
+          - name: vpn-qradar
+            cidr_block: 10.66.100.15/32
+            rule_number: 5012
+            protocol: tcp
+          # - name: apps-dev
+          #   cidr_block: 10.250.0.0/16
+          #   rule_number: 5013
+          #   protocol: -1
+          #   from_port: 0
+          #   to_port: 0
+          # - name: bankeiro-dev
+          #   cidr_block: 10.247.0.0/16
+          #   rule_number: 5014
+          #   protocol: -1
+          #   from_port: 0
+          #   to_port: 0 
+          - name: vpn-exsen
+            cidr_block: 192.168.10.0/24
+            rule_number: 5015
+            protocol: tcp
+          - name: vpn-exsen-sophos
+            cidr_block: 192.168.40.0/24
+            rule_number: 5016
+            protocol: tcp
+          - name: azure-pagol
+            cidr_block: 10.152.0.0/16
+            rule_number: 5018 # A 5017 já existia
+            protocol: -1
+          - name: azure-pagol
+            cidr_block: 10.151.0.0/16
+            rule_number: 5019
+            protocol: -1
+          - name: accounts-dev
+            cidr_block: 10.240.0.0/12 # 10.240.0.1 - 10.255.255.254
+            rule_number: 5020
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: antecipacao-nonprod
+            cidr_block: 10.46.0.0/16
+            rule_number: 5021
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          - name: antecipacao-prod
+            cidr_block: 10.146.0.0/16
+            rule_number: 5022
+            protocol: -1
+            from_port: 0
+            to_port: 0
+          # - name: sistemas-pagamento-dev
+          #   cidr_block: 10.245.0.0/16
+          #   rule_number: 5023
+          #   protocol: -1
+          #   from_port: 0
+          #   to_port: 0  
+        secure: []
+      routes: # Adiciona as rotas para que seja possível se comunicar com as demais VPCs do transit
+        public:
+          - name: bankeiro-dev
+            destination_cidr_block: 10.247.0.0/16
+          - name: bankeiro-nonprod
+            destination_cidr_block: 10.47.0.0/16
+          - name: bankeiro-prod
+            destination_cidr_block: 10.147.0.0/16
+          - name: matera-nonprod
+            destination_cidr_block: 10.48.0.0/16
+          - name: matera-prod
+            destination_cidr_block: 10.148.0.0/16
+          - name: funcao-nonprod
+            destination_cidr_block: 10.49.0.0/16
+          - name: funcao-prod
+            destination_cidr_block: 10.149.0.0/16
+          - name: apps-dev
+            destination_cidr_block: 10.250.0.0/16
+          - name: apps-nonprod
+            destination_cidr_block: 10.50.0.0/16
+          - name: apps-prod
+            destination_cidr_block: 10.150.0.0/16 
+          - name: credito-nonprod
+            destination_cidr_block: 10.17.0.0/16  
+          - name: accounts-dev
+            destination_cidr_block: 10.246.0.0/16
+          - name: antecipacao-nonprod
+            destination_cidr_block: 10.46.0.0/16
+          - name: antecipacao-prod
+            destination_cidr_block: 10.146.0.0/16
+          - name: sistema-pagamentos-dev
+            destination_cidr_block: 10.245.0.0/16
+          - name: sistema-pagamentos-nonprod
+            destination_cidr_block: 10.145.0.0/16
+          - name: sistema-pagamentos-prod
+            destination_cidr_block: 10.45.0.0/16
+        private:
+          - name: bankeiro-dev
+            destination_cidr_block: 10.247.0.0/16
+          - name: bankeiro-nonprod
+            destination_cidr_block: 10.47.0.0/16
+          - name: bankeiro-prod
+            destination_cidr_block: 10.147.0.0/16  
+          - name: matera-nonprod
+            destination_cidr_block: 10.48.0.0/16
+          - name: matera-prod
+            destination_cidr_block: 10.148.0.0/16
+          - name: funcao-nonprod
+            destination_cidr_block: 10.49.0.0/16
+          - name: funcao-prod
+            destination_cidr_block: 10.149.0.0/16
+          - name: apps-dev
+            destination_cidr_block: 10.250.0.0/16
+          - name: apps-nonprod
+            destination_cidr_block: 10.50.0.0/16
+          - name: apps-prod
+            destination_cidr_block: 10.150.0.0/16
+          - name: credito-nonprod
+            destination_cidr_block: 10.17.0.0/16
+          - name: 2rpnet-nonprod
+            destination_cidr_block: 172.19.1.0/24
+          - name: vpn-services-nonprod
+            destination_cidr_block: 10.190.0.44/30
+          - name: 2rpnet-prod
+            destination_cidr_block: 172.21.0.0/24
+          - name: vpn-qradar
+            destination_cidr_block: 10.66.100.15/32
+          - name: vpn-exsen
+            destination_cidr_block: 192.168.10.0/24
+          - name: vpn-exsen-sophos
+            destination_cidr_block: 192.168.40.0/24
+          - name: azure-pagol
+            destination_cidr_block: 10.151.0.0/16
+          - name: azure-pagol
+            destination_cidr_block: 10.152.0.0/16
+          - name: accounts-dev
+            destination_cidr_block: 10.246.0.0/16
+          - name: antecipacao-nonprod
+            destination_cidr_block: 10.46.0.0/16
+          - name: antecipacao-prod
+            destination_cidr_block: 10.146.0.0/16
+          - name: sistema-pagamentos-dev
+            destination_cidr_block: 10.245.0.0/16
+          - name: sistema-pagamentos-nonprod
+            destination_cidr_block: 10.145.0.0/16
+          - name: sistema-pagamentos-prod
+            destination_cidr_block: 10.45.0.0/16
+    mblabs:
+      enabled: true
+      repository_name: devops-homolog
+      production_repository_name: devops-production #TRANSFORMAR A CRIAÇÃO DE REPOSITORIOS EM FOR
+      development_repository_name: devops-development
+      builds: 
+        - name: bankeiro-app-build
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/conta_backend_node.git
+          source_version: main
+          ecr_name: bankeiro-app
+          buildspec_file: buildspec-version.app.yml
+          xray: false
+          #TO-DO CONFIGURAR VARIÁVEL PARA CONTROLAR A CRIAÇÃO DE DEPLOYMENTS // ATUALMENTE TODOS SERÃO CRIAIDOS
+          #development: enabled
+          #production: enabled
+        - name: bankeiro-job-build
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/conta_backend_node.git
+          source_version: main
+          ecr_name: bankeiro-job
+          buildspec_file: buildspec-version.job.yml
+          worker: true
+          xray: false
+        - name: bankeiro-backoffice-build
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/conta_backend_node.git
+          source_version: main
+          ecr_name: bankeiro-backoffice
+          buildspec_file: buildspec-version.backoffice.yml
+          xray: false
+        - name: loyalty-app-build
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/loyalty_backend_node.git
+          source_version: main
+          ecr_name: loyalty-app
+          buildspec_file: buildspec-version.app.yml
+          xray: false
+        - name: loyalty-backoffice-build
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/loyalty_backend_node.git
+          source_version: main
+          ecr_name: loyalty-backoffice
+          buildspec_file: buildspec-version.backoffice.yml
+          xray: false
+        - name: loyalty-motor-build
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/loyalty_backend_node.git
+          source_version: main
+          ecr_name: loyalty-motor
+          buildspec_file: buildspec-version.job.yml
+          xray: false
+        - name: loyalty-miles-yield-api-build
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/loyalty_yield-orchestrator-bk_node.git
+          source_version: main
+          ecr_name: loyalty-miles-yield-api
+          buildspec_file: buildspec.yml
+          environment_variables:
+            - name: IMAGE_REPO_NAME	
+              value: loyalty-miles-yield-api
+              type: PLAINTEXT
+        - name: loan-bff-build
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/loan_backend_node.git
+          source_version: main
+          ecr_name: loan-bff
+          buildspec_file: buildspec-version.yml
+          image_build: "public.ecr.aws/dnxbrasil/oni:2.5.4"
+          image_pull_credentials_type_prod: SERVICE_ROLE
+          image_pull_credentials_type: CODEBUILD
+        - name: loan-dc-build
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/loan_decouping-bk_node.git
+          source_version: main
+          ecr_name: loan-dc
+          buildspec_file: buildspec-version.yml
+          image_build_prod: "public.ecr.aws/dnxbrasil/oni:2.5.4"
+          image_build_dev: "public.ecr.aws/dnxbrasil/oni:2.5.4"
+          image_pull_credentials_type_prod: CODEBUILD
+          image_pull_credentials_type_dev: CODEBUILD
+        - name: miles-money-converter-build
+          git: BITBUCKET
+          location: https://arquitetura@bitbucket.org/pagolbank/miles-money-converter.git
+          source_version: main
+          ecr_name: miles-money-converter
+          buildspec_file: buildspec.yml
+          image_pull_credentials_type_prod: CODEBUILD
+          image_pull_credentials_type: CODEBUILD
+          image_build_prod: "public.ecr.aws/dnxbrasil/oni:2.5.4"
+          image_build: "public.ecr.aws/dnxbrasil/oni:2.5.4"
+          worker: false
+          xray: false
+          image_environment: aws/codebuild/amazonlinux2-x86_64-standard:4.0          
+      static_builds:
+        - name: site-backoffice-dev
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/backoffice_react.git
+          source_version: develop
+          ecr_name: site-backoffice-dev
+          production: false
+          buildspec_file: buildspec-nginx.yml
+          image_pull_credentials_type_build: CODEBUILD
+          image_pull_credentials_type_deploy: SERVICE_ROLE
+          node_env: development
+          image_environment: aws/codebuild/amazonlinux2-x86_64-standard:4.0
+          build_image: "public.ecr.aws/dnxbrasil/oni:3.1.2"
+          environment:
+            - name: "WL_ENV"
+              value: "gol-dev"
+              type: PLAINTEXT
+        - name: site-backoffice-homolog
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/backoffice_react.git
+          source_version: develop
+          ecr_name: site-backoffice-hml
+          production: false
+          buildspec_file: buildspec-nginx.yml
+          node_env: homolog
+          image_environment: aws/codebuild/amazonlinux2-x86_64-standard:4.0
+          environment:
+            - name: "WL_ENV"
+              value: "gol"
+              type: PLAINTEXT
+        - name: site-backoffice-prod
+          git: BITBUCKET
+          location: https://cicd-esteira-devops@bitbucket.org/pagolbank/backoffice_react.git
+          source_version: main
+          ecr_name: site-backoffice-prod
+          image_environment: aws/codebuild/amazonlinux2-x86_64-standard:4.0
+          buildspec_file: buildspec-nginx.yml
+          node_env: production
+          production: true
+          image_pull_credentials_type_build: CODEBUILD
+          image_pull_credentials_type_deploy: SERVICE_ROLE
+          build_image: "public.ecr.aws/dnxbrasil/oni:3.1.2"
+          environment:
+            - name: "WL_ENV"
+              value: "gol-prod"
+              type: PLAINTEXT
+        # - name: bankeiro-mobile-app
+        #   git: BITBUCKET
+        #   location: https://cicd-esteira-devops@bitbucket.org/pagolbank/app_rn.git
+        #   source_version: refs/heads/master
+        #   ecr_name: app
+        #   buildspec_file: buildspec-version.yml
+        #   environment_variables:
+        #     - name: S3_AWS_ACCESS_KEY_ID	
+        #       value: arn:aws:ssm:us-east-1:839318532592:parameter/S3_AWS_ACCESS_KEY_ID	
+        #       type:	PARAMETER_STORE
+        #     - name: S3_AWS_ACCESS_SECRET_KEY
+        #       value: arn:aws:ssm:us-east-1:839318532592:parameter/S3_AWS_ACCESS_SECRET_KEY
+        #       type:	PARAMETER_STORE
+        #     - name: PASSWORD 
+        #       value: arn:aws:ssm:us-east-1:839318532592:parameter/PASSWORD
+        #       type: PARAMETER_STORE	
+        #     - name: KEY_PASSWORD	
+        #       value: arn:aws:ssm:us-east-1:839318532592:parameter/KEY_PASSWORD
+        #       type: PARAMETER_STORE
+        #     - name: ALIAS
+        #       value:	pagol
+        #       type: PLAINTEXT
+      #Para evitar flood de variáveis no oni, criei esse campo de variáveis comuns para deploy.
+      #As variáveis inidividuais são re-aproveitadas dos campos acima (builds:)
+      #Para adicionar novos ambientes, podemos copiar o bloco development e basear-se nele.
+      deploy:
+        development:
+          git: CODECOMMIT
+          location: https://git-codecommit.us-east-1.amazonaws.com/v1/repos/devops-development
+          source_version: main
+          node_env: development
+          buildspec_file: buildspec.yml
+        homolog:
+          git: CODECOMMIT
+          location: https://git-codecommit.us-east-1.amazonaws.com/v1/repos/devops-homolog
+          source_version: main
+          node_env: homolog
+          buildspec_file: buildspec.yml
+        production:
+          git: CODECOMMIT
+          location: https://git-codecommit.us-east-1.amazonaws.com/v1/repos/devops-production
+          source_version: master
+          node_env: production
+          buildspec_file: buildspec.yml
+    vpn:
+      enabled: false # requires network.enabled
+    vpn_client:
+      dns_servers: ["10.27.44.29", "10.27.45.207"]
+      enabled: false
+      authorize_all_groups: false
+      vpn_port: 1194
+      session_timeout_hours: 8
+      self_service_portal: disabled
+      connection_log_options:
+        enabled: true
+        cloudwatch_log_group: "aws-vpn-client"
+      allowed_groups:
+        - name: AWS_FULL_ACCESS-apps-nonprod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 10.50.0.0/16
+        - name: AWS_FULL_ACCESS-funcao-nonprod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 10.49.0.0/16
+        - name: AWS_FULL_ACCESS-matera-nonprod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 10.48.0.0/16
+        - name: AWS_FULL_ACCESS-bankeiro-nonprod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 10.47.0.0/16
+        - name: AWS_FULL_ACCESS-shared
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 10.27.0.0/16
+        - name: AWS_FULL_ACCESS-matera-prod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 10.148.0.0/16
+        - name: AWS_VPN_MATERA_PROD-matera-prod
+          group: a4f88448-d0a1-709b-f048-af9f57760e62
+          range: 10.148.0.0/16
+        - name: AWS_VPN_BANKEIRO_HML-bankeiro-nonprod
+          group: 9067458e83-a2444f85-728a-4a00-b1d0-5000b9389336
+          range: 10.47.0.0/16
+        - name: AWS_VPN_BANKEIRO_HML-matera-nonprod
+          group: 9067458e83-a2444f85-728a-4a00-b1d0-5000b9389336
+          range: 10.48.0.0/16
+        # - name: AWS_VPN_BANKEIRO_HML-shared
+        #   group: 9067458e83-a2444f85-728a-4a00-b1d0-5000b9389336
+        #   range: 10.27.0.0/16
+        - name: AWS_VPN_MATERA_HML-matera-nonprod
+          group: 9067458e83-556e9516-e602-4f32-9495-a13cf04b1ca7
+          range: 10.48.0.0/16
+        - name: AWS_VPN_FUNCAO_HML_BASIC-funcao-nonprod
+          group: 9067458e83-5425fae5-2ebe-4756-a081-98f462afa076
+          range: 10.49.0.0/16
+        - name: AWS_VPN_BANKEIRO_HML-apps-nonprod
+          group: 9067458e83-a2444f85-728a-4a00-b1d0-5000b9389336
+          range: 10.50.0.0/16
+        # - name: AWS_VPN_CREDITO_HML-apps-nonprod
+        #   group: 9067458e83-a2444f85-728a-4a00-b1d0-5000b9389336
+        #   range: 10.17.0.0/16
+        - name: AWS_VPN_LOYALTY_HML-apps-nonprod
+          group: 9067458e83-9ef96729-03e2-4413-b127-5f489fa138a9
+          range: 10.50.0.0/16
+        - name: AWS_VPN_LOYALTY_HML-bankeiro-nonprod
+          group: 9067458e83-9ef96729-03e2-4413-b127-5f489fa138a9
+          range: 10.47.0.0/16
+        - name: AWS_VPN_LOYALTY_HML-matera-nonprod
+          group: 9067458e83-9ef96729-03e2-4413-b127-5f489fa138a9
+          range: 10.48.0.0/16
+        - name: AWS_VPN_LOYALTY_HML-shared
+          group: 9067458e83-9ef96729-03e2-4413-b127-5f489fa138a9
+          range: 10.27.0.0/16
+        - name: AWS_VPN_SHARED_AD-shared-ad1
+          group: 54e8c4f8-90a1-7076-bfeb-c6356e2b292a
+          range: 10.27.47.53/32
+        - name: AWS_VPN_SHARED_AD-shared-ad2
+          group: 54e8c4f8-90a1-7076-bfeb-c6356e2b292a
+          range: 10.27.47.203/32
+        - name: AWS_VPN_SHARED_AD-shared-adfs1
+          group: 54e8c4f8-90a1-7076-bfeb-c6356e2b292a
+          range: 10.27.42.117/32
+        - name: AWS_VPN_SHARED_AXWAY-shared-cft
+          group: 24d8f448-8001-70fb-d4b6-3ae5d9deec5f
+          range: 10.27.42.35/32
+        - name: AWS_VPN_NEXUS_HML-shared
+          group: 7498c4d8-4071-70a4-db0a-1a95168912a5
+          range: 10.27.0.0/16
+        - name: AWS_VPN_MATERA_HML-2rpnet-nonprod
+          group: 9067458e83-556e9516-e602-4f32-9495-a13cf04b1ca7
+          range: 172.19.1.0/24
+        - name: AWS_FULL_ACCESS-2rpnet-nonprod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 172.19.1.0/24
+        - name: AWS_VPN_MATERA_HML-2rpnet-portal-nonprod
+          group: 9067458e83-556e9516-e602-4f32-9495-a13cf04b1ca7
+          range: 20.49.97.13/32
+        - name: AWS_FULL_ACCESS-2rpnet-portal-nonprod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 20.49.97.13/32
+        - name: AWS_VPN_MATERA_HML-2rpnet-api-nonprod
+          group: 9067458e83-556e9516-e602-4f32-9495-a13cf04b1ca7
+          range: 20.22.41.29/32
+        - name: AWS_FULL_ACCESS-2rpnet-api-nonprod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 20.22.41.29/32
+        - name: AWS_VPN_BANKEIRO_HML-2rpnet-api-nonprod
+          group: 9067458e83-a2444f85-728a-4a00-b1d0-5000b9389336
+          range: 20.22.41.29/32
+        - name: AWS_VPN_BANKEIRO_HML-2rpnet-portal-nonprod
+          group: 9067458e83-a2444f85-728a-4a00-b1d0-5000b9389336
+          range: 20.49.97.13/32
+        - name: AWS_VPN_SHARED_QA-shared-teste-carga
+          group: 44f86458-e081-7062-efa9-887ca2dd7057
+          range: 10.27.44.126/32
+        - name: AWS_FULL_ACCESS-funcao-prod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 10.149.0.0/16
+        - name: AWS_FULL_ACCESS-bankeiro-prod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 10.147.0.0/16
+        - name: AWS_FULL_ACCESS-apps-prod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 10.150.0.0/16
+        - name: AWS_VPN_BANKEIRO_PROD-bankeiro-prod
+          group: 74884428-9021-7066-eda3-7257b7a7ced2
+          range: 10.147.0.0/16
+        - name: AWS_VPN_BACEN_PROD-shared-rtm
+          group: 24e83478-b0e1-7073-0735-d4049793ead3
+          range: 10.27.44.127/32
+        - name: AWS_VPN_2RP_PROD-2rpnet-prod
+          group: 34a84498-d091-7081-358f-4224333c3ba3
+          range: 172.21.0.0/24
+        - name: AWS_FULL_ACCESS-2rpnet-prod
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 172.21.0.0/24
+        - name: AWS_VPN_BANKEIRO_PROD-matera-prod
+          group: 74884428-9021-7066-eda3-7257b7a7ced2
+          range: 10.148.0.0/16
+        - name: AWS_VPN_BANKEIRO_PROD-apps-prod
+          group: 74884428-9021-7066-eda3-7257b7a7ced2
+          range: 10.150.0.0/16
+        - name: AWS_VPN_FENIX-shared-fenix
+          group: 1448d4e8-b0e1-70dc-985e-3e73e6427f34
+          range: 10.27.47.16/32
+        - name: AWS_VPN_FENIX-shared-fenix2
+          group: 1448d4e8-b0e1-70dc-985e-3e73e6427f34
+          range: 10.27.40.124/32
+        - name: AWS_VPN_FUNCAO_PRD_BASIC-funcao-prod
+          group: 64e8e4f8-80d1-7012-18a6-1e9e93e7a917
+          range: 10.149.0.0/16
+        - name: AWS_VPN_SHARED_AXWAY-shared-cft-prod
+          group: 24d8f448-8001-70fb-d4b6-3ae5d9deec5f
+          range: 10.27.42.222/32  
+        - name: AWS_FULL_ACCESS-apps-dev
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 10.250.0.0/16
+        - name: AWS_FULL_ACCESS-bankeiro-dev
+          group: 3408b488-40a1-70bb-4bdc-390144b5faac
+          range: 10.247.0.0/16
+        - name: AWS_VPN_POWERBI
+          group: 44681478-60c1-7082-8c73-7e92b61b19d6
+          range: 10.27.42.117/32
+        - name: AWS_VPN_LOYALTY_DEV-apps-dev
+          group: 8428e478-90c1-70c0-92c7-9c14f1734206
+          range: 10.250.0.0/16
+        - name: AWS_VPN_BANKEIRO_DEV-bankeiro-dev
+          group: b438c4d8-a0a1-70a4-b523-df316973fa3e
+          range: 10.247.0.0/16
+        - name: AWS_VPN_SHARED_MINIO-minio-shared
+          group: 7468c4b8-3061-70b7-9f30-9071af03c7d5
+          range: 10.27.57.17/32
+        - name: AWS_VPN_BANKEIRO_PROD-shared-adfs
+          group: 74884428-9021-7066-eda3-7257b7a7ced2
+          range: 10.27.0.0/16
+        - name: AWS_VPN_BANKEIRO_HML-shared-adfs
+          group: 9067458e83-a2444f85-728a-4a00-b1d0-5000b9389336
+          range: 10.27.0.0/16
+        - name: AWS_VPN_BANKEIRO_DEV-shared-adfs
+          group: b438c4d8-a0a1-70a4-b523-df316973fa3e
+          range: 10.27.0.0/16
+      routes: []
+    eks:
+      enabled: true
+      launch_template:
+        name: default
+        volume_size: 40
+        volume_type: gp3
+        delete_on_termination: true
+      name: monitoring
+      version: "1.28"
+      az1:
+          name: monitoring1
+          desired_capacity: 1
+          max_capacity: 2
+          min_capacity: 1
+          instance_types: ["t3.xlarge", "t3a.xlarge", "m5.xlarge"]
+          capacity_type: "SPOT"
+      az2:
+          name: monitoring2
+          desired_capacity: 1
+          max_capacity: 2
+          min_capacity: 1
+          instance_types: ["t3.xlarge", "t3a.xlarge", "m5.xlarge"]
+          capacity_type: "SPOT"
+      az3:
+          name: monitoring3
+          desired_capacity: 2
+          max_capacity: 2
+          min_capacity: 2
+          instance_types: ["t3.xlarge", "t3a.xlarge", "m5.xlarge"]
+          capacity_type: "SPOT"
+      map_roles:
+        - rolearn: "arn:aws:iam::839318532592:role/InfraDeployAccess"
+          username: "Administrator"
+          groups:
+            - system:masters
+        - rolearn: "arn:aws:iam::839318532592:role/AdministratorAccess"
+          username: "Administrator"
+          groups:
+            - system:masters
+        - rolearn: "arn:aws:iam::839318532592:role/pagolDNXAccess"
+          username: "Administrator"
+          groups:
+            - system:masters
+        - rolearn: "arn:aws:iam::839318532592:role/AWSReservedSSO_AdministratorAccess_fa622b264409c065" # https://repost.aws/knowledge-center/eks-configure-sso-user
+          username: "Administrator"
+          groups:
+            - system:masters
+      map_users: 
+        - userarn: "arn:aws:iam::839318532592:user/diego-dnx-kubernetes"
+          username: "Administrator"
+          groups:
+            - system:masters
+        - userarn: "arn:aws:iam::839318532592:user/kaled-pagol-shared-kubernetes"
+          username: "Administrator"
+          groups:
+            - system:masters
+        - userarn: "arn:aws:iam::839318532592:user/dnx-juam-eks"
+          username: "Administrator"
+          groups:
+            - system:masters
+      map_accounts: []
+    ecs:
+      apps_v2: []
+      create_iam_service_linked_role: true
+      clusters:
+        - name: ecs-shared
+          fargate_only: true
+          alb: true
+          alb_internal: true
+          certificate: default
+          container_insights: true
+          alb_sg_extra_rules: 
+            - name: ag-sg
+              ecs_name: hml-apps
+              description: api gateway access
+              type: ingress
+              from_port: 433
+              to_port: 433
+              protocol: TCP
+              cidr_blocks: 10.47.0.0/16
+            - name: ag-sg-prod
+              ecs_name: prod-apps
+              description: api gateway access
+              type: ingress
+              from_port: 433
+              to_port: 433
+              protocol: TCP
+              cidr_blocks: 10.147.0.0/16
+            - name: azure-pagol-01
+              ecs_name: ecs-shared
+              description: azure-pagol
+              type: ingress
+              from_port: 433
+              to_port: 433
+              protocol: -1
+              cidr_blocks: 10.152.0.0/16
+            - name: azure-pagol-02
+              ecs_name: ecs-shared
+              description: azure-pagol
+              type: ingress
+              from_port: 433
+              to_port: 433
+              protocol: -1
+              cidr_blocks: 10.151.0.0/16
+          create_efs: true
+      efs_aps:
+        - name: flagsmith-hml-data
+          cluster_name: ecs-shared
+          uid: 0
+          guid: 0
+          root_dir: /flagsmith-hml/data
+        - name: flagsmith-prod-data
+          cluster_name: ecs-shared
+          uid: 0
+          guid: 0
+          root_dir: /flagsmith-prod/data
+        - name: nexus-data
+          cluster_name: ecs-shared
+          uid: 0
+          guid: 0
+          root_dir: /nexus/data
+        - name: caddy-config
+          cluster_name: ecs-shared
+          uid: 0
+          guid: 0
+          root_dir: /caddy/config
+        - name: grafana-data
+          cluster_name: ecs-shared
+          uid: 0
+          guid: 0
+          root_dir: /grafana/data
+        - name: sonar-data-efs
+          root_dir: /sonarqube/data
+          cluster_name: ecs-shared
+          uid: 0
+          guid: 0
+        - name: sonar-extensions-efs
+          root_dir: /sonarqube/extensions
+          cluster_name: ecs-shared
+          uid: 0
+          guid: 0
+      apps:
+        - name: flagsmith-hml
+          cluster_name: ecs-shared
+          launch_type: "FARGATE"
+          cloudwatch_logs_export: true
+          alb_type: "INTERNAL"
+          hostnames:
+            - "flagsmith-hml.shared.pagol.com.br"
+          hosted_zone: shared.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health"
+          healthcheck_matcher: 200-399
+          container_port: 8000
+          create_iam_codedeployrole: false
+          individual_task_role: true
+          task_role_arn: flagsmith_hml
+          codepipeline:
+            enabled: false
+            bucket_public_access_block:
+              block_public_acls: true
+              block_public_policy: true
+              ignore_public_acls: true
+              restrict_public_buckets: true
+            bucket_policy:
+              Statement:
+                - Effect: Allow
+                  Principal:
+                    AWS: "839318532592"
+                  Action:
+                    - "S3:*"
+                  Resource: ""
+        - name: flagsmith-prod
+          cluster_name: ecs-shared
+          launch_type: "FARGATE"
+          cloudwatch_logs_export: true
+          alb_type: "INTERNAL"
+          hostnames:
+            - "flagsmith.shared.pagol.com.br"
+          hosted_zone: shared.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health"
+          healthcheck_matcher: 200-399
+          container_port: 8000
+          create_iam_codedeployrole: false
+          individual_task_role: true
+          task_role_arn: flagsmith_prod
+          codepipeline:
+            enabled: false
+            bucket_public_access_block:
+              block_public_acls: true
+              block_public_policy: true
+              ignore_public_acls: true
+              restrict_public_buckets: true
+            bucket_policy:
+              Statement:
+                - Effect: Allow
+                  Principal:
+                    AWS: "839318532592"
+                  Action:
+                    - "S3:*"
+                  Resource: ""
+        - name: nexus
+          cluster_name: ecs-shared
+          launch_type: "FARGATE"
+          cloudwatch_logs_export: true
+          alb_type: "INTERNAL"
+          hostnames:
+            - "nexus.shared.pagol.com.br"
+          hosted_zone: shared.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health"
+          healthcheck_matcher: 200-499
+          container_port: 8081
+          create_iam_codedeployrole: false
+          deployment_controller: "ECS"
+          enable_codedeploy: false
+          autoscaling_cpu: false
+          autoscaling_memory: false
+          codepipeline:
+            enabled: false
+            bucket_public_access_block:
+              block_public_acls: true
+              block_public_policy: true
+              ignore_public_acls: true
+              restrict_public_buckets: true
+            bucket_policy:
+              Statement:
+                - Effect: Allow
+                  Principal:
+                    AWS: "839318532592"
+                  Action:
+                    - "S3:*"
+                  Resource: ""
+        - name: nexus-proxy
+          cluster_name: ecs-shared
+          launch_type: "FARGATE"
+          cloudwatch_logs_export: true
+          alb_type: "EXTERNAL"
+          hostnames:
+            - "nexus-proxy.shared.pagol.com.br"
+          hosted_zone: shared.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/"
+          healthcheck_matcher: 200-499
+          container_port: 80
+          create_iam_codedeployrole: false
+          codepipeline:
+            enabled: false
+            bucket_public_access_block:
+              block_public_acls: true
+              block_public_policy: true
+              ignore_public_acls: true
+              restrict_public_buckets: true
+            bucket_policy:
+              Statement:
+                - Effect: Allow
+                  Principal:
+                    AWS: "839318532592"
+                  Action:
+                    - "S3:*"
+                  Resource: ""         
+        - name: miles-controller-api
+          cluster_name: ecs-shared
+          launch_type: "FARGATE"
+          cloudwatch_logs_export: true
+          alb_type: "INTERNAL"
+          hostnames:
+            - "miles-controller-api.shared.pagol.com.br"
+          hosted_zone: shared.pagol.com.br
+          codepipeline:
+            enabled: true
+            bucket_public_access_block:
+              block_public_acls: true
+              block_public_policy: true
+              ignore_public_acls: true
+              restrict_public_buckets: true
+            bucket_policy:
+              Statement:
+                - Effect: Allow
+                  Principal:
+                    AWS: "839318532592"
+                  Action:
+                    - "S3:*"
+                  Resource:
+                    - "arn:aws:s3:::codepipeline-app-20220829203309802600000004"
+                    - "arn:aws:s3:::codepipeline-app-20220829203309802600000004/*"
+          codecommit_repo: miles-controller-api
+          hostname_create: true
+          healthcheck_path: "/health"
+          healthcheck_matcher: 200-499
+          container_port: 80
+          create_iam_codedeployrole: false
+        - name: sonar
+          cluster_name: ecs-shared
+          launch_type: "FARGATE"
+          # autoscaling_max: 4
+          # autoscaling_min: 1
+          alb_type: "INTERNAL"
+          hostnames:
+            - sonar.shared.pagol.com.br
+          hosted_zone: shared.pagol.com.br
+          image: public.ecr.aws/docker/library/sonarqube:latest
+          cloudwatch_logs_export: true
+          create_iam_codedeployrole: false
+          deployment_controller: "ECS"
+          enable_codedeploy: false
+          container_port: 9000
+          healthcheck_path: /
+          healthcheck_matcher: 200-499
+          hostname_create: true
+          fargate_spot: false
+          alarm_min_healthy_tasks: 0
+          memory: 2048
+          autoscaling_cpu: false
+          autoscaling_memory: false
+          scheduled_autoscaling: true
+          # scheduled_start: "0 9 ? * MON-FRI *"
+          # scheduled_stop: "0 23 ? * MON-FRI *"
+          custom_role_enabled: true
+          custom_roles:
+            name: sonar
+            managed_policies: []
+            policies:
+              # - name: SSM
+              #   actions:
+              #     - "ssm:DescribeParameters"
+              #     - "ssm:GetParametersByPath"
+              #     - "ssm:GetParameters"
+              #     - "ssm:GetParameter"
+              #     - "ssm:GetParameterHistory"
+              #   resources:
+              #     - "arn:aws:ssm:us-east-1:839318532592:parameter/prod/teste/*"
+              - name: KmsAcces
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:839318532592:key/9c3bba30-ec69-4a14-a55b-9de9d1a518c8"
+                  - "arn:aws:kms:us-east-1:839318532592:key/785a32bd-18ab-41ba-a303-adb87cfa2730" # aws secretsmanager
+              - name: SecretAccess
+                actions:
+                  - "secretsmanager:GetSecretValue"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:839318532592:secret:/ecs/prod-shared/sonar/DATABASE_CREDENTIALS-*"
+        - name: keycloak
+          cluster_name: ecs-shared
+          launch_type: "FARGATE"
+          cloudwatch_logs_export: true
+          alb_type: "INTERNAL"
+          hostnames:
+            - "keycloak.shared.pagol.com.br"
+          hosted_zone: shared.pagol.com.br
+          hostname_create: true
+          healthcheck_path: /
+          healthcheck_matcher: 200-499
+          container_port: 8080
+          deployment_controller: "CODE_DEPLOY"
+          enable_codedeploy: true
+          create_iam_codedeployrole: true
+          fargate_spot: true
+          alarm_min_healthy_tasks: 0
+          memory: 2048
+          autoscaling_cpu: false
+          autoscaling_memory: false
+          scheduled_autoscaling: true
+          # scheduled_start: "0 9 ? * MON-FRI *"
+          # scheduled_stop: "0 23 ? * MON-FRI *"
+          custom_role_enabled: true
+          custom_roles:
+            name: keycloak
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:839318532592:log-group:/ecs/ecs-shared/keycloak:*"
+                  # - "arn:aws:logs:us-east-1:839318532592:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: SecretAccess
+                actions:
+                  - "secretsmanager:GetSecretValue"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:839318532592:secret:/rds/shared-postgres-*"
+              - name: KMSAcces
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:839318532592:key/9c3bba30-ec69-4a14-a55b-9de9d1a518c8" # aws secretsmanager
+              # - name: SSM
+              #   actions:
+              #     - "ssm:DescribeParameters"
+              #     - "ssm:GetParametersByPath"
+              #     - "ssm:GetParameters"
+              #     - "ssm:GetParameter"
+              #     - "ssm:GetParameterHistory"
+              #   resources:
+              #     - "arn:aws:ssm:us-east-1:449647456576:parameter/ecs-cwagent*"
+              # - name: DBProxyConnect
+              #   actions: 
+              #     - "rds-db:connect"
+              #   resources:
+              #     - "arn:aws:rds-db:us-east-1:449647456576:dbuser:prx-0ca3d70d5c86d1820/*"
+      workers: []
+      libs: 
+        - name: farol
+          codecommit_repo: farol
+          custom_role_enabled: false
+          allowed_cluster: ecs-shared
+          connection_arn: "arn:aws:codestar-connections:us-east-1:839318532592:connection/6fe64a2b-812d-4060-a5ff-d5623f1a02a2"
+          connection_source_type: "BITBUCKET"
+          connection_location: "https://bitbucket.org/pagolbank/qatools-api.git" #https://docs.aws.amazon.com/dtconsole/latest/userguide/connections-create.html
+          branch_name: "codepipeline"
+          connection_org_name: "pagolbank"
+          approval: false
+    lambdas:
+      - name: pagol_miles_yield_main_lambda
+        description: input lambda          
+        #filename: 
+        #s3_bucket: 
+        #s3_key: 
+        #s3_object_version: 
+        handler: lambda_fucntion.lambda_handler
+        #layers: 
+        publish: false
+        timeout: 300
+        #image_uri: dnxbrasil/lambda-node:latest
+        #package_type: Zip
+        runtime: python3.9
+        example: lambda_fucntion.py
+        #source_code_hash:
+        memory_size: 256
+        #file_system_config: 
+        retention_log_days: 7
+        enable_subnet: false
+        s3_trigger:
+          - name: input_main
+            bucket_id: pagol-miles-yield-input-s3-hml
+            events:
+              - "s3:ObjectCreated:*"        
+        policies_permissions: 
+          - Effect: Allow
+            Action:
+              - "s3:ListBucket"
+              - "s3:GetBucketLocation"
+            Resource: "arn:aws:s3:::pagol-miles-yield-input-s3-hml"
+          - Effect: Allow
+            Action:
+              - "s3:PutObject"
+              - "s3:PutObjectAcl"
+              - "s3:GetObject"
+              - "s3:GetObjectAcl"
+              - "s3:DeleteObject"
+            Resource: "arn:aws:s3:::pagol-miles-yield-input-s3-hml/*"
+          - Effect: Allow
+            Action:
+              - "dynamodb:BatchGet*"
+              - "dynamodb:DescribeStream"
+              - "dynamodb:DescribeTable"
+              - "dynamodb:Get*"
+              - "dynamodb:Query"
+              - "dynamodb:Scan"
+              - "dynamodb:BatchWrite*"
+              - "dynamodb:CreateTable"
+              - "dynamodb:Delete*"
+              - "dynamodb:Update*"
+              - "dynamodb:PutItem"          
+            Resource:      
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_exception_days_table"
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_journey_table"
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_rules_table"
+          - Effect: Allow
+            Action:
+              - "dynamodb:List*"
+              - "dynamodb:DescribeReservedCapacity*"
+              - "dynamodb:DescribeLimits"
+              - "dynamodb:DescribeTimeToLive"         
+            Resource:      
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_exception_days_table"
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_journey_table"
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_rules_table"
+          - Effect: Allow
+            Action:
+              - "kms:Encrypt*"
+              - "kms:Decrypt*"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey*"
+              - "kms:Describe*"
+            Resource: 
+              - "arn:aws:kms:us-east-1:839318532592:key/d86c4ce7-d40a-4329-b5c6-a20980dff080"            
+              - "arn:aws:kms:us-east-1:839318532592:key/be153fa7-2969-4001-9bc4-e2e3d1c812dd" 
+          - Effect: Allow
+            Action:
+              - "emr-serverless:CreateApplication"
+              - "emr-serverless:UpdateApplication"
+              - "emr-serverless:DeleteApplication"
+              - "emr-serverless:ListApplications"
+              - "emr-serverless:GetApplication"
+              - "emr-serverless:StartApplication"
+              - "emr-serverless:StopApplication"
+              - "emr-serverless:StartJobRun"
+              - "emr-serverless:CancelJobRun"
+              - "emr-serverless:ListJobRuns"
+              - "emr-serverless:GetJobRun"
+            Resource: arn:aws:emr-serverless:us-east-1:839318532592:/applications/00f3iakcbaul6909
+          - Effect: Allow
+            Action:
+              - "iam:PassRole"
+            Resource: "arn:aws:iam::839318532592:role/JobEMRMilesRole"                         
+            Condition:
+              StringLike:
+                "iam:PassedToService": "emr-serverless.amazonaws.com"
+      - name: pagol_miles_yield_notify_lambda
+        description: input lambda          
+        #filename: 
+        #s3_bucket: 
+        #s3_key: 
+        #s3_object_version: 
+        handler: lambda_fucntion.lambda_handler
+        #layers: 
+        publish: false
+        timeout: 300
+        #image_uri: dnxbrasil/lambda-node:latest
+        #package_type: Zip
+        runtime: python3.9
+        example: lambda_fucntion.py
+        memory_size: 256
+        #file_system_config: 
+        retention_log_days: 7
+        enable_subnet: false
+        s3_trigger:
+          - name: input_notify
+            bucket_id: pagol-miles-yield-output-s3-hml
+            events:
+              - "s3:ObjectCreated:*"
+        policies_permissions: 
+          - Effect: Allow
+            Action:
+              - "s3:ListBucket"
+              - "s3:GetBucketLocation"
+            Resource: "arn:aws:s3:::pagol-miles-yield-output-s3-hml"
+          - Effect: Allow
+            Action:
+              - "s3:PutObject"
+              - "s3:PutObjectAcl"
+              - "s3:GetObject"
+              - "s3:GetObjectAcl"
+              - "s3:DeleteObject"
+            Resource: "arn:aws:s3:::pagol-miles-yield-output-s3-hml/*"
+          - Effect: Allow
+            Action:
+              - "kms:Encrypt*"
+              - "kms:Decrypt*"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey*"
+              - "kms:Describe*"
+            Resource: 
+              - "arn:aws:kms:us-east-1:839318532592:key/d86c4ce7-d40a-4329-b5c6-a20980dff080"            
+              - "arn:aws:kms:us-east-1:839318532592:key/be153fa7-2969-4001-9bc4-e2e3d1c812dd"
+          - Effect: Allow
+            Action:
+              - "dynamodb:BatchGet*"
+              - "dynamodb:DescribeStream"
+              - "dynamodb:DescribeTable"
+              - "dynamodb:Get*"
+              - "dynamodb:Query"
+              - "dynamodb:Scan"
+              - "dynamodb:BatchWrite*"
+              - "dynamodb:CreateTable"
+              - "dynamodb:Delete*"
+              - "dynamodb:Update*"
+              - "dynamodb:PutItem"          
+            Resource:      
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_exception_days_table"
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_journey_table"
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_rules_table"
+          - Effect: Allow
+            Action:
+              - "dynamodb:List*"
+              - "dynamodb:DescribeReservedCapacity*"
+              - "dynamodb:DescribeLimits"
+              - "dynamodb:DescribeTimeToLive"         
+            Resource:      
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_exception_days_table"
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_journey_table"
+             - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_rules_table"
+    frontend:
+      s3:
+        - name: aws-lambda-power-tuning-ui-pagol
+          environment_name: shared
+          acl: private
+          object_ownership: BucketOwnerEnforced
+          cors_rule: []
+          bucket_log: []
+          policies:
+            - Sid: ""
+              Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity EX64NFWFH7GK5"
+              Action:
+                - "s3:GetObject"
+              Resource:
+                - "arn:aws:s3:::aws-lambda-power-tuning-ui-pagol-shared/*"
+            - Sid: ""
+              Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity EX64NFWFH7GK5"
+              Action:
+                - "s3:ListBucket"
+              Resource:
+                - "arn:aws:s3:::aws-lambda-power-tuning-ui-pagol-shared"
+            - Sid: "ForceSSLOnlyAccess"
+              Effect: Deny
+              Principal:
+                AWS: "*"
+              Action:
+                - "s3:*"
+              Resource:
+                - "arn:aws:s3:::aws-lambda-power-tuning-ui-pagol-shared/*"
+                - "arn:aws:s3:::aws-lambda-power-tuning-ui-pagol-shared"
+              Condition:
+                Bool:
+                  "aws:SecureTransport": "false"
+          public_access_block:
+            block_public_acls: false
+            block_public_policy: false
+            ignore_public_acls: false
+            restrict_public_buckets: false
+          sse_s3_encryption: false
+          website:
+            enabled: false
+            index_document: index.html
+            error_document: 404.html
+            hostname: wwww.hml.openfinance.pagol.com.br
+            hosted_zone: hml.openfinance.pagol.com.br
+      cf:
+        - name: aws-lambda-power-tuning-ui-pagol
+          environment_name: shared
+          hostnames:
+            - lambda-power-tuning.shared.pagol.com.br
+          hostname_create: true
+          hosted_zone: shared.pagol.com.br
+          certificate: default
+          bucket: aws-lambda-power-tuning-ui-pagol
+          lambda_edge: []
+      s3_pipeline: []
+    rds:
+      serverless_dbs: []
+      aurora_dbs: []
+      dbs:
+        - name: postgres
+          environment_name: shared
+          ecs_cluster_names:
+            - ecs-shared
+          user: master
+          allow_cidrs: # Allow these CIDRs connect to this DB
+            - "10.27.0.0/16"
+          retention: 7
+          instance_class: "db.t4g.micro"
+          engine: "postgres"
+          monitoring_interval: 60
+          port: 5432
+          engine_version: "14.10"
+          family: postgres14
+          create_db_parameter_group: true
+          parameter_group_name: postgres
+          secret_method: secretsmanager
+          allocated_storage: 10
+          apply_immediately: true
+          skip_final_snapshot: true
+          snapshot_identifier: ""
+          shutdown_schedule: # Shuts down the DB at night to save costs (use only on non-production)
+            enabled: false
+            # Weekdays from 6am to 8pm (AEST)
+            cron_stop: "0 10 ? * MON-FRI *" # 8pm AEST -> 10am GMT
+            cron_start: "0 20 ? * SUN-THU *" # 6am AEST -> 8pm GMT
+          backup: true
+      sql_dbs: []
+    ecr:
+      trust_account_ids:
+        - "839318532592" #shared
+        - "262237450766" #apps-dev
+        - "136587780966" #apps-nonprod
+        - "445509378436" #apps-prod
+        - "714307783515" #bankeiro-dev
+        - "355430234621" #bankeiro-nonprod
+        - "449647456576" #bankeiro-prod
+        - "339713067359" #sistemas-pagamento-dev
+        - "975050206043" #sistemas-pagamento-nonprod
+        - "767397905466" #sistemas-pagamento-prod
+      repositories:
+        - name: flagsmith
+        - name: flagsmith-prod
+        - name: miles-controller-api
+        - name: bankeiro-app
+        - name: bankeiro-job
+        - name: bankeiro-backoffice
+        - name: loyalty-app
+        - name: loyalty-backoffice
+        - name: loyalty-motor
+        - name: loan-dc
+        - name: loan-bff
+        - name: prospect-client
+        - name: qatools
+        - name: notificationslack
+        - name: bankeiro-auth
+        - name: site-institucional  
+        - name: site-institucional-form     
+        - name: autorizador-debito
+        - name: autorizador-saque
+        - name: loyalty-miles-yield-api
+        - name: docker-dind
+        - name: oni
+        - name: site-backoffice-dev
+        - name: site-backoffice-hml
+        - name: site-backoffice-prod
+        - name: site-ibk
+        - name: miles-money-converter
+        - name: pocforpagolbuild
+        - name: compra-milhas-app
+        - name: compra-milhas-job
+        - name: base-image
+        - name: matera-simulador
+        - name: consents-listener
+        - name: keycloak
+    ec2:
+      - name: event-hub-proxy
+        ami_id: ami-0c0385fd2f3990b5f
+        instance_type: t3a.small
+        volume_size: 10
+        operation_system: amazon
+        hostname_create: true
+        hostname: api-event-hub-proxy.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks: []
+        enable_default_ingress: false
+        ports_tcp: [443, 80]
+        ports_udp: []
+        ports_tcp_range: []
+        userdata: |
+          sudo yum update -y
+          sudo amazon-linux-extras install nginx1 -y
+          echo "server {listen       80; location / {root /usr/share/nginx/html; index index.html index.htm;} location /dev/ {proxy_pass https://api-event-hub-dev.shared.pagol.com.br/;}location /hml/ {proxy_pass https://api-event-hub-hml.shared.pagol.com.br/;}}" > /etc/nginx/conf.d/default.conf
+          sudo systemctl enable nginx
+          sudo systemctl start nginx
+        tags:
+          Backup: false
+      - name: msad1
+        ami_id: ami-02c5b18707fd75764
+        instance_type: t3.large
+        volume_size: 100
+        operation_system: windows
+        hostname_create: true
+        hostname: msad1.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.49.0.0/16"
+          - "10.47.0.0/16"
+          - "10.48.0.0/16"
+          - "10.148.0.0/16"
+          - "10.149.0.0/16"
+          - "10.151.0.0/16"
+          - "10.152.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [53, 88, 135, 389, 445, 464, 636]
+        ports_udp: [53, 88, 123, 389, 464]
+        ports_tcp_range:
+          - initial_port: 3268
+            final_port: 65535
+        tags:
+          Backup: true
+        volume_delete_on_termination: false
+      - name: msad2
+        ami_id: ami-0559db40147554d09
+        instance_type: t3.large
+        volume_size: 100
+        operation_system: windows
+        hostname_create: true
+        hostname: msad2.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.49.0.0/16"
+          - "10.47.0.0/16"
+          - "10.48.0.0/16"
+          - "10.148.0.0/16"
+          - "10.149.0.0/16"
+          - "10.151.0.0/16"
+          - "10.152.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [53, 88, 135, 389, 445, 464, 636]
+        ports_udp: [53, 88, 123, 389, 464]
+        ports_tcp_range:
+          - initial_port: 3268
+            final_port: 65535
+        tags:
+          Backup: true
+      - name: msad3
+        ami_id: ami-06938c7701be658b4
+        instance_type: t3.large
+        volume_size: 100
+        operation_system: windows
+        hostname_create: true
+        hostname: msad3.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        kms_key: "arn:aws:kms:us-east-1:839318532592:key/061de7ba-6032-4710-aa47-b8d0950e0805"
+        ssm: true
+        cidr_blocks:
+          - "10.49.0.0/16"
+          - "10.47.0.0/16"
+          - "10.48.0.0/16"
+          - "10.148.0.0/16"
+          - "10.149.0.0/16"
+          - "10.151.0.0/16"
+          - "10.152.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [53, 88, 135, 389, 445, 464, 636]
+        ports_udp: [53, 88, 123, 389, 464]
+        ports_tcp_range:
+          - initial_port: 3268
+            final_port: 65535
+        tags:
+          Backup: true    
+      - name: msadfs1
+        ami_id: ami-08690caa9c0fe01f2
+        instance_type: t3.large
+        volume_size: 100
+        operation_system: windows
+        hostname_create: false
+        hostname: msadfs1.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.49.0.0/16"
+          - "10.47.0.0/16"
+          - "10.48.0.0/16"
+          - "10.148.0.0/16"
+          - "10.149.0.0/16"
+          - "10.151.0.0/16"
+          - "10.152.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [53, 88, 135, 389, 445, 464, 636, 443]
+        ports_udp: [53, 88, 123, 389, 464]
+        ports_tcp_range:
+          - initial_port: 3268
+            final_port: 65535
+        tags:
+          Backup: true
+      - name: cft
+        ami_id: ami-06640050dc3f556bb #redhat8
+        instance_type: t3a.xlarge
+        volume_size: 100
+        operation_system: rhel
+        hostname_create: true
+        hostname: cft.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "0.0.0.0/0"
+        enable_default_ingress: true
+        ports_tcp: [1761, 22]
+        ports_udp: []
+        ports_tcp_range: []
+        userdata: ""
+        tags:
+          Backup: true
+      - name: cft-prod
+        ami_id: ami-03b2281c33b2c2399 #redhat8
+        instance_type: t3a.xlarge
+        volume_size: 100
+        operation_system: rhel
+        hostname_create: true
+        hostname: cft-prod.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "0.0.0.0/0"
+        enable_default_ingress: true
+        ports_tcp: [1761, 22]
+        ports_udp: []
+        ports_tcp_range: []
+        userdata: ""
+        tags:
+          Backup: false
+      - name: rtm
+        ami_id: ami-084f5e8888fee3e5c
+        instance_type: t3a.small
+        volume_size: 100
+        operation_system: windows
+        hostname_create: true
+        hostname: rtm.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks: []
+        enable_default_ingress: true
+        ports_tcp: [3389]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: false
+      - name: powerbi
+        ami_id: ami-0f91eec96c79d23db # windows server base 2019
+        instance_type: t3.2xlarge
+        volume_size: 100
+        operation_system: windows
+        hostname_create: true
+        hostname: powerbi.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks: []
+        enable_default_ingress: true
+        ports_tcp: [3389]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true
+      - name: bi-gateway
+        ami_id: ami-0b5d637a45063253a # windows server base 2019
+        instance_type: t3a.2xlarge
+        volume_size: 150
+        operation_system: windows
+        hostname_create: true
+        hostname: bi-gateway.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks: []
+        enable_default_ingress: true
+        ports_tcp: [3389]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true
+      - name: fenix
+        ami_id: ami-0255f97b6dbfa9f8a  #windows server base 2019
+        instance_type: t3a.medium
+        volume_size: 100
+        operation_system: windows
+        hostname_create: false
+        hostname: fenix.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks: []
+        enable_default_ingress: true
+        ports_tcp: [3389]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: false
+      - name: fenix2
+        ami_id: ami-05cdea97e0b61ccec  #windows server base 2019
+        instance_type: t3a.medium
+        volume_size: 100
+        operation_system: windows
+        hostname_create: false
+        hostname: fenix.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks: []
+        enable_default_ingress: true
+        ports_tcp: [3389]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true
+      - name: minio-copy
+        ami_id: ami-057e511a29c288fef 
+        instance_type: t3a.medium
+        volume_size: 100
+        operation_system: amazon
+        hostname_create: false
+        hostname: minio.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks:
+          - "10.27.0.0/21"
+          - "10.27.8.0/21"
+          - "10.27.16.0/21"
+        enable_default_ingress: true
+        ports_tcp: [80, 443, 9000, 9090]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: false
+      - name: qa-reports
+        ami_id: ami-08db3579c9eab25e3 
+        instance_type: t3a.medium
+        volume_size: 60
+        operation_system: linux
+        hostname_create: true
+        hostname: qa-reports.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        # cidr_blocks:
+        #   - "10.49.0.0/16"
+        #   - "10.47.0.0/16"
+        #   - "10.48.0.0/16"
+        #   - "10.148.0.0/16"
+        #   - "10.149.0.0/16"
+        enable_default_ingress: true
+        ports_tcp: [22, 80, 443, 8080]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: false
+      - name: reverse-proxy
+        ami_id: ami-0fc5d935ebf8bc3bc
+        instance_type: t3a.medium
+        volume_size: 60
+        operation_system: linux
+        hostname_create: false
+        hostname: reverse-proxy.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks: []
+        enable_default_ingress: true
+        ports_tcp: [80, 443]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: false
+      - name: n8n-automacao
+        ami_id: ami-0ad1f778678a3d82d
+        instance_type: t3a.medium
+        volume_size: 60
+        operation_system: linux
+        hostname_create: false
+        hostname: n8n.shared.pagol.com.br
+        hosted_zone: shared.pagol.com.br
+        ssm: true
+        cidr_blocks: []
+        enable_default_ingress: true
+        ports_tcp: [5678]
+        ports_udp: []
+        ports_tcp_range: []
+        tags:
+          Backup: true          
+    elb:
+      - name: reverse-proxy-funcao
+        environment: service
+        type: application # application ou network
+        hostname_create: true
+        hosted_zone: shared.pagol.com.br
+        internal: false
+        # fixed_ip: true
+        enable_deletion_protection: true
+        alb_sg_extra_rules: []
+        alb_http_redirect: true
+        listeners:
+          - name: api-funcao
+            port: 443
+            protocol: HTTPS
+            certificate_domain: shared.pagol.com.br
+            ingress_cidr_block: 20.195.192.28/32
+            ingress_protocol: tcp
+        rules: []
+          # - name: api-funcao
+          #   listener_name: api-funcao
+          #   paths:
+          #     - "/*"
+          #   hostnames:
+          #     - funcaoprd.shared.pagol.com.br
+        target_groups:
+          - name: api-funcao
+            hostname_create: true
+            hostname: funcaoprd.shared.pagol.com.br
+            port: 80
+            protocol: HTTP
+            health_matcher: 200
+            health_path: "/"
+            instance_id: i-06611695562a9dd4e
+        instances:
+          - name: api-funcao
+            target_group_name: api-funcao
+            instance_id: i-06611695562a9dd4e
+            port: 80
+    ssm:
+      strings: {}
+      secured_strings: 
+        - /ecs/hml-shared/flagsmith-prod/PASSWORD
+        - /ecs/hml-shared/flagsmith-hml/PASSWORD
+        - /ecs/prod-bankeiro/S3_AWS_ACCESS_KEY_ID
+        - /ecs/prod-bankeiro/S3_AWS_ACCESS_SECRET_KEY
+        - /ecs/prod-bankeiro/PASSWORD
+        - /ecs/prod-bankeiro/KEY_PASSWORD
+    secrets: 
+      # - name: /rds/shared/rundeck
+      - name: /rds/shared/postgres/flagsmith-hml
+      - name: /rds/shared/postgres/flagsmith-prod
+      - name: /ecs/prod-shared/sonar/DATABASE_CREDENTIALS
+      - name: /conta/database/rds-proxy-bankeiro-hml
+      - name: /conta/database/rds-proxy-bankeiro-prd
+      - name: /conta/database/rds-read-replica-bankeiro-prd
+      - name: /bankeiro-hml/rds-proxy-token
+      - name: /bankeiro-prd/rds-proxy-token
+    backups:
+      enabled: false
+    log_exporter:
+      enabled: false
+    codepipeline:
+      enabled: false
+      bucket_public_access_block:
+        block_public_acls: true
+        block_public_policy: true
+        ignore_public_acls: true
+        restrict_public_buckets: true
+      bucket_policy:
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: "839318532592"
+            Action:
+              - "S3:*"
+            Resource: 
+            - "arn:aws:s3:::codepipeline-20220407215743294400000003"
+            - "arn:aws:s3:::codepipeline-20220407215743294400000003/*"
+    app_codecommit_user:
+      enabled: true
+    worker_codecommit_user:
+      enabled: false
+    bitbucket_runner:
+      enabled: true
+      instance_types:
+        - c5.xlarge
+        # - m6a.xlarge
+        # - m5a.xlarge
+        # - m5.xlarge
+      image_id: ami-0c45946ade6066f3d  
+    gitlab_runner:
+      infra_deploy:
+        enabled: false
+      ci_deploy:
+        enabled: false
+    waf: []
+    waf_white_list: []
+    event_hub:
+      enabled: true
+      cloudwatch_logs_export: true
+      cloudwatch_logs_retention: 5
+    enable_openapi_deploy: true
+    external_ec2_shutdown_scheduler: []
+    ec2_asg: []
+    fsx:
+      enabled: false
+    shared_grafana:
+      enabled: false
+      service_enabled: false
+      trust_account_id: 839318532592
+      account_ids:
+        - "355430234621"
+        - "136587780966"
+        - "449647456576"
+        - "501793939592"
+        - "058999017419"
+        - "934385601246"
+        - "449017856916"
+        - "839318532592"
+        - "769505386482"
+    iam_roles:
+      - name: JobEMRMilesRole
+        policy_assume: 
+          - Effect: Allow
+            Principal:
+              Service: emr-serverless.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions:
+          - Effect: Allow
+            Action: 
+              - "s3:ListBucket"
+              - "s3:GetBucketLocation"
+            Resource:
+              - "arn:aws:s3:::pagol-miles-emr-s3-hml"        
+              - "arn:aws:s3:::	pagol-miles-yield-output-s3-hml"            
+          - Effect: Allow
+            Action: 
+              - "s3:PutObject"
+              - "s3:PutObjectAcl"
+              - "s3:GetObject"
+              - "s3:GetObjectAcl"
+              - "s3:DeleteObject"
+            Resource:
+              - "arn:aws:s3:::pagol-miles-emr-s3-hml/*"        
+              - "arn:aws:s3:::	pagol-miles-yield-output-s3-hml/*"
+          - Effect: Allow
+            Action: 
+              - "dynamodb:BatchGet*"
+              - "dynamodb:DescribeStream"
+              - "dynamodb:DescribeTable"
+              - "dynamodb:Get*"
+              - "dynamodb:Query"
+              - "dynamodb:Scan"
+              - "dynamodb:BatchWrite*"
+              - "dynamodb:CreateTable"
+              - "dynamodb:Delete*"
+              - "dynamodb:Update*"
+              - "dynamodb:PutItem"  
+            Resource:
+              - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_exception_days_table"
+              - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_journey_table"
+              - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_rules_table"
+          - Effect: Allow
+            Action: 
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:GenerateDataKey"
+            Resource: 
+              - "arn:aws:kms:us-east-1:839318532592:key/be153fa7-2969-4001-9bc4-e2e3d1c812dd"              
+              - "arn:aws:kms:us-east-1:839318532592:key/d86c4ce7-d40a-4329-b5c6-a20980dff080"
+      - name: access-service-developers
+        is_name_prefix: false
+        policy_assume: 
+          - Effect: Allow
+            Principal:
+             AWS:
+                - arn:aws:iam::367063506873:root
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/CloudWatchFullAccess
+          - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
+          - arn:aws:iam::aws:policy/AWSCodeBuildReadOnlyAccess
+        policies_permissions:
+          - Effect: Allow
+            Action: 
+              - "s3:ListBucket"
+              - "s3:GetBucketLocation"
+            Resource:
+              - "arn:aws:s3:::pagol-miles-emr-s3-hml"
+              - "arn:aws:s3:::pagol-miles-emr-s3-hml"        
+              - "arn:aws:s3:::pagol-miles-yield-output-s3-hml"                  
+          - Effect: Allow
+            Action: 
+              - "s3:PutObject"
+              - "s3:PutObjectAcl"
+              - "s3:GetObject"
+              - "s3:GetObjectAcl"
+              - "s3:DeleteObject"
+            Resource:
+              - "arn:aws:s3:::pagol-miles-emr-s3-hml/*"
+              - "arn:aws:s3:::pagol-miles-emr-s3-hml/*"        
+              - "arn:aws:s3:::pagol-miles-yield-output-s3-hml/*"                  
+          - Effect: Allow
+            Action: 
+              - "codebuild:*"
+            Resource:
+              - "arn:aws:codebuild:us-east-1:839318532592:project/*-build"
+              - "arn:aws:codebuild:us-east-1:839318532592:project/*-dev-*"
+              - "arn:aws:codebuild:us-east-1:839318532592:project/*-dev"
+              - "arn:aws:codebuild:us-east-1:839318532592:project/*-development"
+              - "arn:aws:codebuild:us-east-1:839318532592:project/*develop*"
+          - Effect: Allow
+            Action: 
+              - "s3:ListBucket"
+              - "s3:ListAllMyBuckets"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action: 
+              - "codecommit:*"
+            Resource:
+              - "arn:aws:codecommit:us-east-1:839318532592:devops-development"
+          - Effect: Allow
+            Action: 
+              - "codecommit:List*"
+              - "codecommit:Describe*"
+            Resource:
+              - "*"        
+          - Effect: Allow
+            Action: 
+              - "codestar-connections:ListConnections"
+              - "codestar-connections:GetConnection"
+            Resource:
+              - "arn:aws:codestar-connections:*:*:connection/*"
+          - Effect: Allow
+            Action: 
+              - "lambda:ListFunctions"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action: 
+              - "lambda:UpdateFunctionCode"
+              - "lambda:ListFunctions"
+              - "lambda:InvokeFunction"
+              - "lambda:GetFunction"
+              - "lambda:UpdateFunctionConfiguration"
+              - "lambda:GetFunctionConfiguration"
+            Resource:
+              - "arn:aws:lambda:us-east-1:839318532592:function:pagol_miles_yield_main_lambda"
+              - "arn:aws:lambda:us-east-1:839318532592:function:pagol_miles_yield_main_lambda"
+          - Effect: Allow
+            Action: 
+              - "dynamodb:BatchGet*"
+              - "dynamodb:DescribeStream"
+              - "dynamodb:DescribeTable"
+              - "dynamodb:Get*"
+              - "dynamodb:Query"
+              - "dynamodb:Scan"
+              - "dynamodb:BatchWrite*"
+              - "dynamodb:CreateTable"
+              - "dynamodb:Delete*"
+              - "dynamodb:Update*"
+              - "dynamodb:PutItem"  
+            Resource:
+              - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_exception_days_table"
+              - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_journey_table"
+              - "arn:aws:dynamodb:us-east-1:839318532592:table/pagol_miles_yield_rules_table"
+          - Effect: Allow
+            Action: 
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:GenerateDataKey"
+            Resource: 
+              - "arn:aws:kms:us-east-1:839318532592:key/be153fa7-2969-4001-9bc4-e2e3d1c812dd"              
+              - "arn:aws:kms:us-east-1:839318532592:key/d86c4ce7-d40a-4329-b5c6-a20980dff080"
+          - Effect: Allow
+            Action:
+              - "emr-serverless:CreateApplication"
+              - "emr-serverless:UpdateApplication"
+              - "emr-serverless:DeleteApplication"
+              - "emr-serverless:ListApplications"
+              - "emr-serverless:GetApplication"
+              - "emr-serverless:StartApplication"
+              - "emr-serverless:StopApplication"
+              - "emr-serverless:StartJobRun"
+              - "emr-serverless:CancelJobRun"
+              - "emr-serverless:ListJobRuns"
+              - "emr-serverless:GetJobRun"
+            Resource: arn:aws:emr-serverless:us-east-1:839318532592:/applications/00f3iakcbaul6909                                                          
+    vpc_links_http: []
+    vpc_links_rest: []    
+    appconfig: []

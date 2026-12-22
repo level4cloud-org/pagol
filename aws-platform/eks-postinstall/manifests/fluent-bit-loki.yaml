@@ -1,0 +1,17 @@
+service:
+  name: fluent-bit
+  namespace: monitoring
+
+input:
+  - name: cloudwatch_logs
+    match: "*"
+    log_group_name: "BANKEIRO-PAGOL-APP-API-production"
+    log_stream_prefix: ""  # Use this if you want to filter streams by a specific prefix
+    region: "us-east-1"  # Replace with the region of your CloudWatch Logs
+output:
+  - name: loki
+    match: "*"
+    host: "loki.monitoring.svc.cluster.local"  
+    port: 3100
+    labels:
+      job: "fluent-bit-cloudwatch"

@@ -1,0 +1,59 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/pix-baas-bmp-handshake
+  version: 1.0.0
+paths:
+  /:
+    post:
+      tags:
+        - default
+      summary: Handshake BMP
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                Registro: EnvioPix
+      parameters:
+        - name: hmac
+          in: header
+          schema:
+            type: string
+          example: b7ab345875705c481121bb800754287723b4f4f3cd92379e1099ed2c90615a1b086c48171033cd38411251b9629a8af8d29ed3c735b6bdb1bbbbc3f684496edf
+      responses:
+        '200':
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                success: true
+                message: Ok
+        '404':
+          description: Not Found
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                success: false
+                message: Not Found
+      x-amazon-apigateway-integration:
+        connectionId: <VPC_LINK>
+        httpMethod: POST
+        uri: <API_APP_URL>/auth/handshake-bmp
+        passthroughBehavior: "when_no_match"
+        connectionType: VPC_LINK
+        type: http_proxy

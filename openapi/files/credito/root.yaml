@@ -1,0 +1,357 @@
+openapi: 3.0.1
+info:
+  title: api-credito-bankeiro/
+  version: 1.0.0
+tags:
+  - name: default
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+paths:
+  "/account/{accountId}":
+    get:
+      summary: get-account
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+        - name: device-id
+          in: header
+          schema:
+            type: string
+        - name: accountId
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetAccountResponse"
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/account/{accountId}
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.accountId: method.request.path.accountId
+  /account:
+    get:
+      summary: get-account
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+        - name: device-id
+          in: header
+          schema:
+            type: string
+        - name: taxIdentifier
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetAccountResponse"
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/account
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /card:
+    post:
+      tags:
+        - default
+      summary: Create Card
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/createCardInput"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: integer
+          example: "5519997970455"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/card
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    GetAccountResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+        updatedBy:
+          type: string
+        updatedAt:
+          type: string
+        deletedBy:
+          type: string
+        deletedAt:
+          type: string
+        name:
+          type: string
+        taxIdentifier:
+          type: string
+        email:
+          type: string
+        cellphone:
+          type: string
+        status:
+          type: integer
+        previousStatus:
+          type: string
+        gender:
+          type: string
+        type:
+          type: integer
+        photoUrl:
+          type: string
+        bornAt:
+          type: string
+        motherName:
+          type: string
+        fantasyName:
+          type: string
+        businessRegistration:
+          type: string
+        companyType:
+          type: string
+        cnae:
+          type: string
+        businessLine:
+          type: string
+        establishmentForm:
+          type: string
+        financialStatistic:
+          type: string
+        onboardSteps:
+          type: integer
+        income:
+          type: string
+        creationAttempts:
+          type: integer
+        isPep:
+          type: boolean
+        pepOffice:
+          type: string
+        pepAgency:
+          type: string
+        pepStartDateExercise:
+          type: string
+        isOfac:
+          type: boolean
+        rated:
+          type: string
+        termsOfUse:
+          type: string
+        dailyLimit:
+          type: integer
+        dailyLimitSameOwnership:
+          type: integer
+        enabledIdentityServer:
+          type: boolean
+        paymentAccounts:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              createdBy:
+                type: string
+              createdAt:
+                type: string
+              updatedBy:
+                type: string
+              updatedAt:
+                type: string
+              deletedBy:
+                type: string
+              deletedAt:
+                type: string
+              type:
+                type: integer
+              coreBankId:
+                type: string
+              coreBankHolderId:
+                type: string
+              coreBankAccountType:
+                type: integer
+              accountId:
+                type: string
+              bankBranchAccount:
+                type: string
+              bankAccount:
+                type: string
+              bankAccountHolderStatus:
+                type: integer
+              status:
+                type: integer
+              investmentProfile:
+                type: string
+              suitabilityExpiration:
+                type: string
+        address:
+          type: object
+          properties:
+            id:
+              type: string
+            createdBy:
+              type: string
+            createdAt:
+              type: string
+            updatedBy:
+              type: string
+            updatedAt:
+              type: string
+            deletedBy:
+              type: string
+            deletedAt:
+              type: string
+            accountId:
+              type: string
+            alias:
+              type: string
+            zipCode:
+              type: string
+            country:
+              type: string
+            state:
+              type: string
+            city:
+              type: string
+            neighborhood:
+              type: string
+            street:
+              type: string
+            addressNumber:
+              type: string
+            complement:
+              type: string
+        representants:
+          type: array
+          items:
+            type: object
+            properties: {}
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+            createdBy:
+              type: string
+            createdAt:
+              type: string
+            updatedBy:
+              type: string
+            updatedAt:
+              type: string
+            deletedBy:
+              type: string
+            deletedAt:
+              type: string
+            login:
+              type: string
+            name:
+              type: string
+            email:
+              type: string
+            cellphone:
+              type: string
+            accountId:
+              type: string
+            mustChangePassword:
+              type: boolean
+            mustChangePin:
+              type: boolean
+            notificationApproved:
+              type: boolean
+            firstLogin:
+              type: boolean
+            loginCount:
+              type: integer
+            passwordChangeCount:
+              type: integer
+            lastPasswordChange:
+              type: string
+            pinChangeCount:
+              type: integer
+            lastPinChange:
+              type: string
+    createCardInput:
+      type: object
+      properties:
+        card:
+          type: object
+          properties:
+            embossingName:
+              type: string
+            password:
+              type: string
+            type:
+              type: integer
+            deliveryAddress:
+              type: object
+              properties:
+                street:
+                  type: string
+                addressNumber:
+                  type: string
+                neighborhood:
+                  type: string
+                complement:
+                  type: string
+                state:
+                  type: string
+                city:
+                  type: string
+                zipCode:
+                  type: string
+              required:
+                - street
+                - addressNumber
+                - neighborhood
+                - complement
+                - state
+                - city
+                - zipCode
+          required:
+            - embossingName
+            - password
+            - type
+            - deliveryAddress
+      required:
+        - card

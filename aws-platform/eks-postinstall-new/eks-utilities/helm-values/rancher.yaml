@@ -1,0 +1,19 @@
+global: 
+  cattle: 
+    psp: 
+      enabled: false
+auditLog: 
+  level: 1
+replicas: 1
+hostname: ${subdomain}.${domain}
+ingress: 
+  provider: none
+  enabled: false
+tls: external
+resources: 
+  requests: 
+    cpu: 500m
+    memory: 1512Mi
+  limits: 
+    cpu: 500m
+    memory: 1512Mi

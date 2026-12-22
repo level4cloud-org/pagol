@@ -1,0 +1,28 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/cancel-order
+  description: API de Cancelamento de Compra de Milhas
+  version: 1.0.0
+paths:
+  "/{orderId}":
+    put:
+      summary: Estorna uma compra realizada
+      parameters:
+      - name: orderId
+        in: path
+        description: ID do pedido que sera cancelado.
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Sucesso no cancelamento
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/cancel-order/{orderId}
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.orderId: method.request.path.orderId

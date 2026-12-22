@@ -1,0 +1,150 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  sistemas-pagamento-dev-us-east-1:
+    aws_region: us-east-1
+    aws_account_id: 339713067359
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: sistemas-pagamento-dev
+    environment_name: dev
+    network_name: sistemas-pagamento
+    vpc_id: vpc-003cb8d92b048a185 # sistemas-pagamento-dev
+    shared_account_id: 839318532592
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    route53: []
+    cloudwatch:
+      enabled: false
+      custom_log_groups: []
+    iam_roles:
+      - name: serverlessApiGatewayCloudWatchRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs
+        policies_permissions: []
+      - name: account-sync-dev-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+              - "sqs:ReceiveMessage"
+              - "sqs:DeleteMessage"
+              - "sqs:GetQueueAttributes"
+            Resource:
+              - "arn:aws:sqs:us-east-1:339713067359:account-sync"
+              - "arn:aws:sqs:us-east-1:339713067359:subscription-sync"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "arn:aws:secretsmanager:us-east-1:339713067359:secret:account-sync-*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+            Resource:
+              - "arn:aws:logs:us-east-1:339713067359:log-group:*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogStream"
+              -  "logs:DescribeLogStreams"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:339713067359:log-group:/aws/lambda/account-sync-dev*:*:*"
+              - "arn:aws:logs:us-east-1:339713067359:log-group:ACCOUNT_SYNC:*:*"
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+      - name: lambda-serverless-sispag-token-dev-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+            Resource:
+              - "arn:aws:logs:us-east-1:339713067359:log-group:*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogStream"
+              -  "logs:DescribeLogStreams"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:339713067359:log-group:/aws/lambda/lambda-serverless-sispag-token-dev*:*:*"
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+    step_functions: []
+    custom_sg:
+    - name: account-sync
+      rules: []
+      tags: []
+    - name: lambda-serverless-sispag-token
+      rules:
+        - name: allow
+          from_port: 0
+          to_port: 0
+          cidr_blocks: ["0.0.0.0/0"]
+          protocol: TCP
+      tags: []
+    lambdas: []
+    lambda_config: []
+    event_hub:
+      enabled: false
+    event_bridge: []
+    eventbridge:
+      enabled: false
+    sqs: []
+    ssm:
+      strings: {}
+      secured_strings: []
+    secrets: []

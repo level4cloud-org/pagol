@@ -1,0 +1,540 @@
+openapi: 3.0.0
+info:
+  title: api-conta-bankeiro/user
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+tags:
+  - name: App-User-Password
+  - name: App-Recovery-Password
+paths:
+  /recovery-password:
+    post:
+      tags:
+        - App-Recovery-Password
+      summary: 1. Recovery Password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/taxIdentifier"
+              example:
+                taxIdentifier: "{{individualTaxId}}"
+      responses:
+        "204":
+          description: No Content
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Date:
+              schema:
+                type: string
+                example: Wed, 05 May 2021 19:52:02 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/user/recovery-password
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /recovery-password-sms:
+    post:
+      tags:
+        - App-User-Password
+      summary: recovery password sms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/taxIdentifier"
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/user/recovery-password-sms
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /recovery-password-email:
+    post:
+      tags:
+        - App-User-Password
+      summary: " Recovery password email"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/taxIdentifier"
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/user/recovery-password-email
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  "/notification-approved/{accountId}":
+    put:
+      tags:
+        - App-User
+      summary: notification approved
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/notificationApprovedInput"
+      parameters:
+        - name: device-id
+          in: header
+          schema:
+            type: string
+          example: "{{deviceId}}"
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: "{{token}}"
+        - name: accountId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: OK
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Content-Length:
+              schema:
+                type: integer
+                example: "969"
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            Content-Type:
+              schema:
+                type: string
+                example: application/json; charset=utf-8
+            Date:
+              schema:
+                type: string
+                example: Wed, 31 Aug 2022 20:39:03 GMT
+            Etag:
+              schema:
+                type: string
+                example: W/"3c9-wsEJzi3bsaeIyVnLHR7CApjM3P0"
+            Expect-Ct:
+              schema:
+                type: string
+                example: max-age=0
+            Ngrok-Agent-Ips:
+              schema:
+                type: string
+                example: 2804:d51:4725:3e00:cc0b:71c5:76b:c115
+            Ngrok-Trace-Id:
+              schema:
+                type: string
+                example: 4b7046bd05560a5b1b354422a1a98466
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            Vary:
+              schema:
+                type: string
+                example: Accept-Encoding
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Dns-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            X-Request-Id:
+              schema:
+                type: string
+                example: db2aec2a-ea37-43a2-a3a8-3ba13fd2cecf
+            X-Xss-Protection:
+              schema:
+                type: integer
+                example: "0"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/notificationApprovedResponse"
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/user/notification-approved/{accountId}
+        httpMethod: PUT
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.accountId: method.request.path.accountId
+  /change-password:
+    post:
+      tags:
+        - App-User-Password
+      summary: Change password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/changePasswordInput"
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/user/change-password
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /recovery-login:
+    post:
+      tags:
+        - App-User-Password
+      summary: 2. Recovey Login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/taxIdentifier"
+      responses:
+        "204":
+          description: No Content
+          headers:
+            Content-Security-Policy:
+              schema:
+                type: string
+                example: "default-src 'self';base-uri 'self';block-all-mixed-content;font-src
+                  'self' https: data:;frame-ancestors 'self';img-src 'self'
+                  data:;object-src 'none';script-src 'self';script-src-attr
+                  'none';style-src 'self' https:
+                  'unsafe-inline';upgrade-insecure-requests"
+            X-DNS-Prefetch-Control:
+              schema:
+                type: string
+                example: off
+            Expect-CT:
+              schema:
+                type: string
+                example: max-age=0
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=15552000; includeSubDomains
+            X-Download-Options:
+              schema:
+                type: string
+                example: noopen
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+            X-Permitted-Cross-Domain-Policies:
+              schema:
+                type: string
+                example: none
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            X-XSS-Protection:
+              schema:
+                type: integer
+                example: "0"
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Date:
+              schema:
+                type: string
+                example: Thu, 06 May 2021 14:00:51 GMT
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/user/recovery-login
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /validate-password-token:
+    post:
+      tags:
+        - App-User-Password
+      summary: " Validate password token"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/validatePasswordInput"
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_APP_URL>/user/validate-password-token
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    StringResponse:
+      type: string
+    taxIdentifier:
+      type: object
+      properties:
+        taxIdentifier:
+          type: string
+      required:
+        - taxIdentifier
+    stringInput:
+      type: string
+    notificationApprovedInput:
+      type: object
+      properties:
+        login:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+        cellphone:
+          type: string
+        account:
+          type: object
+          properties:
+            gender:
+              type: string
+            type:
+              type: integer
+            name:
+              type: string
+            taxIdentifier:
+              type: string
+            email:
+              type: string
+            cellphone:
+              type: string
+            bornAt:
+              type: string
+            motherName:
+              type: string
+            income:
+              type: number
+          required:
+            - gender
+            - type
+            - name
+            - taxIdentifier
+            - email
+            - cellphone
+            - bornAt
+            - motherName
+            - income
+        pin:
+          type: object
+          properties:
+            token:
+              type: string
+            type:
+              type: integer
+          required:
+            - token
+            - type
+      required:
+        - login
+        - password
+        - name
+        - cellphone
+        - account
+        - pin
+    notificationApprovedResponse:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            name:
+              type: string
+            cellphone:
+              type: string
+            login:
+              type: string
+            accountId:
+              type: string
+            mustChangePassword:
+              type: boolean
+            mustChangePin:
+              type: boolean
+            email:
+              type: string
+            loginCount:
+              type: integer
+            firstLogin:
+              type: boolean
+            id:
+              type: string
+            deletedAt:
+              type: string
+            createdAt:
+              type: string
+            updatedAt:
+              type: string
+        publicKey:
+          type: string
+    changePasswordInput:
+      type: object
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+        taxIdentifier:
+          type: string
+      required:
+        - token
+        - password
+        - taxIdentifier
+    validatePasswordInput:
+      type: object
+      properties:
+        token:
+          type: string
+        taxIdentifier:
+          type: string
+      required:
+        - token
+        - taxIdentifier

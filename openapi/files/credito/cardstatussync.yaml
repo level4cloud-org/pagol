@@ -1,0 +1,16 @@
+openapi: 3.0.1
+info:
+  title: card-status-sync-hml
+  version: 1.0.0
+paths:
+  /card-status-sync:
+    get:
+      x-amazon-apigateway-integration:
+        httpMethod: POST
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:355430234621:function:card-status-sync-<ENV>-getCardStatusSync/invocations
+        passthroughBehavior: when_no_match
+        timeoutInMillis: 29000
+        type: aws_proxy
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+components: {}
+x-amazon-apigateway-minimum-compression-size: 1024

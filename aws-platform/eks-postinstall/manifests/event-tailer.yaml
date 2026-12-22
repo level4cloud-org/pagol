@@ -1,0 +1,19 @@
+apiVersion: logging-extensions.banzaicloud.io/v1alpha1
+kind: EventTailer
+metadata:
+  name: eventtailer
+  namespace: kube-system
+spec:
+  controlNamespace: kube-system
+  positionVolume:
+    pvc:
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: efs-sc
+        resources:
+          requests:
+            storage: 10Gi
+  workloadOverrides:
+    nodeSelector:
+      beta.kubernetes.io/arch: "amd64"

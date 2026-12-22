@@ -1,0 +1,16 @@
+openapi: 3.0.1
+info:
+  version: 1.0.0
+  title: httpApi-lambda-integration
+paths:
+  /:
+    get:
+      responses:
+        "200":
+          description: 200 response
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        httpMethod: POST
+        uri: arn:aws:lambda:us-east-1:136587780966:function:teste
+        credentials: arn:aws:iam::136587780966:role/apigateway-invoke-lambda-role
+        payloadFormatVersion: "2.0"

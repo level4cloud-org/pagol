@@ -1,0 +1,174 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  bankeiro-dev-us-east-1-dev:
+    aws_region: us-east-1
+    aws_account_id: 714307783515
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: bankeiro-dev
+    environment_name: dev
+    network_name: bankeiro
+    shared_account_id: 839318532592
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    route53: []
+    cloudwatch:
+      enabled: false
+      custom_log_groups: []
+    iam_roles: []
+    step_functions: []
+    custom_sg: []
+    lambdas: []
+      # - name: subscription_orchestrator
+      #   description: Main lambda function for miles
+      #   #filename: miles_main_prod.zip
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: main.handler
+      #   layers: []
+      #   publish: true
+      #   timeout: 5
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: nodejs14.x
+      #   environment: {}
+      #   example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   memory_size: 128
+      #   #file_system_config:
+      #   retention_log_days: 7
+      #   enable_subnet: false
+      #   enable_outgoing_traffic: true
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:PutObject"
+      #         - "s3:GetObject"
+      #         - "s3:ListBucket"
+      #         - "s3:DeleteObject"
+      #       Resource: 
+      #         - "arn:aws:s3:::subscription-reports-dev"
+      #         - "arn:aws:s3:::subscription-reports-dev/*"    
+      #     - Effect: Allow
+      #       Action:
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:DescribeInstances"
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:AttachNetworkInterface"
+      #         - "ec2:DescribeNetworkInterfaces"
+      #         - "ec2:DeleteNetworkInterface"
+      #       Resource: 
+      #         - "*"
+      # - name: lambda-dev-bankeiro-domainbackoffice
+      #   description: Lambda for Cloudfront headers modify
+      #   filename: lambda-cf-edge.zip
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: index.handler
+      #   #layers:
+      #   publish: true
+      #   timeout: 5
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: nodejs14.x
+      #   #example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   memory_size: 128
+      #   #file_system_config:
+      #   retention_log_days: 7
+      #   enable_subnet: false
+      #   s3_trigger: []
+      #   policies_permissions: []
+      #   service_principals:
+      #     - lambda.amazonaws.com
+      #     - edgelambda.amazonaws.com
+      # - name: lambda-dev-bankeiro-bill-cancelation
+      #   description: Lambda for bill cancelation service
+      #   # filename:
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: index.handler
+      #   layers: []
+      #   publish: true
+      #   timeout: 60
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: nodejs14.x
+      #   example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   environment: {}
+      #   memory_size: 128
+      #   #file_system_config:
+      #   retention_log_days: 7
+      #   enable_subnet: false
+      #   s3_trigger: []
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:DescribeInstances"
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:AttachNetworkInterface"
+      #         - "ec2:DescribeNetworkInterfaces"
+      #         - "ec2:DeleteNetworkInterface"
+      #       Resource:
+      #         - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:*"
+      #       Resource:
+      #         - "arn:aws:s3:::bill-cancelation-reports-vindi-dev"
+      #         - "arn:aws:s3:::bill-cancelation-reports-vindi-dev/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "kms:Decrypt"
+      #         - "kms:DescribeKey"
+      #         - "kms:Encrypt"
+      #         - "kms:GenerateDataKey"
+      #       Resource:
+      #         - "arn:aws:kms:us-east-1:714307783515:key/1a904e50-c2cf-4fd8-9c8b-8d965e6e4c92"
+      #     - Effect: Allow
+      #       Action:
+      #         - "dynamodb:*"
+      #       Resource:
+      #         - "*"
+      #   service_principals:
+      #     - lambda.amazonaws.com
+      #     - edgelambda.amazonaws.com
+    lambda_config: []
+    event_hub:
+      enabled: true
+    event_bridge: []
+    eventbridge:
+      enabled: false
+    sqs: []
+    ssm:
+      strings: {}
+      secured_strings: []
+        # - /dev/common/FAROL_KEY_ADM
+        # - /dev/common/FAROL_KEY_CLIENT
+        # - /dev/flagsmith/FLAGSMITH_URL
+        # - /dev/lista-restritiva/DB_HOST
+        # - /dev/lista-restritiva/DB_NAME
+        # - /dev/lista-restritiva/DB_USER
+        # - /dev/lista-restritiva/DB_PORT
+        # - /dev/lista-restritiva/DB_REGION
+        # - /dev/lista-restritiva/FLAGSMITH_KEY
+        # - /dev/lista-restritiva/RESTRICTIVE_LIST_BASE_URL
+        # - ecs-cwagent
+        # # - /app/dev/MY_SECRET
+    secrets: []
+      # - name: /bankeiro/dev/app
+      # - name: /bankeiro/dev/auth
+      # - name: /bankeiro/dev/backoffice
+      # - name: /bankeiro/dev/debit-card-biz
+      # - name: /bankeiro/dev/miles-money-converter
+      # - name: /conta/rds

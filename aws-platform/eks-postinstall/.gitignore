@@ -1,0 +1,7 @@
+.kube-config
+.terraform*
+.one
+eks-ohio-*
+eks-ohio-prod
+.env.oni-auth
+.env.auth

@@ -1,0 +1,90 @@
+- name: private-pix-keys
+  type: rest
+  api_id: qo96mx30pd
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:136587780966:certificate/56a294e4-cf9f-41a6-a1d8-656e8668b880
+  domains:
+    - name: private-pix-keys.hml.apps.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-keys-hotfix
+  type: rest
+  api_id: 068y418umd
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:136587780966:certificate/408c1f31-530c-4cf0-85b3-e08be6969a1e
+  domains:
+    - name: private-pix-keys.hotfix.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-payments
+  type: rest
+  api_id: e5mung2zg8
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:136587780966:certificate/56a294e4-cf9f-41a6-a1d8-656e8668b880
+  domains:
+    - name: private-pix-payments.hml.apps.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-payments-hotfix
+  type: rest
+  api_id: tj9q5v6px0
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:136587780966:certificate/408c1f31-530c-4cf0-85b3-e08be6969a1e
+  domains:
+    - name: private-pix-payments.hotfix.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-payments-job
+  type: rest
+  api_id: 1ungnot1f9
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:136587780966:certificate/56a294e4-cf9f-41a6-a1d8-656e8668b880
+  domains:
+    - name: private-pix-payments-job.hml.apps.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-payments-job-hotfix
+  type: rest
+  api_id: jadbothnxl
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:136587780966:certificate/408c1f31-530c-4cf0-85b3-e08be6969a1e
+  domains:
+    - name: private-pix-payments-job.hotfix.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-limits-job
+  type: rest
+  api_id: 7s3zijdftj
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:136587780966:certificate/56a294e4-cf9f-41a6-a1d8-656e8668b880
+  domains:
+    - name: private-pix-limits-job.hml.apps.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-limits-job-hotfix
+  type: rest
+  api_id: 6l5x8zjxlf
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:136587780966:certificate/408c1f31-530c-4cf0-85b3-e08be6969a1e
+  domains:
+    - name: private-pix-limits-job.hotfix.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-qrcode
+  type: rest
+  api_id: lcr1rgdsa7
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:136587780966:certificate/56a294e4-cf9f-41a6-a1d8-656e8668b880
+  domains:
+    - name: private-pix-qrcode.hml.apps.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true
+- name: private-pix-qrcode-hotfix
+  type: rest
+  api_id: lcr1rgdsa7
+  stage: default
+  default_certificate_arn: arn:aws:acm:us-east-1:136587780966:certificate/408c1f31-530c-4cf0-85b3-e08be6969a1e
+  domains:
+    - name: private-pix-qrcode.hotfix.pagol.com.br
+      api_route_mapping: v1
+      use_default_certificate: true

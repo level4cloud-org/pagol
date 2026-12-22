@@ -1,0 +1,40 @@
+apiVersion: karpenter.k8s.aws/v1alpha1
+kind: AWSNodeTemplate
+metadata:
+  name: generalx86
+  namespace: kube-system
+  labels:
+    arch: x86
+spec:
+  subnetSelector:   
+    Scheme: private
+  launchTemplate: template-karpenter-${cluster_name}-x86               
+---
+apiVersion: karpenter.sh/v1alpha5
+kind: Provisioner
+metadata:
+  name: generalx86
+  namespace: kube-system
+spec:
+  requirements:
+    - key: karpenter.sh/capacity-type
+      operator: In
+      values: ["spot"]
+    - key: "node.kubernetes.io/instance-type" 
+      operator: In
+      values: ["t3.large","t3a.large","t3.xlarge","t3a.xlarge"]
+    - key: "topology.kubernetes.io/zone" 
+      operator: In
+      values: ["us-east-1a", "us-east-1b","us-east-1c"]    
+    - key: "kubernetes.io/arch"
+      operator: In
+      values: ["amd64"]      
+  labels:
+    appstype: generalx86
+  limits:
+    resources:
+      cpu: 8
+      memory: 16Gi
+  ttlSecondsAfterEmpty: 120
+  providerRef:
+    name: generalx86

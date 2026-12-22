@@ -1,0 +1,11 @@
+####### MATERA NONPROD ###############
+
+gateway -> Não sei para que serve, vou checar... Mas tem Elastic IP. 
+pagol-mp-hml-Nagios -> O monitoramento agora é feito de outra forma.
+pagol-mp-hml-Oracle / pagol-mp-hml-Oracle-3 -> Tem diferença? Acho que o Diego pode saber.
+Oracle-restore -> Está stopped, talvez o Diego saiba.
+pagol-mp-hml-keycloak -> Está sendo usado? 
+dnx-mp-hml-JobFinancialProcess -> Estava com instâncias t3.medium e maiores, já foi ajustado para t3.small e t3a.small.
+pagol-mp-hml-ApiServer -> NA spot.io estava com a opção de instância m5.large, foi deixada só a t3.large e t3a.large. Estudando de pode ser uma t3a.small. Pois por ser o centralizador da API, pode ficar sobrecarregado.
+Config-server analisar dia 05
+Instancias pagol-mp-hml-Tomcat-blue / pagol-mp-hml-Tomcat-judccs-blue -> São as blue, que não foram usadas.

@@ -1,0 +1,888 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+
+  root:
+    aws_region: us-east-1
+    aws_account_id: 922692570731
+    org_name: pagol  
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::-----:saml-provider/AWSSSO_f33fe6c7ab733e16_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: false
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"          
+
+  audit:
+    aws_region: us-east-1
+    aws_account_id: 731554995671   # Account Audit 
+    org_name: pagol  
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::-----:saml-provider/AWSSSO_f33fe6c7ab733e16_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: false
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  shared-services:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: 839318532592
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: "StackSet-identity-baseline-pagol-390f1fff-352c-45c0-9520-e3afc53151e3"   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: true
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::839318532592:saml-provider/AWSSSO_46eabeb3d5d285c8_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: false
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      #disable it if you're not using bitbucket
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/dnx-labs/pipelines-config/identity/oidc"
+      workspace_uuid: "{61668bf8-425d-4e00-9d58-8edef410474a}"
+      audience: "ari:cloud:bitbucket::workspace/61668bf8-425d-4e00-9d58-8edef410474a"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "*:*"
+
+  bankeiro-dev:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "714307783515"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::----------:saml-provider/AWSSSO_04e5765b20a3ff8b_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: true
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  bankeiro-nonprod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "355430234621"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::355430234621:saml-provider/AWSSSO_04e5765b20a3ff8b_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: true
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  bankeiro-prod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "449647456576"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::449647456576:saml-provider/AWSSSO_9f94e1b9c6f20dec_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: false
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  apps-dev:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "262237450766"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::-----------:saml-provider/AWSSSO_8fb41464a559f9a5_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: false
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  apps-nonprod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "136587780966"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::136587780966:saml-provider/AWSSSO_8fb41464a559f9a5_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: false
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  apps-prod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "445509378436"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::445509378436:saml-provider/AWSSSO_d4c55376242a9bfe_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: false
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  matera-nonprod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "934385601246"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::934385601246:saml-provider/AWSSSO_e6b0cd454af3e5ae_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: false
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  matera-prod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "449017856916"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: true
+      create_user: true                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::449017856916:saml-provider/AWSSSO_66c8f515a0a6bb04_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: false
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  funcao-nonprod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "501793939592"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::501793939592:saml-provider/AWSSSO_3a90a11fd852de13_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: false
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  funcao-prod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "058999017419"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::058999017419:saml-provider/AWSSSO_f33fe6c7ab733e16_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: false
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  antecipacao-dev:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "866535463725"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::----------:saml-provider/AWSSSO_04e5765b20a3ff8b_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: true
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  antecipacao-nonprod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "674699586558"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::----------:saml-provider/AWSSSO_04e5765b20a3ff8b_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: true
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  antecipacao-prod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "365339066021"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::----------:saml-provider/AWSSSO_04e5765b20a3ff8b_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: true
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  credito-nonprod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "769505386482"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::355430234621:saml-provider/AWSSSO_04e5765b20a3ff8b_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: true
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  sistemas-pagamento-dev:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "339713067359"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::----------:saml-provider/AWSSSO_04e5765b20a3ff8b_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: true
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"
+
+  sistemas-pagamento-hml:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "975050206043"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::----------:saml-provider/AWSSSO_04e5765b20a3ff8b_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: true
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"          
+
+
+  sistemas-pagamento-prod:
+    aws_region: us-east-1               # This stack does only IAM, which is a global resource, so region here is not relevant
+    aws_account_id: "767397905466"
+    org_name: pagol                # Name of this organization (slug)
+    baseline_cf_stack_name: ""   # Name of CF stack that creates InfraDeploy and SAMLProvider - usually `identity-baseline`
+    job_function_roles:
+      enabled: false                     # disable when using AWS SSO
+      create_default_roles: false
+    ci_deploy:
+      enabled: false
+      create_user: false                # only for bitbucket or ci tools that require it
+      create_instance_profile: true     # only for ci tools that run within the account (buildkite, gitlab)
+    ci_deploy_access:
+      enabled: true
+      trust_account_ids:                # will automatically trust ci_deploy role and user if created
+        - "839318532592"                # trust ci_deploy, usually shared-services account
+      trust_arns: []
+    saml_provider:
+      get_from_baseline_cf_stack: false
+      # or
+      existing_arn: "arn:aws:iam::----------:saml-provider/AWSSSO_04e5765b20a3ff8b_DO_NOT_DELETE"    # Enter ARN when using AWS SSO or other SAML created manually in the account
+    iam_password_policy:
+      enabled: true
+    aws_support_role:
+      enabled: true
+    azure_list_roles_user:
+      enabled: false
+    bitbucket_oidc: # See: https://support.atlassian.com/bitbucket-cloud/docs/deploy-on-aws-using-bitbucket-pipelines-openid-connect/
+      enabled: false
+      identity_provider_url: "https://api.bitbucket.org/2.0/workspaces/adenot-dnx/pipelines-config/identity/oidc"
+      workspace_uuid: "{f88f48e3-0157-451b-b5bd-bef11a6f5fae}"
+      audience: "ari:cloud:bitbucket::workspace/f88f48e3-0157-451b-b5bd-bef11a6f5fae"
+      roles:
+        - name: "CIDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/CIDeployAccess
+          conditions: # {REPOSITORY_UUID}*:{ENVIRONMENT_UUID}:*  OR  {REPOSITORY_UUID}:* # Max of ~30 conditions
+            - "*:*"
+        - name: "InfraDeployBitbucket"
+          assume_roles:
+            - arn:aws:iam::*:role/InfraDeployAccess
+          conditions:
+            - "{d42bdb97-358c-4f1b-81d0-90d1f191e37d}:*"          

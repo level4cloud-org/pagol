@@ -1,0 +1,21 @@
+{
+    "users": [
+        {
+            "username": "service-account-mp-api-server-admin",
+            "enabled": true,
+            "totp": false,
+            "emailVerified": false,
+            "serviceAccountClientId": "MP-Api-Server-Admin",
+            "disableableCredentialTypes": [],
+            "requiredActions": [],
+            "clientRoles": {
+                "realm-management": [
+                    "manage-clients",
+                    "manage-realm"
+                ]
+            },
+            "notBefore": 0,
+            "groups": []
+        }
+    ]
+}

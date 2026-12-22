@@ -1,0 +1,119 @@
+{
+  "info": {
+    "_postman_id": "a38b597a-4f62-4954-ab83-4e7506ce1f1d",
+    "name": "Lambda Boilerplate Node",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "765514"
+  },
+  "item": [
+    {
+      "name": "Create Task",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is an object with statusCode property\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an('object').that.has.property('statusCode');",
+              "});",
+              "",
+              "pm.test(\"Response is an object with message property\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an('object').that.has.property('message');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"id\" : \"1\",\n    \"title\" : \"Titulo\",\n    \"description\" : \"Descrição\",\n    \"completed\" : true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url_newman}}/task",
+          "host": ["{{url_newman}}"],
+          "path": ["task"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Pokemon - Teste Auth",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "",
+              "console.log(pm.environment);",
+              "",
+              "pm.test(\"Response status code is 500\", function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "});",
+              "",
+              "",
+              "pm.test(\"Message field is a non-empty string\", function () {",
+              "    const responseData = pm.response.json();",
+              "",
+              "    pm.expect(responseData.message).to.be.a('string').and.to.have.lengthOf.at.least(1, \"Value should not be empty\");",
+              "});",
+              "",
+              "",
+              "pm.test(\"Pokemon field is a non-empty string\", function () {",
+              "    const responseData = pm.response.json();",
+              "",
+              "    pm.expect(responseData.pokemon).to.be.a('string').and.to.have.lengthOf.at.least(1, \"Value should not be empty\");",
+              "});",
+              "",
+              "",
+              "pm.test(\"Verify that the event object is present in the response\", function () {",
+              "    const responseData = pm.response.json();",
+              "",
+              "    pm.expect(responseData.event).to.exist;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url_newman}}/testauth",
+          "host": ["{{url_newman}}"],
+          "path": ["testauth"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    }
+  ]
+}

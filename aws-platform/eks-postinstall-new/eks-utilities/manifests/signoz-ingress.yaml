@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  namespace: platform
+  name: signoz-ingress
+  annotations:
+    alb.ingress.kubernetes.io/group.name: ${group_name}
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS":443}]'
+    alb.ingress.kubernetes.io/scheme: ${scheme}
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/success-codes: 200-499
+    kubernetes.io/ingress.class: alb
+spec:  
+  rules:
+    - host: "${subdomain}.${domain}"
+      http:
+        paths:
+          - path: /*
+            pathType: ImplementationSpecific          
+            backend:
+              service:
+                name: signoz-frontend
+                port:
+                  number: 3301                  

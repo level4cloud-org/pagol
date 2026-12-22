@@ -1,0 +1,22 @@
+image:
+  name: 839318532592.dkr.ecr.us-east-1.amazonaws.com/base-image:16
+  aws:
+    access-key: $AWS_ACCESS_KEY_ID
+    secret-key: $AWS_SECRET_ACCESS_KEY
+
+pipelines:
+  pull-requests:
+    '{dev,hml}':
+      import: shared-pipeline:main:pipeline-lambda-check-pr
+    feature/*:
+      import: shared-pipeline:main:pipeline-lambda-check-pr
+  branches:
+    dev:
+      import: shared-pipeline:main:pipeline-lambda-deploy-dev
+    hml:
+      import: shared-pipeline:main:pipeline-lambda-jira-hml
+  custom:
+    hml:
+      import: shared-pipeline:main:pipeline-lambda-deploy-hml
+    main:
+      import: shared-pipeline:main:pipeline-lambda-deploy-prd

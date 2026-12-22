@@ -1,0 +1,1894 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  bankeiro-dev-us-east-1-dev:
+    aws_region: us-east-1
+    aws_account_id: "714307783515"
+    org_name: pagol # Name of this organization (slug)
+    org_id: "o-8ecwon9a3k"
+    account_name: bankeiro-dev
+    environment_name: dev
+    shared_account_id: "839318532592"
+    account_alias: false # Create account alias using account_name as value
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    domain:
+      enabled: true
+      zones:
+        - route53_domain: dev.bank.pagol.com.br
+          private: false
+    network:
+      enabled: true
+      name: bankeiro
+      is_service_acccount: false
+      vpc_cidr: 10.247.0.0/16
+      vpc_newbits: 4 # size of subnets:  16 + 4 = /20
+      multi_nat: false
+      transit_subnet: false
+      create_nat: false # false to use tgw
+      vpc_endpoints:
+        - execute-api
+    transit-gateway: 
+      enabled: true
+      nacls: # Adiciona regras no NACL para permitir o tráfego entre as VPCs do transit
+        private:
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5000
+            protocol: tcp
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5500
+            protocol: udp
+          - name: apps-dev
+            cidr_block: 10.250.0.0/16
+            rule_number: 6000
+            protocol: tcp
+          - name: apps-dev
+            cidr_block: 10.250.0.0/16
+            rule_number: 6500
+            protocol: udp
+        secure:
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5000
+            protocol: tcp
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5500
+            protocol: udp
+      routes: # required to create route to tgw
+        private:
+          - name: shared
+            destination_cidr_block: 0.0.0.0/0
+          - name: apps-dev
+            destination_cidr_block: 10.250.0.0/16
+        secure:
+          - name: shared
+            destination_cidr_block: 10.27.0.0/16
+
+    vpn:
+      enabled: false # requires network.enabled
+    vpn_client:
+      enabled: false
+    elb: []
+    sqs:
+      - name: sqs-dev-hub
+      - name: sqs-compra-milhas-hub
+    eks:
+      enabled: false
+    ecs:
+      libs: []
+      create_iam_service_linked_role: false
+      clusters:
+        - name: dev-apps
+          create_capacity_provider: true
+          fargate_only: false
+          alb: true
+          alb_internal: true
+          instance_types:
+            - t3.medium
+            - t3a.medium
+            - t3.large
+            - t3a.large
+          asg_min: 0
+          asg_max: 0
+          asg_target_capacity: 100
+          container_insights: true
+          spot_instance_pools: 2
+          shutdown_schedule:
+            enabled: true
+            cron_start: "0 8 * * *"
+            cron_stop:  "0 22 * * *"
+            time_zone?: "America/Belem"
+          alb_sg_extra_rules:
+            - name: ag-sg
+              ecs_name: dev-apps
+              description: api gateway access
+              type: ingress
+              from_port: 433
+              to_port: 433
+              protocol: TCP
+              cidr_blocks: 10.27.0.0/16
+            - name: apps-dev
+              ecs_name: dev-apps
+              description: apps-dev
+              type: ingress
+              from_port: 433
+              to_port: 433
+              protocol: TCP
+              cidr_blocks: 10.250.0.0/16
+          certificate: default
+          wafv2_managed_block_rule_groups: []
+          # - AWSManagedRulesCommonRuleSet
+            # - AWSManagedRulesAmazonIpReputationList
+            # - AWSManagedRulesAnonymousIpList
+            # - AWSManagedRulesLinuxRuleSet
+            # - AWSManagedRulesSQLiRuleSet
+      efs_aps: []
+      apps:
+        - name: keycloak
+          cluster_name: dev-apps
+          hostnames:
+            - "keycloak.dev.bank.pagol.com.br"
+          hosted_zone: dev.bank.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/"
+          healthcheck_matcher: 200-499
+          healthcheck_timeout: 90
+          healthcheck_interval: 120
+          cloudwatch_logs_export: false
+          create_iam_codedeployrole: false
+          autoscaling_target_cpu: 100
+          autoscaling_target_memory: 100
+          #task_role_arn: bankeiro_auth
+          launch_type: "EC2"
+          container_port: 8080
+          alb_type: "INTERNAL"
+          individual_task_role: false
+          kms: "alias/secretsmanager"
+          secret: "/bankeiro/dev/auth"
+          individual_sg: false
+          allow_security_group_ids: []
+          sg_ecs_nodes_outbound_cidrs: ["0.0.0.0/0"]
+          codepipeline:
+            enabled: false
+            bucket_public_access_block:
+              block_public_acls: true
+              block_public_policy: true
+              ignore_public_acls: true
+              restrict_public_buckets: true
+            bucket_policy:
+              Statement:
+                - Effect: Allow
+                  Principal:
+                    AWS: "714307783515"
+                  Action:
+                    - "S3:*"
+                  Resource: ""
+          codecommit_repo: bankeiro-auth
+          ecr_repo: auth
+          custom_role_enabled: true
+          trusted_accounts: arn:aws:iam::714307783515:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_mblabs-dev-access_8fe5365d6b60fd1e
+          autoscaling_min: 1
+          autoscaling_max: 1
+          custom_roles:
+            name: auth-keycloak
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/dev-apps/keycloak:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: SecretAccess
+                actions:
+                  - "secretsmanager:GetSecretValue"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/bankeiro/dev/auth-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/conta/database/rds-proxy-*"
+              - name: KmsAcces
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0"
+                  - "arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0" # aws secretsmanager
+              - name: SSM
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/xray/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/ecs-cwagent*"
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:714307783515:dbuser:prx-0ca3d70d5c86d1820/*"
+        - name: keycloak-fix
+          cluster_name: dev-apps
+          hostnames:
+            - "keycloak-fix.dev.bank.pagol.com.br"
+          hosted_zone: dev.bank.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/"
+          healthcheck_matcher: 200-499
+          healthcheck_timeout: 90
+          healthcheck_interval: 120
+          cloudwatch_logs_export: false
+          create_iam_codedeployrole: false
+          autoscaling_target_cpu: 100
+          autoscaling_target_memory: 100
+          autoscaling_min: 0
+          autoscaling_max: 0
+          #task_role_arn: bankeiro_auth
+          launch_type: "EC2"
+          container_port: 8080
+          alb_type: "INTERNAL"
+          individual_task_role: false
+          kms: "alias/secretsmanager"
+          secret: "/bankeiro/dev/auth"
+          individual_sg: false
+          allow_security_group_ids: []
+          sg_ecs_nodes_outbound_cidrs: ["0.0.0.0/0"]
+          codepipeline:
+            enabled: false
+            bucket_public_access_block:
+              block_public_acls: true
+              block_public_policy: true
+              ignore_public_acls: true
+              restrict_public_buckets: true
+            bucket_policy:
+              Statement:
+                - Effect: Allow
+                  Principal:
+                    AWS: "714307783515"
+                  Action:
+                    - "S3:*"
+                  Resource: ""
+          codecommit_repo: bankeiro-auth
+          ecr_repo: auth
+          custom_role_enabled: true
+          trusted_accounts: arn:aws:iam::714307783515:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_mblabs-dev-access_8fe5365d6b60fd1e
+          custom_roles:
+            name: auth-keycloak
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/dev-apps/keycloak:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: SecretAccess
+                actions:
+                  - "secretsmanager:GetSecretValue"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/bankeiro/dev/auth-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/conta/database/rds-proxy-*"
+              - name: KmsAcces
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0"
+                  - "arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0" # aws secretsmanager
+              - name: SSM
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/xray/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/ecs-cwagent*"
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:714307783515:dbuser:prx-0ca3d70d5c86d1820/*"
+        - name: app
+          cluster_name: dev-apps
+          hostnames:
+            - api-app.dev.bank.pagol.com.br
+          hosted_zone: dev.bank.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health/status"
+          cloudwatch_logs_export: false
+          create_iam_codedeployrole: false
+          #task_role_arn: bankeiro_app
+          autoscaling_target_cpu: 100
+          autoscaling_target_memory: 100
+          launch_type: "EC2"
+          fargate_spot: true
+          container_port: 3025
+          alb_type: "INTERNAL"
+          codepipeline:
+            enabled: false
+            bucket_public_access_block:
+              block_public_acls: true
+              block_public_policy: true
+              ignore_public_acls: true
+              restrict_public_buckets: true
+            bucket_policy:
+              Statement:
+                - Effect: Allow
+                  Principal:
+                    AWS: "714307783515"
+                  Action:
+                    - "S3:*"
+                  Resource: ""
+          codecommit_repo: bankeiro-app
+          ecr_repo: app
+          custom_role_enabled: true
+          trusted_accounts: arn:aws:iam::714307783515:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_mblabs-dev-access_8fe5365d6b60fd1e
+          autoscaling_min: 1
+          autoscaling_max: 10
+          custom_roles:
+            name: app
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/dev-apps/app:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:BANKEIRO-PAGOL-APP-API-development:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:BANKEIRO-PAGOL-APP-API-production:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: PinpointAccess
+                actions:
+                  - "mobiletargeting:SendMessages"
+                  - "mobiletargeting:SendUsersMessages"
+                  - "cloudwatch:PutMetricData"
+                  - "sms-voice:SendTextMessage"
+                resources:
+                  - "*"
+              - name: SSM
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/flagsmith/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/bff/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/xray/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/ecs-cwagent*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/lista-restritiva/*"
+              - name: S3Access
+                actions:
+                  - "S3:*"
+                resources:
+                  - "arn:aws:s3:::bankeiro-public-dev"
+                  - "arn:aws:s3:::bankeiro-secure-dev"
+              - name: S3Write
+                actions:
+                  - "s3:PutObject"
+                  - "s3:PutObjectAcl"
+                  - "s3:GetObject"
+                  - "s3:GetObjectAcl"
+                  - "s3:DeleteObject"
+                resources:
+                  - "arn:aws:s3:::bankeiro-secure-dev/*"
+                  - "arn:aws:s3:::bankeiro-secure-dev/*/*"
+                  - "arn:aws:s3:::bankeiro-public-dev/*"
+                  - "arn:aws:s3:::bankeiro-public-dev/*/*"
+              - name: SecretAccess
+                actions:
+                  - "secretsmanager:GetSecretValue"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/bankeiro/dev/app-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:conta/google/consulta-cep-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/conta/database/rds-proxy-*"
+                  # - "arn:aws:secretsmanager:us-east-1:714307783515:secret:*"
+              - name: S3GetObj
+                actions:
+                  - "s3:GetObject"
+                resources:
+                  - "arn:aws:s3:::prod-us-east-1-starport-layer-bucket/*"
+              - name: SQSAccess
+                actions:
+                  - "sqs:DeleteMessage"
+                  - "sqs:PurgeQueue"
+                  - "sqs:ReceiveMessage"
+                  - "sqs:SendMessage"
+                resources:
+                  - "arn:aws:sqs:us-east-1:714307783515:sqs-dev-hub"
+                  - "arn:aws:sqs:us-east-1:714307783515:pix-baas-bmp-transactions"
+                  - "arn:aws:sqs:us-east-1:714307783515:pix-baas-bmp-transactions.fifo"
+              - name: KmsAcces
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:714307783515:key/9ce5514e-7a33-4d7f-aaf9-27b7b1443bf2"
+                  - "arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0"
+                  - "arn:aws:kms:us-east-1:714307783515:key/bc8bc721-6e05-48d7-9844-b75dc587e0be" # aws/secretsmanager bankeiro-dev
+                  - "arn:aws:kms:us-east-1:714307783515:key/5531cfcb-3df9-4037-9c26-e61e77fbefca" # sqs-apps bankeiro-dev
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:714307783515:dbuser:prx-0ca3d70d5c86d1820/*"
+        - name: compra-milhas-app
+          cluster_name: dev-apps
+          hostnames:
+            - api-compra-milhas.dev.bank.pagol.com.br
+          hosted_zone: dev.bank.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health/status"
+          cloudwatch_logs_export: false
+          create_iam_codedeployrole: false
+          #task_role_arn: bankeiro_app
+          launch_type: "EC2"
+          container_port: 3025
+          alb_type: "INTERNAL"
+          codepipeline: []
+          codecommit_repo: []
+          ecr_repo: compra-milhas-app
+          custom_role_enabled: true
+          trusted_accounts: arn:aws:iam::714307783515:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_mblabs-dev-access_8fe5365d6b60fd1e
+          autoscaling_min: 1
+          autoscaling_max: 1
+          autoscaling_target_cpu: 100
+          autoscaling_target_memory: 100
+          custom_roles:
+            name: compra-milhas
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/dev-apps/app:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:BANKEIRO-PAGOL-COMPRA-MILHAS-API-development:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:BANKEIRO-PAGOL-COMPRA-MILHAS-API-production:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: PinpointAccess
+                actions:
+                  - "mobiletargeting:SendMessages"
+                  - "mobiletargeting:SendUsersMessages"
+                  - "cloudwatch:PutMetricData"
+                  - "sms-voice:SendTextMessage"
+                resources:
+                  - "*"
+              - name: SSM
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/flagsmith/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/bff/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/xray/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/ecs-cwagent*"
+              - name: SecretAccess
+                actions:
+                  - "secretsmanager:GetSecretValue"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/bankeiro/dev/app-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:conta/google/consulta-cep-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/conta/database/rds-proxy-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/keycloak/app-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/loyalty/pagol/compra-milhas-itau-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/matera/mp-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/vindi/vr-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/aws/rds-proxy-bankeiro-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/loyalty/pagol/compra-milhas-config-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/2rp/antifraude-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/pagol/decrypt-pin-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/pagol/loyalty-app-server-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/aws/pinpoint-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/firebase/notification-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/loyalty/pagol/compra-milhas-event-hub-*"
+              - name: SQSAccess
+                actions:
+                  - "sqs:DeleteMessage"
+                  - "sqs:PurgeQueue"
+                  - "sqs:ReceiveMessage"
+                  - "sqs:SendMessage"
+                resources:
+                  - "arn:aws:sqs:us-east-1:714307783515:sqs-compra-milhas-hub"
+              - name: KmsAcces
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:714307783515:key/9ce5514e-7a33-4d7f-aaf9-27b7b1443bf2"
+                  - "arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0"
+                  - "arn:aws:kms:us-east-1:714307783515:key/bc8bc721-6e05-48d7-9844-b75dc587e0be" # aws secretsmanager
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:714307783515:dbuser:prx-0ca3d70d5c86d1820/*"
+        - name: site-backoffice
+          cluster_name: dev-apps
+          hostnames:
+            - backoffice.dev.bank.pagol.com.br
+          hosted_zone: dev.bank.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health/status"
+          healthcheck_matcher: 200-499
+          cloudwatch_logs_export: false
+          create_iam_codedeployrole: false
+          launch_type: "EC2"
+          container_port: 80
+          alb_type: "INTERNAL"
+          codepipeline:
+            enabled: false
+          autoscaling_min: 1
+          autoscaling_max: 1
+          autoscaling_target_cpu: 100
+          autoscaling_target_memory: 100
+        # - name: site-ibk
+        #   cluster_name: dev-apps
+        #   hostnames:
+        #     - ibk.dev.bank.pagol.com.br
+        #   hosted_zone: dev.bank.pagol.com.br
+        #   hostname_create: true
+        #   healthcheck_path: "/health/status"
+        #   healthcheck_matcher: 200-499
+        #   cloudwatch_logs_export: false
+        #   create_iam_codedeployrole: false
+        #   launch_type: "EC2"
+        #   container_port: 80
+        #   alb_type: "INTERNAL"
+        #   codepipeline:
+        #     enabled: false
+        #   autoscaling_min: 0
+        #   autoscaling_max: 0
+        #   autoscaling_target_cpu: 100
+        #   autoscaling_target_memory: 100
+        - name: app-back
+          cluster_name: dev-apps
+          hostnames:
+            - api-backoffice.dev.bank.pagol.com.br
+          hosted_zone: dev.bank.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health/status"
+          cloudwatch_logs_export: false
+          create_iam_codedeployrole: false
+          launch_type: "EC2"
+          container_port: 3025
+          alb_type: "INTERNAL"
+          codepipeline:
+            enabled: false
+            bucket_public_access_block:
+              block_public_acls: true
+              block_public_policy: true
+              ignore_public_acls: true
+              restrict_public_buckets: true
+            bucket_policy:
+              Statement:
+                - Effect: Allow
+                  Principal:
+                    AWS: "714307783515"
+                  Action:
+                    - "S3:*"
+                  Resource: ""
+          codecommit_repo: bankeiro-backoffice
+          ecr_repo: backoffice
+          custom_role_enabled: true
+          trusted_accounts: arn:aws:iam::714307783515:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_mblabs-dev-access_8fe5365d6b60fd1e
+          autoscaling_min: 1
+          autoscaling_max: 1
+          autoscaling_target_cpu: 100
+          autoscaling_target_memory: 100
+          custom_roles:
+            name: app-back
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/dev-apps/app-back:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:BANKEIRO-PAGOL-BACKOFFICE-API-production:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: S3Access
+                actions:
+                  - "S3:*"
+                resources:
+                  - "arn:aws:s3:::bankeiro-secure-dev"
+                  - "arn:aws:s3:::bankeiro-public-dev"
+              - name: S3Write
+                actions:
+                  - "s3:PutObject"
+                  - "s3:PutObjectAcl"
+                  - "s3:GetObject"
+                  - "s3:GetObjectAcl"
+                  - "s3:DeleteObject"
+                resources:
+                  - "arn:aws:s3:::bankeiro-secure-dev/*"
+                  - "arn:aws:s3:::bankeiro-secure-dev/*/*"
+                  - "arn:aws:s3:::bankeiro-public-dev/*"
+                  - "arn:aws:s3:::bankeiro-public-dev/*/*"
+              - name: SecretAccess
+                actions:
+                  - "secretsmanager:GetSecretValue"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/bankeiro/dev/backoffice-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/conta/database/rds-proxy-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:conta/google/consulta-cep-*"
+              - name: KmsAcces
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0"
+                  - "arn:aws:kms:us-east-1:714307783515:key/bc8bc721-6e05-48d7-9844-b75dc587e0be" # aws secretsmanager
+              - name: PinpointAccess
+                actions:
+                  - "mobiletargeting:SendMessages"
+                  - "mobiletargeting:SendUsersMessages"
+                  - "cloudwatch:PutMetricData"
+                resources:
+                  - "*"
+              - name: SSM
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/xray/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/ecs-cwagent*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/bff/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/flagsmith/*"
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:714307783515:dbuser:prx-0ca3d70d5c86d1820/*"
+        - name: miles-money-converter
+          cluster_name: dev-apps
+          hostnames:
+            - miles-money-converter.dev.bank.pagol.com.br
+          hosted_zone: dev.bank.pagol.com.br
+          hostname_create: true
+          healthcheck_path: "/health/status"
+          cloudwatch_logs_export: false
+          image: public.ecr.aws/dnxsolutions/nginx-hello:latest
+          create_iam_codedeployrole: false
+          launch_type: "EC2"
+          container_port: 8080
+          alb_type: "INTERNAL"
+          codepipeline:
+            enabled: false
+          codecommit_repo: miles-money-converter
+          ecr_repo: miles-money-converter
+          custom_role_enabled: true
+          autoscaling_min: 1
+          autoscaling_max: 1
+          autoscaling_target_cpu: 100
+          autoscaling_target_memory: 100
+          custom_roles:
+            name: miles-money-converter
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/dev-apps/job:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: PinpointAccess
+                actions:
+                  - "mobiletargeting:SendMessages"
+                  - "mobiletargeting:SendUsersMessages"
+                  - "cloudwatch:PutMetricData"
+                resources:
+                  - "*"
+              - name: SSM
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/flagsmith/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/bff/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/xray/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/ecs-cwagent*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/miles-money-bff/*"
+              - name: S3Write
+                actions:
+                  - "s3:GetObject"
+                resources:
+                  - "arn:aws:s3:::prod-us-east-1-starport-layer-bucket/*"
+              - name: S3WriteGRLoyaltyBucket
+                actions:
+                  - "s3:PutObject"
+                  - "s3:PutObjectAcl"
+                  - "s3:GetObject"
+                  - "s3:GetObjectAcl"
+                  - "s3:DeleteObject"
+                resources:
+                  - "arn:aws:s3:::gr-loyalty-dev/*"
+              - name: SecretAccess
+                actions:
+                  - "secretsmanager:GetSecretValue"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/conta/database/rds-proxy-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/bankeiro/dev/app-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/bankeiro/dev/miles-money-converter-*"
+              - name: S3GetObj
+                actions:
+                  - "s3:GetObject"
+                resources:
+                  - "arn:aws:s3:::prod-us-east-1-starport-layer-bucket/*"
+              - name: SQSAccess
+                actions:
+                  - "sqs:DeleteMessage"
+                  - "sqs:PurgeQueue"
+                  - "sqs:ReceiveMessage"
+                  - "sqs:SendMessage"
+                resources:
+                  - "arn:aws:sqs:us-east-1:714307783515:miles-money-converter"
+              - name: KmsAcces
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:714307783515:key/9ce5514e-7a33-4d7f-aaf9-27b7b1443bf2" #sqs custom
+                  - "arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0" #secrets manager custom
+                  - "arn:aws:kms:us-east-1:714307783515:key/bc8bc721-6e05-48d7-9844-b75dc587e0be" # aws secretsmanager managed
+                  - "arn:aws:kms:us-east-1:714307783515:key/5531cfcb-3df9-4037-9c26-e61e77fbefca" #sqs kms sse
+                  - "arn:aws:kms:us-east-1:714307783515:key/38046756-a069-4ccb-a188-5924bd028740"
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:714307783515:dbuser:prx-0ca3d70d5c86d1820/*"
+      workers: 
+        - name: job
+          cluster_name: dev-apps
+          desired_count: 1
+          cloudwatch_logs_export: false
+          without_capacity_provider: true
+          launch_type: "EC2"
+          alarm_prefix: "bankeiro-dev"
+          codepipeline: false
+          codecommit_repo: bankeiro-job
+          ecr_repo: job
+          custom_role_enabled: true
+          trusted_accounts: arn:aws:iam::714307783515:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_mblabs-dev-access_8fe5365d6b60fd1e
+          custom_roles:
+            name: job
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/dev-apps/job:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: PinpointAccess
+                actions:
+                  - "mobiletargeting:SendMessages"
+                  - "mobiletargeting:SendUsersMessages"
+                  - "cloudwatch:PutMetricData"
+                resources:
+                  - "*"
+              - name: SSM
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/flagsmith/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/bff/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/xray/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/ecs-cwagent*"
+              - name: S3Write
+                actions:
+                  - "s3:GetObject"
+                resources:
+                  - "arn:aws:s3:::prod-us-east-1-starport-layer-bucket/*"
+              - name: SecretAccess
+                actions:
+                  - "secretsmanager:GetSecretValue"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/bankeiro/dev/app-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/conta/database/rds-proxy-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:conta/google/consulta-cep-*"
+              - name: S3GetObj
+                actions:
+                  - "s3:GetObject"
+                resources:
+                  - "arn:aws:s3:::prod-us-east-1-starport-layer-bucket/*"
+              - name: SQSAccess
+                actions:
+                  - "sqs:DeleteMessage"
+                  - "sqs:PurgeQueue"
+                  - "sqs:ReceiveMessage"
+                  - "sqs:SendMessage"
+                resources:
+                  - "arn:aws:sqs:us-east-1:714307783515:sqs-dev-hub"
+              - name: KmsAcces
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:714307783515:key/9ce5514e-7a33-4d7f-aaf9-27b7b1443bf2"
+                  - "arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0"
+                  - "arn:aws:kms:us-east-1:714307783515:key/bc8bc721-6e05-48d7-9844-b75dc587e0be" # aws secretsmanager
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:714307783515:dbuser:prx-0ca3d70d5c86d1820/*"
+        - name: compra-milhas-job
+          cluster_name: dev-apps
+          desired_count: 1
+          cloudwatch_logs_export: false
+          without_capacity_provider: true
+          launch_type: "EC2"
+          alarm_prefix: "compra-milhas-job-dev"
+          codepipeline: false
+          ecr_repo: compra-milhas-job
+          custom_role_enabled: true
+          trusted_accounts: arn:aws:iam::714307783515:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_mblabs-dev-access_8fe5365d6b60fd1e
+          custom_roles:
+            name: compra-milhas-job
+            managed_policies:
+              - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+              - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+            policies:
+              - name: XRayAccess
+                actions:
+                  - "xray:PutTraceSegments"
+                  - "xray:PutTelemetryRecords"
+                  - "xray:GetSamplingRules"
+                  - "xray:GetSamplingTargets"
+                  - "xray:GetSamplingStatisticSummaries"
+                resources:
+                  - "*"
+              - name: CloudWatchAccess
+                actions:
+                  - "logs:DescribeLogGroups"
+                  - "logs:CreateLogGroup"
+                  - "logs:DescribeLogStreams"
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                resources:
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/dev-apps/compra-milhas-job:*"
+                  - "arn:aws:logs:us-east-1:714307783515:log-group:/ecs/ecs-cwagent-fargate:*"
+              - name: PinpointAccess
+                actions:
+                  - "mobiletargeting:SendMessages"
+                  - "mobiletargeting:SendUsersMessages"
+                  - "cloudwatch:PutMetricData"
+                resources:
+                  - "*"
+              - name: SSM
+                actions:
+                  - "ssm:DescribeParameters"
+                  - "ssm:GetParametersByPath"
+                  - "ssm:GetParameters"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameterHistory"
+                resources:
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/flagsmith/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/bff/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/dev/xray/*"
+                  - "arn:aws:ssm:us-east-1:714307783515:parameter/ecs-cwagent*"
+              - name: SecretAccess
+                actions:
+                  - "secretsmanager:GetSecretValue"
+                resources:
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/bankeiro/dev/app-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/conta/database/rds-proxy-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:conta/google/consulta-cep-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/keycloak/app-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/loyalty/pagol/compra-milhas-itau-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/matera/mp-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/vindi/vr-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/aws/rds-proxy-bankeiro-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/loyalty/pagol/compra-milhas-config-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/2rp/antifraude-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/pagol/decrypt-pin-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/pagol/loyalty-app-server-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/aws/pinpoint-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/firebase/notification-*"
+                  - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/loyalty/pagol/compra-milhas-event-hub-*"
+              - name: SQSAccess
+                actions:
+                  - "sqs:DeleteMessage"
+                  - "sqs:PurgeQueue"
+                  - "sqs:ReceiveMessage"
+                  - "sqs:SendMessage"
+                resources:
+                  - "arn:aws:sqs:us-east-1:714307783515:sqs-compra-milhas-hub"
+              - name: KmsAcces
+                actions:
+                  - "kms:Decrypt"
+                  - "kms:Encrypt"
+                  - "kms:GenerateDataKey"
+                resources:
+                  - "arn:aws:kms:us-east-1:714307783515:key/9ce5514e-7a33-4d7f-aaf9-27b7b1443bf2"
+                  - "arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0"
+                  - "arn:aws:kms:us-east-1:714307783515:key/bc8bc721-6e05-48d7-9844-b75dc587e0be" # aws secretsmanager
+              - name: DBProxyConnect
+                actions: 
+                  - "rds-db:connect"
+                resources:
+                  - "arn:aws:rds-db:us-east-1:714307783515:dbuser:prx-0ca3d70d5c86d1820/*"
+      apps_v2: []
+    lambdas:
+      - name: subscription_orchestrator
+        description: Main lambda function for miles
+        #filename: miles_main_prod.zip
+        #s3_bucket:
+        #s3_key:
+        #s3_object_version:
+        handler: main.handler
+        layers: []
+        publish: true
+        timeout: 5
+        #image_uri: dnxbrasil/lambda-node:latest
+        #package_type: Zip
+        runtime: nodejs14.x
+        environment: {}
+        example: lambda_fucntion.py
+        #source_code_hash:
+        memory_size: 128
+        #file_system_config:
+        retention_log_days: 7
+        enable_subnet: true
+        enable_outgoing_traffic: true
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "s3:PutObject"
+              - "s3:GetObject"
+              - "s3:ListBucket"
+              - "s3:DeleteObject"
+            Resource: 
+              - "arn:aws:s3:::subscription-reports-dev"
+              - "arn:aws:s3:::subscription-reports-dev/*"    
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeInstances"
+              - "ec2:CreateNetworkInterface"
+              - "ec2:AttachNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DeleteNetworkInterface"
+            Resource: 
+              - "*"
+      - name: lambda-dev-bankeiro-domainbackoffice
+        description: Lambda for Cloudfront headers modify
+        filename: lambda-cf-edge.zip
+        #s3_bucket:
+        #s3_key:
+        #s3_object_version:
+        handler: index.handler
+        #layers:
+        publish: true
+        timeout: 5
+        #image_uri: dnxbrasil/lambda-node:latest
+        #package_type: Zip
+        runtime: nodejs14.x
+        #example: lambda_fucntion.py
+        #source_code_hash:
+        memory_size: 128
+        #file_system_config:
+        retention_log_days: 7
+        enable_subnet: false
+        s3_trigger: []
+        policies_permissions: []
+        service_principals:
+          - lambda.amazonaws.com
+          - edgelambda.amazonaws.com
+      # - name: lambda-dev-bankeiro-bill-cancelation
+      #   description: Lambda for bill cancelation service
+      #   # filename:
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: index.handler
+      #   layers: []
+      #   publish: true
+      #   timeout: 60
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: nodejs14.x
+      #   example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   environment: {}
+      #   memory_size: 128
+      #   #file_system_config:
+      #   retention_log_days: 7
+      #   enable_subnet: true
+      #   s3_trigger: []
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:DescribeInstances"
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:AttachNetworkInterface"
+      #         - "ec2:DescribeNetworkInterfaces"
+      #         - "ec2:DeleteNetworkInterface"
+      #       Resource:
+      #         - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:*"
+      #       Resource:
+      #         - "arn:aws:s3:::bill-cancelation-reports-vindi-dev"
+      #         - "arn:aws:s3:::bill-cancelation-reports-vindi-dev/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "kms:Decrypt"
+      #         - "kms:DescribeKey"
+      #         - "kms:Encrypt"
+      #         - "kms:GenerateDataKey"
+      #       Resource:
+      #         - "arn:aws:kms:us-east-1:714307783515:key/1a904e50-c2cf-4fd8-9c8b-8d965e6e4c92"
+      #     - Effect: Allow
+      #       Action:
+      #         - "dynamodb:*"
+      #       Resource:
+      #         - "*"
+      #   service_principals:
+      #     - lambda.amazonaws.com
+      #     - edgelambda.amazonaws.com
+    mblabs:
+      enabled: false
+      builds: []
+      static_builds: []
+    frontend:
+      s3: 
+        - name: domainbackoffice
+          environment_name: dev
+          acl: private
+          object_ownership: BucketOwnerEnforced
+          cors_rule: []
+          bucket_log: []
+          policies: # Política do módulo frontend_app
+            - Sid: ""
+              Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E1SZV9XIYT0MY2"
+              Action:
+                - "s3:GetObject"
+              Resource:
+                - "arn:aws:s3:::domainbackoffice-dev/*"
+            - Sid: ""
+              Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E1SZV9XIYT0MY2"
+              Action:
+                - "s3:ListBucket"
+              Resource:
+                - "arn:aws:s3:::domainbackoffice-dev"
+            - Sid: "ForceSSLOnlyAccess"
+              Effect: Deny
+              Principal:
+                AWS: "*"
+              Action:
+                - "s3:*"
+              Resource:
+                - "arn:aws:s3:::domainbackoffice-dev"
+                - "arn:aws:s3:::domainbackoffice-dev/*"
+              Condition:
+                Bool:
+                  "aws:SecureTransport": "false"
+          public_access_block:
+            block_public_acls: true
+            block_public_policy: true
+            ignore_public_acls: true
+            restrict_public_buckets: true
+          sse_s3_encryption: true #true
+        - name: bankeiro-logs
+          environment_name: dev
+          acl: private
+          object_ownership: BucketOwnerEnforced
+          cors_rule: []
+          policies:
+            - Effect: Allow
+              Principal:
+                AWS: "714307783515"
+              Action:
+                - "S3:*"
+              Resource:
+                - "arn:aws:s3:::bankeiro-logs-dev"
+                - "arn:aws:s3:::bankeiro-logs-dev/*"
+          public_access_block:
+            block_public_acls: true
+            block_public_policy: true
+            ignore_public_acls: true
+            restrict_public_buckets: true
+          sse_s3_encryption: true
+        - name: bankeiro-public
+          environment_name: dev
+          acl: public-read
+          object_ownership: BucketOwnerPreferred
+          cors_rule:
+            - allowed_origins: ["https://backoffice.dev.bank.pagol.com.br"]
+              allowed_methods: ["PUT"]
+          bucket_log:
+            - bucket: bankeiro-logs
+              prefix: bankeiro-pagol-public-access
+          policies:
+            - Effect: Allow
+              Principal: "*"
+              Action:
+                - "s3:GetObject"
+                - "s3:GetObjectAcl"
+              Resource:
+                - "arn:aws:s3:::bankeiro-public-dev/*"
+            - Effect: Deny
+              Principal: "*"
+              Action:
+                - "s3:ListBucket"
+              Resource:
+                - "arn:aws:s3:::bankeiro-public-dev"
+              Condition:
+                StringNotEquals:
+                  "aws:PrincipalAccount": "714307783515"
+          public_access_block:
+            block_public_acls: false
+            block_public_policy: false
+            ignore_public_acls: false
+            restrict_public_buckets: false
+          sse_s3_encryption: true
+        - name: bankeiro-secure
+          environment_name: dev
+          acl: private
+          object_ownership: BucketOwnerEnforced
+          cors_rule: []
+          bucket_log:
+            - bucket: bankeiro-logs
+              prefix: bankeiro-pagol-public-access
+          policies:
+            - Effect: Allow
+              Principal:
+                AWS: "714307783515"
+              Action:
+                - "S3:*"
+              Resource:
+                - "arn:aws:s3:::bankeiro-secure-dev"
+                - "arn:aws:s3:::bankeiro-secure-dev/*"
+          public_access_block:
+            block_public_acls: true
+            block_public_policy: true
+            ignore_public_acls: true
+            restrict_public_buckets: true
+          sse_s3_encryption: true
+        - name: bankeiro-ibk
+          environment_name: dev
+          acl: private
+          object_ownership: BucketOwnerEnforced
+          cors_rule: []
+          bucket_log: []
+          policies: # Política do módulo frontend_app
+            - Sid: "" 
+              Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E3R2FY5FQ2SCYV"
+              Action:
+                - "s3:GetObject"
+              Resource:
+                - "arn:aws:s3:::bankeiro-ibk-dev/*"
+            - Sid: ""
+              Effect: Allow
+              Principal:
+                AWS: "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E3R2FY5FQ2SCYV"
+              Action:
+                - "s3:ListBucket"
+              Resource:
+                - "arn:aws:s3:::bankeiro-ibk-dev"
+            - Sid: "ForceSSLOnlyAccess"
+              Effect: Deny
+              Principal:
+                AWS: "*"
+              Action:
+                - "s3:*"
+              Resource:
+                - "arn:aws:s3:::bankeiro-ibk-dev"
+                - "arn:aws:s3:::bankeiro-ibk-dev/*"
+              Condition:
+                Bool:
+                  "aws:SecureTransport": "false"
+          public_access_block:
+            block_public_acls: true
+            block_public_policy: true
+            ignore_public_acls: true
+            restrict_public_buckets: true
+          sse_s3_encryption: true
+        - name: truststores
+          environment_name: dev
+          acl: private
+          object_ownership: BucketOwnerEnforced
+          cors_rule: []
+          policies:
+            - Effect: Allow
+              Principal:
+                AWS: "714307783515"
+              Action:
+                - "S3:*"
+              Resource:
+                - "arn:aws:s3:::truststores-dev"
+                - "arn:aws:s3:::truststores-dev/*"
+          public_access_block:
+            block_public_acls: true
+            block_public_policy: true
+            ignore_public_acls: true
+            restrict_public_buckets: true
+          sse_s3_encryption: true
+        # - name: bill-cancelation-reports-vindi
+        #   environment_name: dev
+        #   acl: private
+        #   object_ownership: BucketOwnerEnforced
+        #   cors_rule: []
+        #   policies:
+        #     - Effect: Allow
+        #       Principal:
+        #         AWS: "714307783515"
+        #       Action:
+        #         - "S3:*"
+        #       Resource:
+        #         - "arn:aws:s3:::bill-cancelation-reports-vindi-dev"
+        #         - "arn:aws:s3:::bill-cancelation-reports-vindi-dev/*"
+        #   public_access_block:
+        #     block_public_acls: true
+        #     block_public_policy: true
+        #     ignore_public_acls: true
+        #     restrict_public_buckets: true
+        #   sse_s3_encryption: true
+        - name: pagol-subscription-reports
+          environment_name: dev
+          acl: private
+          object_ownership: BucketOwnerEnforced
+          cors_rule: []
+          policies:
+            - Effect: Allow
+              Principal:
+                AWS: "714307783515"
+              Action:
+                - "S3:*"
+              Resource:
+                - "arn:aws:s3:::pagol-subscription-reports-dev"
+                - "arn:aws:s3:::pagol-subscription-reports-dev/*"
+          public_access_block:
+            block_public_acls: true
+            block_public_policy: true
+            ignore_public_acls: true
+            restrict_public_buckets: true
+          sse_s3_encryption: true
+      cf: 
+        - name: domainbackoffice
+          environment_name: dev
+          hostnames:
+            - site-backoffice.dev.bank.pagol.com.br
+          hostname_create: true
+          hosted_zone: dev.bank.pagol.com.br
+          # certificate_arn: "arn:aws:acm:us-east-1:932213710980:certificate/1de19757-4d05-4d49-bff5-6079c83ccb63" # Use us-east-1 ACM certificate
+          certificate: default
+          bucket: domainbackoffice
+          lambda_edge: []
+        - name: ibk
+          environment_name: dev
+          hostnames:
+            - old-ibk.dev.bank.pagol.com.br
+          hostname_create: true
+          hosted_zone: dev.bank.pagol.com.br
+          # certificate_arn: "arn:aws:acm:us-east-1:932213710980:certificate/1de19757-4d05-4d49-bff5-6079c83ccb63" # Use us-east-1 ACM certificate
+          certificate: default
+          bucket: bankeiro-ibk
+          lambda_edge: [] # Aplicar somente depois que o lambda estiver implantado
+      s3_pipeline: []
+    rds:
+      proxy_role: true
+      serverless_dbs: []
+      aurora_dbs:
+        - name: bankeiro-aurora
+          serverless: true
+          serverlessMinCapacity: 0.5
+          serverlessMaxCapacity: 2
+          environment_name: dev
+          ecs_cluster_names:
+            - dev-apps
+          user: master
+          retention: 3
+          instance_class: "db.serverless"
+          engine: "aurora-postgresql"
+          port: 5432
+          engine_version: "15.4"
+          family: aurora-postgresql15
+          create_db_parameter_group: false
+          parameter_group_name: bankeiro-aurora
+          db_parameters: []
+          secret_method: secretsmanager
+          allocated_storage: 15
+          apply_immediately: true
+          skip_final_snapshot: true
+          monitoring_interval: 0
+          snapshot_identifier: "arn:aws:rds:us-east-1:714307783515:snapshot:dev-bankeiro-2024-04-25-manual"
+          shutdown_schedule: # Shuts down the DB at night to save costs (use only on non-production)
+            enabled: true
+            cron_start: "0 10 ? * MON-FRI *"
+            cron_stop: "0 2 ? * * *"
+            schedule_timezone: "America/Belem"
+          backup: true
+          backup_window: "03:00-03:30"
+          preferred_backup_window: "03:00-03:30"
+          maintenance_window: "Sat:21:00-Sat:23:00"
+          preferred_maintenance_window: "Sat:21:00-Sat:23:00"
+          storage_encrypted: true
+          allow_cidrs: ["10.47.0.0/16","10.27.0.0/16", "10.250.80.0/20", "10.250.112.0/20", "10.250.96.0/20"]
+      sql_dbs: []
+      dbs: []
+        # - name: bankeiro
+        #   environment_name: dev
+        #   ecs_cluster_names:
+        #     - "dev-apps"
+        #   tags:
+        #     databases: "postgres" 
+        #   user: master
+        #   allow_cidrs: # Allow these CIDRs connect to this DB
+        #     - "10.27.0.0/16"
+        #   retention: 1
+        #   instance_class: "db.t3.micro"
+        #   engine: "postgres"
+        #   port: 5432
+        #   engine_version: "15.5"
+        #   family: postgres15
+        #   create_db_parameter_group: true
+        #   parameter_group_name: bankeiro
+        #   kms_key_arn: arn:aws:kms:us-east-1:355430234621:key/4deefa88-fcdd-4b60-8c21-d92feceee316
+        #   db_parameters:
+        #     - name: rds.force_ssl
+        #       value: 0
+        #       apply_method: "pending-reboot"
+        #     # - name: rds.logical_replication
+        #     #   value: 0
+        #     #   apply_method: "pending-reboot"
+        #     # - name: wal_sender_timeout
+        #     #   value: 0
+        #     #   apply_method: "pending-reboot"
+        #     # - name: shared_preload_libraries
+        #     #   value: "pglogical"
+        #     #   apply_method: "pending-reboot"
+        #     # - name: max_wal_senders
+        #     #   value: "25"
+        #     #   apply_method: "pending-reboot"
+        #     # - name: max_replication_slots
+        #     #   value: "25"
+        #     #   apply_method: "pending-reboot"
+        #   monitoring_interval: 60
+        #   secret_method: secretsmanager
+        #   performance_insights_enabled: true
+        #   allocated_storage: 50
+        #   max_allocated_storage: 200
+        #   apply_immediately: true
+        #   snapshot_identifier: "arn:aws:rds:us-east-1:714307783515:snapshot:bankeiro-for-dev"
+        #   shutdown_schedule: # Shuts down the DB at night to save costs (use only on non-production)
+        #     enabled: false
+        #     cron_stop: "0 0 * * ? *"
+        #     cron_start: "0 7 * * ? *"
+        #     schedule_timezone: "America/Belem"
+        #   backup: false
+        #   storage_encrypted: true # t2.micro does not support encryption
+        #   allowed_sg_ids: [] #"g-006a78bf6e3e16cb5, sg-016edebd8220a630a, sg-0dd58eb1a0a1a01f0 ECS SG
+        #   custom_secret_kms_key_arn: arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0
+
+    ecr:
+      trust_account_ids:
+        - 839318532592
+      repositories:
+        - name: app
+        - name: backoffice
+        - name: job
+        - name: auth
+    ssm:
+      strings: {}
+      secured_strings:
+        - /dev/common/FAROL_KEY_ADM
+        - /dev/common/FAROL_KEY_CLIENT
+        - /dev/flagsmith/FLAGSMITH_URL
+        - /dev/lista-restritiva/DB_HOST
+        - /dev/lista-restritiva/DB_NAME
+        - /dev/lista-restritiva/DB_USER
+        - /dev/lista-restritiva/DB_PORT
+        - /dev/lista-restritiva/DB_REGION
+        - /dev/lista-restritiva/FLAGSMITH_KEY
+        - /dev/lista-restritiva/RESTRICTIVE_LIST_BASE_URL
+        - ecs-cwagent
+    secrets:
+      - name: /bankeiro/dev/app
+      - name: /bankeiro/dev/auth
+      - name: /bankeiro/dev/backoffice
+      - name: /bankeiro/dev/debit-card-biz
+      - name: /bankeiro/dev/miles-money-converter
+      - name: /conta/rds
+      - name: /flagsmith
+    backups:
+      enabled: false
+      name: "dev"
+      rule_schedule: "cron(0 12 * * ? *)" # 12:00pm UTC -> 10:00pm AEST (http://crontab.org/)
+    log_exporter:
+      enabled: false
+      cloudwatch_logs_export_bucket: "pagol-audit-logs-us-east-1"
+    codepipeline:
+      enabled: false
+      bucket_public_access_block:
+        block_public_acls: true
+        block_public_policy: true
+        ignore_public_acls: true
+        restrict_public_buckets: true
+      bucket_policy:
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: "714307783515"
+            Action:
+              - "S3:*"
+            Resource: "*"
+    app_codecommit_user:
+      enabled: false
+    worker_codecommit_user:
+      enabled: false
+    gitlab_runner:
+      infra_deploy:
+        enabled: false
+      ci_deploy:
+        enabled: false
+    waf: 
+      - name: bankeiro-dev-alb
+        enabled: false
+        scope: REGIONAL
+        cluster_name: dev-apps
+        rules:
+          managed_count_rule_groups: []
+          managed_block_rule_groups:
+            - AWSManagedRulesAmazonIpReputationList
+            - AWSManagedRulesSQLiRuleSet
+            - AWSManagedRulesLinuxRuleSet
+            - AWSManagedRulesKnownBadInputsRuleSet
+          rate_limit_rule: 0
+        alb_association:
+          create_alb_association: true
+        cloudwatch:
+          cloudwatch_logging: true
+          cloudwatch_retention: 3
+    waf_white_list: []
+    event_hub:
+      enabled: true
+    enable_openapi_deploy: true
+    external_ec2_shutdown_scheduler: []
+    ec2: []
+    ec2_asg: []
+    fsx:
+      enabled: false
+    shared_grafana:
+      enabled: false
+      service_enabled: false
+      trust_account_id: 839318532592
+    ses: []
+      # - domain: dev.bank.pagol.com.br
+      #   validate_domain: true
+      #   sns_topics:
+      #     - name: dev-ses-bounce-notifications
+      #       protocol: email
+      #       notification_type: Bounce
+      #       subscriptions:
+      #         - suporte@pagol.com.br
+      #     - name: dev-ses-complaint-notifications
+      #       protocol: email
+      #       notification_type: Complaint
+      #       subscriptions:
+      #         - suporte@pagol.com.br
+      # - domain: transacional.pagol.com.br
+      #   validate_domain: false
+      #   sns_topics:
+      #     - name: dev-ses-bounce-notifications
+      #       protocol: email
+      #       notification_type: Bounce
+      #       subscriptions:
+      #         - suporte@pagol.com.br
+      #     - name: dev-ses-complaint-notifications
+      #       protocol: email
+      #       notification_type: Complaint
+      #       subscriptions:
+      #         - suporte@pagol.com.br
+    iam_roles:
+      - name: apigateway-send-sqs-role
+        is_name_prefix: false
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: sts:AssumeRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "kms:Encrypt*"
+              - "kms:Decrypt*"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey*"
+              - "kms:Describe*"
+            Resource:
+              - "*"
+    #   - name: pinpoint-loyalty
+    #     policy_assume:
+    #       - Effect: Allow
+    #         Principal:
+    #           AWS:
+    #             [
+    #               # arn:aws:iam::262237450766:role/ecs-task-dev-dev-apps-us-east-1-loyalty-app,
+    #               # arn:aws:iam::262237450766:role/ecs-task-dev-dev-apps-us-east-1-loyalty-backoffice,
+    #               #arn:aws:iam::262237450766:role/ecs-task-dev-dev-apps-us-east-1-loyalty-motor,
+    #               # arn:aws:iam::714307783515:role/ecs-task-prod-prod-apps-us-east-1-loyalty-app,
+    #               # arn:aws:iam::714307783515:role/ecs-task-prod-prod-apps-us-east-1-loyalty-backoffice,
+    #               # arn:aws:iam::714307783515:role/ecs-task-prod-prod-apps-us-east-1-loyalty-motor,
+    #             ]
+
+    #         Action: sts:AssumeRole
+    #     policies_permissions:
+    #       - Effect: Allow
+    #         Action:
+    #           - "mobiletargeting:SendMessages"
+    #         Resource:
+    #           - "arn:aws:mobiletargeting:us-east-1:355430234621:apps/71841c07fbae44689cee0a56085709ad/*"
+      - name: rds_proxy
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              AWS:
+                [
+                  "arn:aws:iam::262237450766:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_mblabs-dev-access_ad75b8b50dcedd11",
+                  "arn:aws:iam::262237450766:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AdministratorAccess_ed7729be35d04e0c"
+                ]
+            Action: sts:AssumeRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "*"
+            Resource:
+              - "*"
+      - name: access-bankeiro-developers
+        is_name_prefix: false
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              AWS:
+                - arn:aws:iam::367063506873:root
+            Action: sts:AssumeRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "cloudfront:Get*"
+              - "cloudfront:List*"
+              - "cloudfront:Describe*"
+              - "cloudformation:*"
+              - "cloudwatch:Get*"
+              - "cloudwatch:List*"
+              - "mobiletargeting:UpdateTemplateActiveVersion"
+              - "mobiletargeting:ListTemplates"
+              - "mobiletargeting:GetEmailTemplate"
+              - "mobiletargeting:UpdateSmsTemplate"
+              - "mobiletargeting:GetSmsTemplate"
+              - "mobiletargeting:CreateSmsTemplate"
+              - "mobiletargeting:GetApp"
+              - "mobiletargeting:GetSmsChannel"
+              - "mobiletargeting:ListTemplateVersions"
+              - "mobiletargeting:DeleteEmailTemplate"
+              - "mobiletargeting:CreateEmailTemplate"
+              - "mobiletargeting:DeleteSmsTemplate"
+              - "mobiletargeting:GetApplicationSettings"
+              - "mobiletargeting:GetChannels"
+              - "mobiletargeting:GetCampaign"
+              - "mobiletargeting:UpdateEmailTemplate"
+              - "lambda:ListFunctions"
+              - "lambda:GetFunction"
+              - "lambda:GetAccountSettings"
+              - "lambda:InvokeFunction"
+              - "lambda:UpdateFunctionCode"
+              - "lambda:UpdateFunctionConfiguration"
+              - "logs:Describe*"
+              - "logs:TestMetricFilter"
+              - "logs:Get*"
+              - "logs:*Query"
+              - "logs:List*"
+              - "logs:FilterLogEvents"
+              - "s3:Get*"
+              - "s3:List*"
+              - "s3-object-lambda:Get*"
+              - "s3-object-lambda:List*"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "s3:GetObject"
+            Resource:
+              - "arn:aws:s3:::prod-us-east-1-starport-layer-bucket/*"
+          - Effect: Allow
+            Action:
+              - "lambda:*"
+            Resource:
+              - "arn:aws:lambda:us-east-1:714307783515:function:lambda-dev-bankeiro-bill-cancelation"
+        managed_policies:
+          - arn:aws:iam::aws:policy/AmazonECS_FullAccess
+      - name: access-bankeiro-deploy
+        is_name_prefix: false
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              AWS:
+                - arn:aws:iam::367063506873:root
+            Action: sts:AssumeRole
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "ecr:*"
+              - "cloudfront:CreateInvalidation"
+              - "iam:PassRole"
+              - "s3:PutObject"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "s3:PutObject"
+            Resource:
+              - arn:aws:s3:::prod-us-east-1-starport-layer-bucket/*
+      # - name: pinpoint-loyalty
+      #   policy_assume:
+      #     - Effect: Allow
+      #       Principal:
+      #         AWS:
+      #           [
+      #             arn:aws:iam::262237450766:role/ecs-task-dev-dev-apps-us-east-1-loyalty-app,
+      #             arn:aws:iam::262237450766:role/ecs-task-dev-dev-apps-us-east-1-loyalty-backoffice,
+      #             arn:aws:iam::262237450766:role/ecs-task-dev-dev-apps-us-east-1-loyalty-motor
+      #           ]
+
+      #       Action: sts:AssumeRole
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "mobiletargeting:SendMessages"
+      #       Resource:
+      #         - "arn:aws:mobiletargeting:us-east-1:714307783515:apps/71841c07fbae44689cee0a56085709ad/*"
+      # - name: access-bankeiro-developers
+      #   is_name_prefix: false
+      #   policy_assume:
+      #     - Effect: Allow
+      #       Principal:
+      #         AWS:
+      #           - arn:aws:iam::367063506873:root
+      #       Action: sts:AssumeRole
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "cloudfront:Get*"
+      #         - "cloudfront:List*"
+      #         - "cloudfront:Describe*"
+      #         - "cloudformation:*"
+      #         - "cloudwatch:Get*"
+      #         - "cloudwatch:List*"
+      #         - "mobiletargeting:UpdateTemplateActiveVersion"
+      #         - "mobiletargeting:ListTemplates"
+      #         - "mobiletargeting:GetEmailTemplate"
+      #         - "mobiletargeting:UpdateSmsTemplate"
+      #         - "mobiletargeting:GetSmsTemplate"
+      #         - "mobiletargeting:CreateSmsTemplate"
+      #         - "mobiletargeting:GetApp"
+      #         - "mobiletargeting:GetSmsChannel"
+      #         - "mobiletargeting:ListTemplateVersions"
+      #         - "mobiletargeting:DeleteEmailTemplate"
+      #         - "mobiletargeting:CreateEmailTemplate"
+      #         - "mobiletargeting:DeleteSmsTemplate"
+      #         - "mobiletargeting:GetApplicationSettings"
+      #         - "mobiletargeting:GetChannels"
+      #         - "mobiletargeting:GetCampaign"
+      #         - "mobiletargeting:UpdateEmailTemplate"
+      #         - "lambda:ListFunctions"
+      #         - "lambda:GetFunction"
+      #         - "lambda:GetAccountSettings"
+      #         - "lambda:InvokeFunction"
+      #         - "lambda:UpdateFunctionCode"
+      #         - "lambda:UpdateFunctionConfiguration"
+      #         - "logs:Describe*"
+      #         - "logs:TestMetricFilter"
+      #         - "logs:Get*"
+      #         - "logs:*Query"
+      #         - "logs:List*"
+      #         - "logs:FilterLogEvents"
+      #         - "s3:Get*"
+      #         - "s3:List*"
+      #         - "s3-object-lambda:Get*"
+      #         - "s3-object-lambda:List*"
+      #       Resource:
+      #         - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:GetObject"
+      #       Resource:
+      #         - "arn:aws:s3:::prod-us-east-1-starport-layer-bucket/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "lambda:*"
+      #       Resource:
+      #         - "arn:aws:lambda:us-east-1:714307783515:function:lambda-dev-bankeiro-bill-cancelation"
+      #   managed_policies:
+      #     - arn:aws:iam::aws:policy/AmazonECS_FullAccess
+      # - name: access-bankeiro-deploy
+      #   is_name_prefix: false
+      #   policy_assume:
+      #     - Effect: Allow
+      #       Principal:
+      #         AWS:
+      #           - arn:aws:iam::367063506873:root
+      #       Action: sts:AssumeRole
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "ecr:*"
+      #         - "cloudfront:CreateInvalidation"
+      #         - "iam:PassRole"
+      #         - "s3:PutObject"
+      #       Resource:
+      #         - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:PutObject"
+      #       Resource:
+      #         - arn:aws:s3:::prod-us-east-1-starport-layer-bucket/*
+    vpc_links_http: 
+      - name: vpc-link-http-integration
+        description: vpc link for integration http apig
+        cidr_blocks: []
+        security_groups: []
+        from_port: 0
+        to_port: 0
+    vpc_links_rest: 
+      - name: vpc-link-rest-integration
+        description: vpc link for integration rest apig
+        targets_alb:
+          - name: apps
+            alb_arn: arn:aws:elasticloadbalancing:us-east-1:714307783515:loadbalancer/app/ecs-dev-apps-internal/306aa866c178c9ab
+            port_listener: 443
+            port_tg: 443
+            port_alb: 443
+            protocol: TCP
+    appconfig: []

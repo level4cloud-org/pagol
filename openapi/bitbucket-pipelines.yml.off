@@ -1,0 +1,167 @@
+definitions:
+  services:
+    docker:
+      memory: 2048
+      image: docker:dind
+
+  step-base: &step-base
+    image: python:3.9
+    services:
+      - docker
+    caches:
+      - docker
+    runs-on:
+      - "self.hosted"
+      - "shared.services"
+    artifacts:
+      - scripts/plan-*
+
+pipelines:
+  branches:
+    master:
+      - parallel:
+        - step:
+            <<: *step-base
+            name: plan-shared-services-us-east-1
+            script:
+              - export WORKSPACE=shared-services-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python generate-payload.py
+              - python plan.py
+        - step:
+            <<: *step-base
+            name: plan-apps-nonprod-us-east-1
+            script:
+              - export WORKSPACE=apps-nonprod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python generate-payload.py
+              - python plan.py
+        - step:
+            <<: *step-base
+            name: plan-bankeiro-nonprod-us-east-1
+            script:
+              - export WORKSPACE=bankeiro-nonprod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python generate-payload.py 
+              - python plan.py
+        - step:
+            <<: *step-base
+            name: plan-bankeiro-prod-us-east-1
+            script:
+              - export WORKSPACE=bankeiro-prod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python generate-payload.py
+              - python plan.py
+        - step:
+            <<: *step-base
+            name: plan-matera-nonprod-us-east-1
+            script:
+              - export WORKSPACE=matera-nonprod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python generate-payload.py 
+              - python plan.py
+        - step:
+            <<: *step-base
+            name: plan-matera-prod-us-east-1
+            script:
+              - export WORKSPACE=matera-prod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python generate-payload.py 
+              - python plan.py
+        - step:
+            <<: *step-base
+            name: plan-funcao-nonprod-us-east-1
+            script:
+              - export WORKSPACE=funcao-nonprod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python generate-payload.py 
+              - python plan.py
+        - step:
+            <<: *step-base
+            name: plan-funcao-prod-us-east-1
+            script:
+              - export WORKSPACE=funcao-prod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python generate-payload.py 
+              - python plan.py
+      - parallel:
+        - step:
+            <<: *step-base
+            name: apply-shared-services-us-east-1
+            trigger: manual
+            script:
+              - export WORKSPACE=shared-services-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python apply.py
+        - step:
+            <<: *step-base
+            name: apply-apps-nonprod-us-east-1
+            trigger: manual
+            script:
+              - export WORKSPACE=apps-nonprod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python apply.py
+        - step:
+            <<: *step-base
+            name: apply-bankeiro-nonprod-us-east-1
+            trigger: manual
+            script:
+              - export WORKSPACE=bankeiro-nonprod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python apply.py
+        - step:
+            <<: *step-base
+            name: apply-bankeiro-prod-us-east-1
+            trigger: manual
+            script:
+              - export WORKSPACE=bankeiro-prod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python apply.py
+        - step:
+            <<: *step-base
+            name: apply-matera-nonprod-us-east-1
+            trigger: manual
+            script:
+              - export WORKSPACE=matera-nonprod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python apply.py
+        - step:
+            <<: *step-base
+            name: apply-matera-prod-us-east-1
+            trigger: manual
+            script:
+              - export WORKSPACE=matera-prod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python apply.py
+        - step:
+            <<: *step-base
+            name: apply-funcao-nonprod-us-east-1
+            trigger: manual
+            script:
+              - export WORKSPACE=funcao-nonprod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python apply.py
+        - step:
+            <<: *step-base
+            name: apply-funcao-prod-us-east-1
+            trigger: manual
+            script:
+              - export WORKSPACE=funcao-prod-us-east-1
+              - cd scripts
+              - pip install -r requirements.txt
+              - python apply.py

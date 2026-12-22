@@ -1,0 +1,10 @@
+controller: 
+  serviceAccount: 
+    create: true
+    name: aws-efs-csi-driver
+    annotations: 
+      "eks.amazonaws.com/role-arn": ${efs_role}
+node: 
+  serviceAccount: 
+    create: false
+    name: aws-efs-csi-driver

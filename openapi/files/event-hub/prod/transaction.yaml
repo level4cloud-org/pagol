@@ -1,0 +1,343 @@
+openapi: 3.0.0
+info:
+  title: api-event-hub/prod/transaction
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+paths:
+  /conversion_financial_executed:
+    post:
+      tags:
+        - default
+      summary: FinancialConversionExecuted
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversionFinancialInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "conversion_financial_executed", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+
+  /conversion_financial_failed:
+    post:
+      tags:
+        - default
+      summary: FinancialConversionFailed
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversionFinancialInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "conversion_financial_failed", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+
+  /conversion_miles_executed:
+    post:
+      tags:
+        - default
+      summary: MilesConversionExecuted
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversionMilesInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "conversion_miles_executed", "EventBusName": "prod-hub-bus", "Source": "prod.miles.money.converter"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+
+
+  /pix_agency_account_request:
+    post:
+      tags:
+        - default
+      summary: PIX Agency Account Request Event
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PixAgencyAccountRequestInput"
+      parameters:
+        - name: x-trace-id
+          in: header
+          schema:
+            type: string
+        - name: Cache-Control
+          in: header
+          schema:
+            type: string
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "pix_agency_account_request", "EventBusName": "prod-hub-bus", "Source": "prod.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+  /itau_purchase_points:
+    post:
+      tags:
+        - default
+      summary: JobQueue Itau para compra de milhas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItauPurchasePointsInput"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "itau_purchase_points", "EventBusName": "prod-hub-bus", "Source": "prod.compras.milhas"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+components:
+  schemas:
+    ConversionMilesInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:  
+              type: string
+            origin: 
+              type: string
+            device_id: 
+              type: string
+        account:
+          type: object
+          properties:
+            id: 
+              type: string
+            service_id: 
+              type: string
+            cpf: 
+              type: string
+        transaction:
+          type: object
+          properties:
+            id: 
+              type: string
+            amount: 
+              type: number
+        transaction_points:
+          type: object
+          properties:
+            id: 
+              type: string
+            amount: 
+              type: number
+    ConversionFinancialInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:  
+              type: string
+            origin: 
+              type: string
+            device_id: 
+              type: string
+        account:
+          type: object
+          properties:
+            id: 
+              type: string
+            service_id: 
+              type: string
+            cpf: 
+              type: string
+        transaction:
+          type: object
+          properties:
+            id: 
+              type: string
+            amount: 
+              type: number
+            conciliationId: 
+              type: string
+            coreBankId: 
+              type: string
+        transaction_points:
+          type: object
+          properties:
+            id: 
+              type: string
+            amount: 
+              type: number
+    ItauPurchasePointsInput:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:  
+              type: string
+            origin: 
+              type: string
+            device_id: 
+              type: string
+        account:
+          type: object
+          properties:
+            id: 
+              type: string
+            cpf: 
+              type: string
+        simulation:
+          type: object
+          properties:
+            id: 
+              type: string
+            voucher_id: 
+              type: string
+            product_id: 
+              type: string
+            amount_points: 
+              type: number
+        transaction:
+          type: object
+          properties:
+            id: 
+              type: string
+            amount: 
+              type: number
+            conciliationId: 
+              type: string
+    PixAgencyAccountRequestInput:
+      type: object
+      properties:
+        event:
+          type: string
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+            cpf:
+              type: string
+            plan_id:
+              type: string
+        transaction:
+          type: object
+          properties:
+            id:
+              type: string
+            core_bank_id:
+              type: string
+            metadata:
+              type: object
+              properties:
+                property:
+                  type: string
+              required:
+              - property
+            amount:
+              type: integer
+            payment_method:
+              type: string
+      required:
+      - event
+      - metadata
+      - account
+      - transaction

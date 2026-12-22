@@ -1,0 +1,45 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  bankeiro-nonprod-us-east-1-hml:
+    aws_region: us-east-1
+    aws_account_id: 355430234621
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: bankeiro-nonprod
+    environment_name: hml
+    network_name: bankeiro
+    shared_account_id: 839318532592
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    route53: []
+    cloudwatch:
+      enabled: true
+      custom_log_groups:
+        - name: pagol-card-status-sync
+    iam_roles: []
+    step_functions: []
+    custom_sg: []
+    lambdas: []
+    lambda_config: []
+    event_hub:
+      enabled: false
+    event_bridge: []
+    eventbridge:
+      enabled: false
+    sqs: []
+    ssm:
+      strings: {}
+      secured_strings:
+        - /hml/lista-restritiva/DB_HOST
+        - /hml/lista-restritiva/DB_NAME
+        - /hml/lista-restritiva/DB_USER
+        - /hml/lista-restritiva/DB_PORT
+        - /hml/lista-restritiva/DB_REGION
+        - /hml/lista-restritiva/FLAGSMITH_KEY
+        - /hml/lista-restritiva/RESTRICTIVE_LIST_BASE_URL
+    secrets: []

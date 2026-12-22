@@ -1,0 +1,87 @@
+- name: default-internal
+  type: application
+  internal: true
+  hostnames: []
+  default_certificate_arn: arn:aws:acm:us-east-1:714307783515:certificate/bb163339-a565-4271-ab74-8f140bf4c4c4
+  security_group_rules:
+    ingress_http:
+      type: ingress
+      from_port: 80
+      to_port: 80
+      protocol: TCP
+      description: bankeiro-dev traffic
+      cidr_blocks: ["10.247.0.0/16"]
+    ingress_https:
+      type: ingress
+      from_port: 443
+      to_port: 443
+      protocol: TCP
+      description: bankeiro-dev traffic
+      cidr_blocks: ["10.247.0.0/16"]
+    ingress_https_vpn:
+      type: ingress
+      from_port: 443
+      to_port: 443
+      protocol: TCP
+      description: vpn traffic
+      cidr_blocks: ["10.27.0.0/16"]
+    egress_all:
+      type: egress
+      from_port: 0
+      to_port: 0
+      protocol: all
+      cidr_blocks: ["0.0.0.0/0"]
+  http_tcp_listeners:
+    - port: 80 # HTTP LISTENER INDEX 0
+      protocol: HTTP
+      action_type: redirect
+      redirect:
+        port: 443
+        protocol: HTTPS
+        status_code: HTTP_301
+  http_tcp_listener_rules: []
+    # - http_tcp_listener_index: 0
+    #   actions:
+    #     - type: forward
+    #       target_group_index: 0
+    #   conditions:
+    #     - host_headers: 
+    #         - alb.terraforma.cloud.dnxbrasil.com.br
+  https_listeners:
+    - port: 443 # HTTPS LISTENER INDEX 0
+      protocol: HTTPS
+      use_default_certificate: true
+      action_type: fixed-response
+      fixed_response:
+        content_type: "text/plain"
+        message_body: "No rule on LB"
+        status_code: 555
+  https_listener_rules:
+    - https_listener_index: 0
+      actions:
+        - type: forward
+          target_group_index: 0
+      conditions:
+        - host_headers: 
+          - "private-*.dev.bank.pagol.com.br"
+  # extra_ssl_certs:
+  #   - https_listener_index: 0
+  #     certificate_arn: 
+  target_groups:
+    - name: bankeiro-dev # TARGET GROUP INDEX 0
+      backend_protocol: HTTPS
+      backend_port: 80
+      target_type: ip
+      health_check:
+        protocol: HTTPS
+        matcher: 200,403
+      targets:
+        eni-api-endpoint-a:
+          target_id: 10.247.82.250
+          port: 443
+        eni-api-endpoint-b:
+          target_id: 10.247.108.41
+          port: 443
+        eni-api-endpoint-c:
+          target_id: 10.247.113.30
+          port: 443

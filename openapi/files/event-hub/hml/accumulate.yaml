@@ -1,0 +1,399 @@
+openapi: 3.0.0
+info:
+  title: api-event-hub/hml/accumulate
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+paths:
+  /cancellation_performed:
+    post:
+      x-amazon-apigateway-request-validator: all
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/cancellationPerformed"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "cancellation_performed", "EventBusName": "hml-hub-bus", "Source": "hml.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+  /cancellation_requested:
+    post:
+      x-amazon-apigateway-request-validator: all
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/cancellationRequested"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "cancellation_requested", "EventBusName": "hml-hub-bus", "Source": "hml.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+  /order_failed:
+    post:
+      x-amazon-apigateway-request-validator: all
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/orderFailed"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "order_failed", "EventBusName": "hml-hub-bus", "Source": "hml.pagol.operations"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+  /failed_order:
+    post:
+      x-amazon-apigateway-request-validator: all
+      parameters:
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/orderFailed"
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::839318532592:role/api-gw-eventbridge-default-hub-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"message": "Success"} '
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+             #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+             #set($inputRoot = $input.path('$')) { "Entries": [ { "Detail": "$util.escapeJavaScript($input.json('$'))", "DetailType": "failed_order", "EventBusName": "hml-hub-bus", "Source": "hml.compras.milhas"} ] }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: never
+        httpMethod: POST
+        type: aws
+      responses:
+        "200":
+          description: Success
+          content: {}
+components:
+  schemas:
+    cancellationPerformed:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        status:
+          type: object
+          properties:
+            status:
+              type: string
+            date:
+              type: string
+            comment:
+              type: string
+          required:
+            - status
+            - date
+            - comment
+        solicitation:
+          type: object
+          properties:
+            id:
+              type: string
+          required:
+            - id
+        operator:
+          type: object
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+          required:
+            - name
+            - email
+        external_operator:
+          type: object
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+          required:
+            - name
+            - email
+        user_account:
+          type: object
+          properties:
+            name:
+              type: string
+            external_id:
+              type: string
+            cpf:
+              type: string
+            email:
+              type: string
+          required:
+            - name
+            - external_id
+            - cpf
+            - email
+        transaction:
+          type: object
+          properties:
+            core_bank_id:
+              type: string
+            value:
+              type: number
+            date:
+              type: string
+          required:
+            - core_bank_id
+            - value
+            - date
+        points_transaction:
+          type: object
+          properties:
+            core_points_id:
+              type: string
+            value:
+              type: number
+            date:
+              type: string
+          required:
+            - core_points_id
+            - value
+            - date
+      required:
+        - metadata
+        - status
+        - solicitation
+        - operator
+        - external_operator
+        - user_account
+        - transaction
+        - points_transaction
+    cancellationRequested:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        solicitation:
+          type: object
+          properties:
+            id:
+              type: string
+          required:
+            - id
+        operator:
+          type: object
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+          required:
+            - name
+            - email
+        user_account:
+          type: object
+          properties:
+            name:
+              type: string
+            external_id:
+              type: string
+            cpf:
+              type: string
+            email:
+              type: string
+          required:
+            - name
+            - external_id
+            - cpf
+            - email
+        transaction:
+          type: object
+          properties:
+            core_bank_id:
+              type: string
+            value:
+              type: number
+            date:
+              type: string
+          required:
+            - core_bank_id
+            - value
+            - date
+        points_transaction:
+          type: object
+          properties:
+            core_points_id:
+              type: string
+            value:
+              type: number
+            date:
+              type: string
+          required:
+            - core_points_id
+            - value
+            - date
+      required:
+        - metadata
+        - solicitation
+        - operator
+        - user_account
+        - transaction
+        - points_transaction
+    orderFailed:
+      type: object
+      properties:
+        metadata:
+          type: object
+          properties:
+            date:
+              type: string
+            origin:
+              type: string
+            device_id:
+              type: string
+          required:
+            - date
+            - origin
+            - device_id
+        user_account:
+          type: object
+          properties:
+            name:
+              type: string
+            external_id:
+              type: string
+            cpf:
+              type: string
+            email:
+              type: string
+          required:
+            - name
+            - external_id
+            - cpf
+            - email
+        transaction:
+          type: object
+          properties:
+            core_bank_id:
+              type: string
+            value:
+              type: number
+            date:
+              type: string
+          required:
+            - core_bank_id
+            - value
+            - date
+        points_transaction:
+          type: object
+          properties:
+            order_id:
+              type: string
+            value:
+              type: number
+            date:
+              type: string
+          required:
+            - order_id
+            - value
+            - date
+      required:
+        - metadata
+        - user_account
+        - transaction
+        - points_transaction

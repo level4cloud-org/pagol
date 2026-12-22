@@ -1,0 +1,141 @@
+aws_region: us-east-1
+aws_account_id: 839318532592
+shared_account_id: 839318532592
+organization_name: pagol
+use_default_domain: false
+custom_domain: shared.pagol.com.br
+default_node_architecture: x86
+buckets_default_configuration:
+  versioning_enabled: false
+  logging_enabled: true
+  use_custom_kms: false
+apps:
+  argocd:
+    enabled: false
+    argocd_version: 5.51.0
+    argo_rollouts_version: 2.33.0
+    ingress_type: internal
+    subdomain: argocd
+  autoscale:
+    version: 9.33.0
+  cert_manager: 
+    enabled: false
+    version: v1.11.0
+  dapr: 
+    enabled: false
+    version: 1.10.7
+  efs:
+    version: 2.5.2
+    throughput_mode: provisioned
+    provisioned_throughput_in_mibps: 10
+  elb_controller: 
+    enabled: true
+    version: 1.6.2
+    external_subdomain: external
+    internal_subdomain: internal
+  external_dns: 
+    enabled: true
+    version: 6.28.0
+    domain_filters: []
+  external_secret: 
+    enabled: true
+    version: 0.9.5
+  falco: 
+    enabled: false
+    version: 1.19.4
+  gitlab_runner: 
+    enabled: false
+    version: 0.40.1
+    runner_config:
+      name: runner
+      token: AA11BB22CC33DD44EE55
+      tags: "kube-eks"
+      cache_expiration_days: 1
+  jaeger_operator: 
+    enabled: false
+  jaeger: 
+    enabled: false
+    version: 0.71.0
+  karpenter: 
+    enabled: false
+    version: 0.16.3
+    provisioners:
+      - general-x86
+      - monitoring-x86
+  kyverno: 
+    enabled: false
+  logging: 
+    enabled: true
+    operator_version: 4.2.2
+    loki_version: 5.40.1
+    loki_config:
+      retention: 168h
+      storage: 10Gi
+      requests:
+        cpu: 500m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+  metrics_server:
+    version: 3.11.0
+  mimir: 
+    enabled: false
+    version: 5.1.0
+  nginx_controller: 
+    enabled: false
+    version: 4.6.0
+    use_default_certificate: true
+  node_termination:
+    version: 0.21.0
+  opencost: 
+    enabled: false
+    version: 1.19.3
+  opentelemetry_operator: 
+    enabled: false
+  prometheus: 
+    enabled: true
+    version: 55.4.0
+    config:
+      retention: 1d
+      requests:
+        cpu: 1500m
+        memory: 3000Mi
+      limits:
+        cpu: 1500m
+        memory: 3000Mi
+      storage: 100Gi
+      retention_size: 10GiB
+      grafana:
+        ingress_type: internal
+        subdomain: grafana-new
+        storage: 10Gi
+        requests:
+          cpu: 250m
+          memory: 256Mi
+        limits:
+          cpu: 250m
+          memory: 256Mi
+        grafana_ini:
+          enabled: false
+  rancher: 
+    enabled: false
+    version: 2.8.0
+    ingress_type: internal
+    subdomain: rancher
+  headlamp: 
+    enabled: true
+    version: 0.23.0
+    ingress_type: internal
+    subdomain: headlamp
+    cognito_user_pool_name: eks-headlamp
+  sealed_secrets: 
+    enabled: true
+    version: 2.7.2
+  signoz: 
+    enabled: false
+    ingress_type: internal
+    subdomain: signoz
+  traefik: 
+    enabled: false
+    version: 22.1.0

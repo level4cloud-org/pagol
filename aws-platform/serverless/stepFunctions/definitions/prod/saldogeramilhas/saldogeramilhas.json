@@ -1,0 +1,150 @@
+{
+  "Comment": "A description of my state machine",
+  "StartAt": "FlagsmithVerify",
+  "States": {
+    "FlagsmithVerify": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-flagsmith-verify:LATEST",
+        "Payload": {
+          "step": "PROCESSING"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "GenerateDateProcessing",
+      "ResultPath": null
+    },
+    "GenerateDateProcessing": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:445509378436:function:aws-lambda-pagol-datalake-generate-date-processing:LATEST"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "AdjustInput",
+      "ResultSelector": {
+        "date_processing.$": "$.Payload.date_processing"
+      },
+      "ResultPath": "$.GenerateDateProcessing"
+    },
+    "AdjustInput": {
+      "Type": "Pass",
+      "Next": "DataLakeCreateCluster",
+      "Parameters": {
+        "database": "analytics_loyalty",
+        "table": "saldogeramilhas",
+        "date_processing.$": "$.GenerateDateProcessing.date_processing",
+        "business_unit": "analyticsloyalty"
+      }
+    },
+    "DataLakeCreateCluster": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::states:startExecution.sync:2",
+      "Parameters": {
+        "StateMachineArn": "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-create-cluster:LATEST",
+        "Input": {
+          "date_processing.$": "$.date_processing",
+          "business_unit.$": "$.business_unit"
+        },
+        "Name.$": "$$.Execution.Name"
+      },
+      "Next": "DataLakeSaldoGeraMilhasProcessing",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "DataLakeDeleteCluster",
+          "ResultPath": "$.Error"
+        }
+      ],
+      "ResultPath": "$.CreateCluster"
+    },
+    "DataLakeSaldoGeraMilhasProcessing": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::states:startExecution.sync:2",
+      "Parameters": {
+        "StateMachineArn": "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-saldogeramilhas-processing:LATEST",
+        "Input": {
+          "database.$": "$.database",
+          "table.$": "$.table",
+          "date_processing.$": "$.date_processing",
+          "business_unit.$": "$.business_unit"
+        },
+        "Name.$": "$$.Execution.Name"
+      },
+      "Next": "DataLakeDeleteCluster",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.Error",
+          "Next": "DataLakeDeleteCluster"
+        }
+      ],
+      "ResultPath": "$.JobReplication"
+    },
+    "DataLakeDeleteCluster": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::states:startExecution.sync:2",
+      "Parameters": {
+        "StateMachineArn": "arn:aws:states:us-east-1:445509378436:stateMachine:aws-step-pagol-datalake-delete-cluster:LATEST",
+        "Input": {
+          "date_processing.$": "$.date_processing",
+          "business_unit.$": "$.business_unit"
+        },
+        "Name.$": "$$.Execution.Name"
+      },
+      "Next": "AdjustedSucess",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "AdjustedFail",
+          "ResultPath": "$.Error"
+        }
+      ]
+    },
+    "AdjustedSucess": {
+      "Type": "Pass",
+      "Next": "Success"
+    },
+    "Success": {
+      "Type": "Succeed"
+    },
+    "AdjustedFail": {
+      "Type": "Pass",
+      "Next": "Fail"
+    },
+    "Fail": {
+      "Type": "Fail"
+    }
+  }
+}

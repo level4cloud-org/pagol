@@ -1,0 +1,31 @@
+serviceAccount: 
+  name: loki
+  annotations: 
+    "eks.amazonaws.com/role-arn": ${loki_role}
+loki: 
+  auth_enabled: false
+  commonConfig: 
+    replication_factor: 3
+  limits_config: 
+    reject_old_samples: true
+    reject_old_samples_max_age: 24h
+  storage: 
+    bucketNames: 
+      chunks: ${bucket_name}
+      ruler: ${bucket_name}
+      admin: ${bucket_name}  
+    type: s3
+    s3: 
+      region: ${aws_region}
+singleBinary: 
+  replicas: 3
+  tolerations:
+    - key: appstype
+      operator: Equal
+      value: ${node_type_monitoring}
+      effect: NoSchedule
+  nodeSelector: 
+    appstype: ${node_type_monitoring}
+  persistence: 
+    size: ${loki_storage}
+    storageClass: ${loki_storage_class}

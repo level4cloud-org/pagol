@@ -1,0 +1,791 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  apps-dev-us-east-1-dev:
+    aws_region: us-east-1
+    aws_account_id: 262237450766
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: apps-dev
+    environment_name: dev
+    network_name: apps
+    shared_account_id: 839318532592
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    route53: []
+    cloudwatch:
+      enabled: false
+      custom_log_groups: []
+    iam_roles:
+      - name: node-freshdesk-dev-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+        policies_permissions: 
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+            Resource:
+              - "arn:aws:kms:us-east-1:714307783515:key/596e831e-4a51-4d92-a7e3-25340d2724f0" # KMS secretsmanager
+              - "arn:aws:kms:us-east-1:262237450766:key/d422755b-b2f9-472d-9dbe-89376642ba3b" # KMS secretsmanager
+              - "arn:aws:kms:us-east-1:262237450766:key/d6792ba1-7cf8-48c5-b421-cb3e972a9054" # KMS aws/secretsmanager
+              - "arn:aws:kms:us-east-1:262237450766:key/3eb2de30-467c-4a7b-b770-3892efd09da7" # KMS sqs-apps
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "arn:aws:secretsmanager:us-east-1:714307783515:secret:/aws/rds-proxy-bankeiro-*"
+              - "arn:aws:secretsmanager:us-east-1:262237450766:secret:/bankeiro/rds-proxy-token-*"
+              - "arn:aws:secretsmanager:us-east-1:262237450766:secret:/freshdesk/account/app-*"
+          - Effect: Allow
+            Action:
+              - "sqs:ReceiveMessage"
+              - "sqs:DeleteMessage"
+              - "sqs:GetQueueAttributes"
+            Resource:
+              - "arn:aws:sqs:us-east-1:262237450766:freshdesk-contacts-queue"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:714307783515:dbuser:prx-0ca3d70d5c86d1820/*" # Proxy Bankeiro
+      - name: pix-qrcode-dev-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogStream"
+              -  "logs:DescribeLogStreams"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:/aws/lambda/pix-qrcode-dev*:*:*"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:355430234621:dbuser:prx-03ef13dfc83658006/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+      - name: pix-payments-dev-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogStream"
+              -  "logs:DescribeLogStreams"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:/aws/lambda/pix-payments-dev*:*:*"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:355430234621:dbuser:prx-03ef13dfc83658006/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+            Resource:
+              - "*"
+      - name: pix-notifications-dev-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogStream"
+              -  "logs:DescribeLogStreams"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:/aws/lambda/pix-notifications-dev*:*:*"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:355430234621:dbuser:prx-03ef13dfc83658006/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+              - "sqs:ReceiveMessage"
+              - "sqs:DeleteMessage"
+              - "sqs:GetQueueAttributes"
+            Resource:
+              - "*"
+      - name: pix-my-limits-dev-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogStream"
+              -  "logs:DescribeLogStreams"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:/aws/lambda/pix-my-limits-dev*:*:*"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:355430234621:dbuser:prx-03ef13dfc83658006/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+            Resource:
+              - "*"
+      - name: pix-keys-dev-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+        policies_permissions: 
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogGroup"
+              -  "logs:DeleteRequestLogGroup"
+              -  "logs:UpdateRequestLogGroup"
+              -  "logs:DescribeLogGroups"
+              -  "logs:TagResource"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogStream"
+              -  "logs:DescribeLogStreams"
+              -  "logs:FilterLogEvents"
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:/aws/lambda/pix-keys-dev*:*:*"
+          - Effect: Allow
+            Action:
+              - "rds-db:connect"
+            Resource:
+              - "arn:aws:rds-db:us-east-1:355430234621:dbuser:prx-03ef13dfc83658006/*"
+          - Effect: Allow
+            Action:
+              - "secretsmanager:GetSecretValue"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeSubnets"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:UnassignPrivateIpAddresses"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+            Resource:
+              - "*"
+      - name: pix-callbacks-dev-lambdaRole
+        policy_assume:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+        managed_policies:
+          - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+        policies_permissions:
+          - Effect: Allow
+            Action:
+              - "kms:Decrypt"
+              - "kms:Encrypt"
+              - "kms:ReEncryptTo"
+              - "kms:GenerateDataKey"
+              - "kms:DescribeKey"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              -  "logs:CreateLogStream"
+              -  "logs:CreateLogGroup"
+              -  "logs:TagResource"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:/aws/lambda/aws-lambda-pix-callbacks-dev*:*"
+          - Effect: Allow
+            Action:
+              -  "logs:PutLogEvents"
+            Resource:
+              - "arn:aws:logs:us-east-1:262237450766:log-group:/aws/lambda/aws-lambda-pix-callbacks-dev*:*:*"
+          - Effect: Allow
+            Action:
+              - "appconfig:StartConfigurationSession"
+              - "appconfig:GetLatestConfiguration"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "lambda:InvokeFunction"
+            Resource:
+              - "*"
+          - Effect: Allow
+            Action:
+              - "sqs:SendMessage"
+              - "sqs:ReceiveMessage"
+              - "sqs:DeleteMessage"
+              - "sqs:GetQueueAttributes"
+            Resource:
+              - "*"
+    step_functions: []
+    custom_sg:
+      - name: pix-callbacks
+        rules: []
+        tags: []
+      - name: pix-keys
+        rules: []
+        tags: []
+      - name: pix-qrcode
+        rules: []
+        tags: []
+      - name: pix-my-limits
+        rules: []
+        tags: []
+      - name: pix-payments
+        rules: []
+        tags: []
+      - name: pix-notifications
+        rules: []
+        tags: []
+    lambdas: []
+      # - name: pagol_miles_yield_main_lambda
+      #   description: Main lambda function for miles
+      #   filename: miles_main.zip
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: main.handler
+      #   layers:
+      #     - layer_name: boto3
+      #       file_name: boto3.zip
+      #       description: boto3
+      #       compatible_architectures:
+      #         - "x86_64"
+      #   publish: true
+      #   timeout: 5
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: python3.9
+      #   environment:
+      #     #- variables:
+      #     ACCOUNTS_FILENAME:	accounts
+      #     BUCKET:	loyalty-miles-yield-input-dev
+      #     BUCKET_OUT:	loyalty-miles-yield-output-dev
+      #     DATES_TABLE:	pagol_miles_yield_exception_days_table
+      #     EMR_APPLICATION_ID:	00f4nu3hd8hra409
+      #     EMR_EXECUTOR_ARN:	arn:aws:iam::262237450766:role/miles20221011201753158000000002
+      #     EMR_SCRIPT_LOCATION:	s3://miles-emr-s3-dev/main.py
+      #     JOURNEY_TABLE:	pagol_miles_yield_journey_table
+      #     LOGS_BUCKET:	miles-emr-s3-dev
+      #     PLANS_FILENAME:	plans
+      #     TRANSACTIONS_FILENAME: transactions
+      #   #example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   memory_size: 128
+      #   #file_system_config:
+      #   retention_log_days: 7
+      #   enable_subnet: false
+      #   s3_trigger: [] 
+      #     # - name: input
+      #     #   bucket_id: loyalty-miles-yield-input-dev
+      #     #   events: [s3:ObjectCreated:*]
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "emr-serverless:StopApplication"
+      #         - "emr-serverless:ListTagsForResource"
+      #         - "emr-serverless:GetApplication"
+      #         - "emr-serverless:StartJobRun"
+      #         - "emr-serverless:ListJobRuns"
+      #         - "emr-serverless:StartApplicatio"
+      #       Resource: 
+      #         - "arn:aws:emr-serverless:*:*:/applications/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "emr-serverless:ListTagsForResource"
+      #         - "emr-serverless:GetJobRun"
+      #         - "emr-serverless:CancelJobRun"
+      #       Resource: 
+      #         - "arn:aws:emr-serverless:*:*:/applications/*/jobruns/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "dynamodb:*"
+      #       Resource: 
+      #         - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:PutObject"
+      #         - "s3:GetObject"
+      #         - "s3:ListBucket"
+      #         - "s3:DeleteObject"
+      #       Resource: 
+      #         - "arn:aws:s3:::loyalty-miles-yield-input-dev"
+      #         - "arn:aws:s3:::loyalty-miles-yield-input-dev/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "kms:Decrypt"
+      #         - "kms:DescribeKey"
+      #         - "kms:Encrypt"    
+      #         - "kms:GenerateDataKey"
+      #       Resource: 
+      #         - "arn:aws:kms:us-east-1:262237450766:key/47cc1cd4-8e45-4f67-8c4e-3ea7acdf1b72" 
+      #         - "arn:aws:kms:us-east-1:262237450766:key/a4159807-be9d-40a7-85f5-8f11fa6133a3"
+      #     - Effect: Allow
+      #       Action:
+      #         - "iam:PassRole"
+      #       Resource:
+      #         - "arn:aws:iam::262237450766:role/miles20221011201753158000000002"
+      # - name: pagol_miles_yield_notify_lambda
+      #   description: Notification lambda function for miles
+      #   filename: miles_notify.zip
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: handler.handler
+      #   layers: []
+      #   publish: true
+      #   timeout: 5
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: python3.9
+      #   #example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   memory_size: 128
+      #   #file_system_config:
+      #   enable_outgoing_traffic: true
+      #   retention_log_days: 7
+      #   environment:
+      #     "JOURNEY_TABLE": "pagol_miles_yield_journey_table"
+      #     "NOTIFY_URL": "https://loyalty-backoffice.dev.apps.pagol.com.br/yield-orders/save-file"
+      #   enable_subnet: true
+      #   s3_trigger: []
+      #     # - name: output
+      #     #   bucket_id: loyalty-miles-yield-output-dev
+      #     #   events: [s3:ObjectCreated:Copy]
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "dynamodb:*"
+      #       Resource: 
+      #         - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:PutObject"
+      #         - "s3:GetObject"
+      #         - "s3:ListBucket"
+      #         - "s3:DeleteObject"
+      #       Resource: 
+      #         - "arn:aws:s3:::loyalty-miles-yield-output-dev"
+      #         - "arn:aws:s3:::loyalty-miles-yield-output-dev/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "kms:Decrypt"
+      #         - "kms:DescribeKey"
+      #         - "kms:Encrypt"    
+      #         - "kms:GenerateDataKey"
+      #       Resource: 
+      #         - "arn:aws:kms:us-east-1:262237450766:key/47cc1cd4-8e45-4f67-8c4e-3ea7acdf1b72" 
+      #         - "arn:aws:kms:us-east-1:262237450766:key/a4159807-be9d-40a7-85f5-8f11fa6133a3"
+      #     - Effect: Allow
+      #       Action:
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:DescribeInstances"
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:AttachNetworkInterface"
+      #         - "ec2:DescribeNetworkInterfaces"
+      #         - "ec2:DeleteNetworkInterface"
+      #       Resource: 
+      #         - "*"
+      #   service_principals:
+      #     - lambda.amazonaws.com
+      #     - edgelambda.amazonaws.com
+      # - name: report_service_lambda
+      #   description: Report Service lambda to access pagol-reports-dev bucket
+      #   # filename:
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: lambda_fucntion.lambda_handler
+      #   layers: []
+      #   #   - layer_name: boto3
+      #   #     file_name: boto3.zip
+      #   #     description: boto3
+      #   #     compatible_architectures:
+      #   #       - "x86_64"
+      #   publish: true
+      #   timeout: 5
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: python3.9
+      #   environment: {}
+      #   example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   memory_size: 128
+      #   #file_system_config:
+      #   retention_log_days: 7
+      #   enable_subnet: false
+      #   # s3_trigger: 
+      #   #   - name: input
+      #   #     bucket_id: pagol-reports-dev
+      #   #     events: [s3:ObjectCreated:*]
+      #   policies_permissions:
+      #     # - Effect: Allow
+      #     #   Action:
+      #     #     - "ec2:CreateNetworkInterface"
+      #     #     - "ec2:DescribeInstances"
+      #     #     - "ec2:CreateNetworkInterface"
+      #     #     - "ec2:AttachNetworkInterface"
+      #     #     - "ec2:DescribeNetworkInterfaces"
+      #     #     - "ec2:DeleteNetworkInterface"
+      #     #   Resource: 
+      #     #     - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:*"
+      #       Resource: 
+      #         - "arn:aws:s3:::pagol-reports-dev"
+      #     - Effect: Allow
+      #       Action:
+      #         - "s3:PutObject"
+      #         - "s3:GetObject"
+      #         - "s3:ListBucket"
+      #         - "s3:DeleteObject"
+      #       Resource: 
+      #         - "arn:aws:s3:::pagol-reports-dev"
+      #         - "arn:aws:s3:::pagol-reports-dev/*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "kms:Decrypt"
+      #         - "kms:DescribeKey"
+      #         - "kms:Encrypt"    
+      #         - "kms:GenerateDataKey"
+      #       Resource:
+      #         - arn:aws:kms:us-east-1:262237450766:key/a4159807-be9d-40a7-85f5-8f11fa6133a3
+      # - name: rentativa_rendimento_milhass
+      #   description: Notification lambda function for miles
+      #   filename: null
+      #   #s3_bucket:
+      #   #s3_key:
+      #   #s3_object_version:
+      #   handler: lambda_fucntion.lambda_handler
+      #   layers: []
+      #   publish: true
+      #   timeout: 5
+      #   #image_uri: dnxbrasil/lambda-node:latest
+      #   #package_type: Zip
+      #   runtime: python3.9
+      #   example: lambda_fucntion.py
+      #   #source_code_hash:
+      #   memory_size: 128
+      #   #file_system_config:
+      #   enable_outgoing_traffic: true
+      #   retention_log_days: 7
+      #   environment: {}
+      #   enable_subnet: true
+      #   policies_permissions:
+      #     - Effect: Allow
+      #       Action:
+      #         - "dynamodb:*"
+      #       Resource: 
+      #         - "*"
+      #     - Effect: Allow
+      #       Action:
+      #         - "kms:Decrypt"
+      #         - "kms:DescribeKey"
+      #         - "kms:Encrypt"    
+      #         - "kms:GenerateDataKey"
+      #       Resource: 
+      #         - "arn:aws:kms:us-east-1:262237450766:key/47cc1cd4-8e45-4f67-8c4e-3ea7acdf1b72" 
+      #         - "arn:aws:kms:us-east-1:262237450766:key/a4159807-be9d-40a7-85f5-8f11fa6133a3"
+      #     - Effect: Allow
+      #       Action:
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:DescribeInstances"
+      #         - "ec2:CreateNetworkInterface"
+      #         - "ec2:AttachNetworkInterface"
+      #         - "ec2:DescribeNetworkInterfaces"
+      #         - "ec2:DeleteNetworkInterface"
+      #       Resource: 
+      #         - "*"
+      #   service_principals:
+      #     - lambda.amazonaws.com
+      #     - edgelambda.amazonaws.com
+    lambda_config: []
+    event_hub:
+      enabled: true
+    event_bridge: []
+    eventbridge:
+      enabled: false
+    sqs: []
+    ssm:
+      strings: {}
+        # ecs-cwagent: "NO_VALUE"
+      secured_strings: []
+        # - /dev/flagsmith/FAROL_KEY_CLIENT
+        # - /dev/flagsmith/FAROL_KEY_ADM
+        # - /dev/qatools/APPLICATION_QATOOLS_URL
+        # - /dev/flagsmith/FLAGSMITH_URL
+        # - /dev/loyalty-app/APPLICATION_BACKEND_APP_URL
+        # - /dev/loyalty-motor/APPLICATION_BACKEND_APP_URL
+        # - /dev/loyalty-backoffice/APPLICATION_BACKEND_APP_URL
+        # - /dev/loan-bff/APPLICATION_BACKEND_APP_URL
+        # - /dev/prospect/SEND_GRID_URL
+        # - /dev/prospect/SEND_GRID_API_KEY
+        # - /dev/prospect/SEND_GRID_LIST_CONTACT_KEY
+        # - /dev/credito/saque-fgts/BANKEIRO_BASE_URL
+        # - /dev/credito/saque-fgts/IDENTITYSERVER_BASE_URL
+        # - /dev/credito/saque-fgts/IDENTITYSERVER_REALM
+        # - /dev/credito/saque-fgts/IDENTITYSERVER_CLIENT_ID
+        # - /dev/credito/saque-fgts/IDENTITYSERVER_SECRET
+        # - /dev/credito/saque-fgts/TWILIO_EMAIL_SENDER
+        # - /dev/credito/saque-fgts/TWILIO_SENDGRID_API_URL
+        # - /dev/credito/saque-fgts/TWILIO_SENDGRID_API_KEY
+        # - /dev/credito/saque-fgts/TWILIO_SENDGRID_TEMPLATE_ID
+        # - /dev/credito/saque-fgts/BUSINESS_EMAIL_TO_NOTIFICATE
+        # - /dev/credito/saque-fgts/DB_HOST
+        # - /dev/credito/saque-fgts/DB_NAME
+        # - /dev/credito/saque-fgts/DB_USER
+        # - /dev/credito/saque-fgts/AWS_REGION
+        # - /dev/credito/saque-fgts/DB_REGION
+    secrets: []
+      # - name: /dev/loyalty/app
+      # - name: /dev/loyalty/backoffice
+      # - name: /dev/loyalty/motor
+      # - name: /dev/loan/bff
+      # - name: /dev/loan/dc
+      # - name: /dev/loyalty/miles-yield-api
+      # - name: /loyalty/rds
+      # - name: /credito/rds

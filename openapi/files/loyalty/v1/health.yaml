@@ -1,0 +1,37 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/health
+  version: 1.0.0
+paths:
+  /status:
+    get:
+      summary: Health
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/health/status
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /status-all:
+    get:
+      tags:
+        - default
+      summary: Health All
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/health/status-all
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"

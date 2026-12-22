@@ -1,0 +1,19 @@
+{
+  "api-loyalty/v1/conversion-packages": "1806fb5ed1fc15a001b776cbace50e84",
+  "api-conta-autorizador/v1": "16895153d0a165d93c86cb278c4f9739",
+  "api-loyalty/v1/": "b6c9937321ad6a5f6a5788b80654285f",
+  "api-loyalty/v1/discount-products": "c51273e76af5c97c36342ed392dc20c3",
+  "api-loyalty/v1/health": "12bf56653f2a005e3bc75c117f8d07f7",
+  "api-loyalty/v1/limit": "633c641087ad8b8ec5ed00aeaa11ed8b",
+  "api-loyalty/v1/order": "7b9f3614e9586b40b9aed24b403d4cfb",
+  "api-loyalty/v1/products": "694d1dba9454e720b3f1340caf1d57dd",
+  "api-loyalty/v1/products-action": "5fb284b0be17b66367aeaf6a70c62238",
+  "api-loyalty/v1/vouchers": "f0e0a6327f13b824ce4d071f6b9fe12a",
+  "api-loyalty/v1/webhooks": "1378f6f8695b223c7ccd8b39741c0be3",
+  "api-rentativa_rendimento_milhass": "eb7d7348e85ea020915d1f5f8b4d8ca6",
+  "api-general-reportservices/v1": "9d52dc5441200b350a1c848a866645f4",
+  "api-loyalty/v1/conversion-limit": "38209621267c36ea714eab4458dc7605",
+  "api-loyalty/v1/cancel-order": "f160c9fa4aac0588152e1990a552e147",
+  "api-loyalty/v1/coupon-plan": "7f19717bf93a7432a30b9b4d92b126ac",
+  "pix-callbacks": "9bc0499ea53e9ac3e1f59fa77b4ae17c"
+}

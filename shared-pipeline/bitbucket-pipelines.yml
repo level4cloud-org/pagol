@@ -1,0 +1,642 @@
+export: true
+
+image:
+  name: 839318532592.dkr.ecr.us-east-1.amazonaws.com/base-image:22
+  aws:
+    access-key: $AWS_ACCESS_KEY_ID
+    secret-key: $AWS_SECRET_ACCESS_KEY
+
+definitions:
+  step-base: &step-base
+    runs-on:
+      - 'self.hosted'
+      - 'shared.services'
+    clone:
+      enabled: false
+    artifacts:
+      - '**'
+  scripts:
+  
+    # Account Pagol Apps
+    - script: &configAWSDevAccountApps unset AWS_SECRET_ACCESS_KEY && unset AWS_ACCESS_KEY_ID && unset AWS_SESSION_TOKEN && export NODE_ENV=development && output=$(aws sts assume-role --role-arn "arn:aws:iam::262237450766:role/InfraDeployAccess" --role-session-name CIDeployAccessSession) && export AWS_ACCESS_KEY_ID=$(echo $output | jq -r '.Credentials''.AccessKeyId') && export AWS_SECRET_ACCESS_KEY=$(echo $output | jq -r '.Credentials''.SecretAccessKey') && export AWS_SESSION_TOKEN=$(echo $output | jq -r '.Credentials''.SessionToken') && export AWS_REGION=us-east-1
+    - script: &configAWSHmlAccountApps unset AWS_SECRET_ACCESS_KEY && unset AWS_ACCESS_KEY_ID && unset AWS_SESSION_TOKEN && export NODE_ENV=development && output=$(aws sts assume-role --role-arn "arn:aws:iam::136587780966:role/InfraDeployAccess" --role-session-name CIDeployAccessSession) && export AWS_ACCESS_KEY_ID=$(echo $output | jq -r '.Credentials''.AccessKeyId') && export AWS_SECRET_ACCESS_KEY=$(echo $output | jq -r '.Credentials''.SecretAccessKey') && export AWS_SESSION_TOKEN=$(echo $output | jq -r '.Credentials''.SessionToken') && export AWS_REGION=us-east-1
+    - script: &configAWSPrdAccountApps unset AWS_SECRET_ACCESS_KEY && unset AWS_ACCESS_KEY_ID && unset AWS_SESSION_TOKEN && export NODE_ENV=development && output=$(aws sts assume-role --role-arn "arn:aws:iam::445509378436:role/InfraDeployAccess" --role-session-name CIDeployAccessSession) && export AWS_ACCESS_KEY_ID=$(echo $output | jq -r '.Credentials''.AccessKeyId') && export AWS_SECRET_ACCESS_KEY=$(echo $output | jq -r '.Credentials''.SecretAccessKey') && export AWS_SESSION_TOKEN=$(echo $output | jq -r '.Credentials''.SessionToken') && export AWS_REGION=us-east-1
+   
+    # Account Pagol Antecipacao
+    - script: &configAWSDevAccountAntecipacao unset AWS_SECRET_ACCESS_KEY && unset AWS_ACCESS_KEY_ID && unset AWS_SESSION_TOKEN && export NODE_ENV=development && output=$(aws sts assume-role --role-arn "arn:aws:iam::866535463725:role/InfraDeployAccess" --role-session-name CIDeployAccessSession) && export AWS_ACCESS_KEY_ID=$(echo $output | jq -r '.Credentials''.AccessKeyId') && export AWS_SECRET_ACCESS_KEY=$(echo $output | jq -r '.Credentials''.SecretAccessKey') && export AWS_SESSION_TOKEN=$(echo $output | jq -r '.Credentials''.SessionToken') && export AWS_REGION=us-east-1
+    - script: &configAWSHmlAccountAntecipacao unset AWS_SECRET_ACCESS_KEY && unset AWS_ACCESS_KEY_ID && unset AWS_SESSION_TOKEN && export NODE_ENV=development && output=$(aws sts assume-role --role-arn "arn:aws:iam::674699586558:role/InfraDeployAccess" --role-session-name CIDeployAccessSession) && export AWS_ACCESS_KEY_ID=$(echo $output | jq -r '.Credentials''.AccessKeyId') && export AWS_SECRET_ACCESS_KEY=$(echo $output | jq -r '.Credentials''.SecretAccessKey') && export AWS_SESSION_TOKEN=$(echo $output | jq -r '.Credentials''.SessionToken') && export AWS_REGION=us-east-1
+    - script: &configAWSPrdAccountAntecipacao unset AWS_SECRET_ACCESS_KEY && unset AWS_ACCESS_KEY_ID && unset AWS_SESSION_TOKEN && export NODE_ENV=development && output=$(aws sts assume-role --role-arn "arn:aws:iam::365339066021:role/InfraDeployAccess" --role-session-name CIDeployAccessSession) && export AWS_ACCESS_KEY_ID=$(echo $output | jq -r '.Credentials''.AccessKeyId') && export AWS_SECRET_ACCESS_KEY=$(echo $output | jq -r '.Credentials''.SecretAccessKey') && export AWS_SESSION_TOKEN=$(echo $output | jq -r '.Credentials''.SessionToken') && export AWS_REGION=us-east-1
+   
+
+    # Account Bankeiro
+    - script: &configAWSDevAccountBankeiro unset AWS_SECRET_ACCESS_KEY && unset AWS_ACCESS_KEY_ID && unset AWS_SESSION_TOKEN && export NODE_ENV=development && output=$(aws sts assume-role --role-arn "arn:aws:iam::714307783515:role/InfraDeployAccess" --role-session-name CIDeployAccessSession) && export AWS_ACCESS_KEY_ID=$(echo $output | jq -r '.Credentials''.AccessKeyId') && export AWS_SECRET_ACCESS_KEY=$(echo $output | jq -r '.Credentials''.SecretAccessKey') && export AWS_SESSION_TOKEN=$(echo $output | jq -r '.Credentials''.SessionToken') && export AWS_REGION=us-east-1
+    - script: &configAWSHmlAccountBankeiro unset AWS_SECRET_ACCESS_KEY && unset AWS_ACCESS_KEY_ID && unset AWS_SESSION_TOKEN && export NODE_ENV=development && output=$(aws sts assume-role --role-arn "arn:aws:iam::355430234621:role/InfraDeployAccess" --role-session-name CIDeployAccessSession) && export AWS_ACCESS_KEY_ID=$(echo $output | jq -r '.Credentials''.AccessKeyId') && export AWS_SECRET_ACCESS_KEY=$(echo $output | jq -r '.Credentials''.SecretAccessKey') && export AWS_SESSION_TOKEN=$(echo $output | jq -r '.Credentials''.SessionToken') && export AWS_REGION=us-east-1
+    - script: &configAWSPrdAccountBankeiro unset AWS_SECRET_ACCESS_KEY && unset AWS_ACCESS_KEY_ID && unset AWS_SESSION_TOKEN && export NODE_ENV=development && output=$(aws sts assume-role --role-arn "arn:aws:iam::449647456576:role/InfraDeployAccess" --role-session-name CIDeployAccessSession) && export AWS_ACCESS_KEY_ID=$(echo $output | jq -r '.Credentials''.AccessKeyId') && export AWS_SECRET_ACCESS_KEY=$(echo $output | jq -r '.Credentials''.SecretAccessKey') && export AWS_SESSION_TOKEN=$(echo $output | jq -r '.Credentials''.SessionToken') && export AWS_REGION=us-east-1
+    
+ 
+    - script: &installReduce npm install -g minify-all minify-all-js modclean
+    - script: &configLayer cd lambda-layer-nd/nodejs/node18 && export NODE_ENV=production && npm install --omit=dev --ignore-scripts && cd .. && cd .. && cd ..
+    - script: &updatePagolBuild wget https://pagol-falcao.s3.amazonaws.com/pagolbuild/upgradePagolBuild.js && node -e 'require("./upgradePagolBuild.js")'
+  
+     # Scrpts Cross
+
+    - script: &getVersionFromData DATA=$(cat ./pagolBuildData.json) && export VERSION=$(echo $DATA | jq -r '.version')
+    
+  steps:
+    
+    #  Steps para Account Pagol Apps
+
+    - step: &ConfigDepAndPagolBuildTest
+        runs-on:
+          - 'self.hosted'
+          - 'shared.services'
+        clone:
+          enabled: true
+        artifacts:
+          - '**'
+        name: Pipeline de Teste (Não Utilizar)
+        script:
+          - checkov --help
+          - *configAWSDevAccountApps
+          - npm install --ignore-scripts
+          # - *updatePagolBuild
+          # - npm run synclibsToLayers
+          # - *configLayer
+          - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true
+          # - ./node_modules/.bin/pagol-build --platbackend --codePattern
+          - ./node_modules/.bin/pagol-build --platbackend --checkov
+          # - ./node_modules/.bin/pagol-build --platbackend --sonar
+          # - ./node_modules/.bin/pagol-build --platbackend --changelog
+          # - ./node_modules/.bin/pagol-build --platbackend --preBuild
+          # - *getVersionFromData
+          # - echo $VERSION
+          # - ./node_modules/.bin/pagol-build --platbackend --docRedocly
+          # - git remote set-url origin https://cicd-esteira-devops:${APP_SECRET_CI_CD}@bitbucket.org/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}
+          # - ./node_modules/.bin/pagol-build --platbackend --preFinish
+    - step: &ConfigDepAndPagolBuilHmlAccountApps
+        runs-on:
+          - 'self.hosted'
+          - 'shared.services'
+        clone:
+          enabled: true
+        artifacts:
+          - '**'
+        name: Configurar Dependências & Pagol Build
+        script:
+          - *configAWSHmlAccountApps
+          - npm install --ignore-scripts
+          - *updatePagolBuild
+          - npm run synclibsToLayers
+          - *configLayer
+          - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,jiraIssueKey=$ISSUE_KEY
+    - step: &ConfigDepAndPagolBuilPrdAccountApps
+        runs-on:
+          - 'self.hosted'
+          - 'shared.services'
+        clone:
+          enabled: true
+        artifacts:
+          - '**'
+        name: Configurar Dependências & Pagol Build
+        script:
+          - *configAWSPrdAccountApps
+          - npm install --ignore-scripts
+          - *updatePagolBuild
+          - npm run synclibsToLayers
+          - *configLayer
+          - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,jiraIssueKey=$ISSUE_KEY
+    - step: &ConfigDepAndPagolHmlJiraAccountApps
+        runs-on:
+          - 'self.hosted'
+          - 'shared.services'
+        clone:
+          enabled: true
+        name: Criar Task no Jira
+        script:
+          - npm install --ignore-scripts
+          - *updatePagolBuild
+          - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,taskJira=true
+    - step: &BuildDeployHmlAccountApps
+        <<: *step-base
+        name: Build Homologação
+        deployment: Homologation
+        script:
+          - *configAWSHmlAccountApps
+          - ./node_modules/.bin/pagol-build --platbackend --preBuild
+          - *getVersionFromData 
+          - echo $VERSION
+          - export IS_OFFLINE=false && export STAGE=hml && ./node_modules/.bin/serverless deploy --stage hml --verbose
+          - ./node_modules/.bin/pagol-build --platbackend --posDeploy
+    - step: &BuildDeployPrdAccountApps
+        <<: *step-base
+        name: Build Produção
+        deployment: Production
+        script:
+          - *configAWSPrdAccountApps
+          - ./node_modules/.bin/pagol-build --platbackend --preBuild
+          - *getVersionFromData
+          - echo $VERSION
+          - export IS_OFFLINE=false && export STAGE=prd && ./node_modules/.bin/serverless deploy --stage prd --verbose
+          - ./node_modules/.bin/pagol-build --platbackend --posDeploy   
+    
+    
+    #  Scripts para Accounts Bankeiro
+
+    - step: &ConfigDepAndPagolBuilHmlAccountBankeiro
+        runs-on:
+          - 'self.hosted'
+          - 'shared.services'
+        clone:
+          enabled: true
+        artifacts:
+          - '**'
+        name: Configurar Dependências & Pagol Build
+        script:
+          - *configAWSHmlAccountBankeiro
+          - npm install --ignore-scripts
+          - *updatePagolBuild
+          - npm run synclibsToLayers
+          - *configLayer
+          - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,jiraIssueKey=$ISSUE_KEY
+    - step: &ConfigDepAndPagolBuilPrdAccountBankeiro
+        runs-on:
+          - 'self.hosted'
+          - 'shared.services'
+        clone:
+          enabled: true
+        artifacts:
+          - '**'
+        name: Configurar Dependências & Pagol Build
+        script:
+          - *configAWSPrdAccountBankeiro
+          - npm install --ignore-scripts
+          - *updatePagolBuild
+          - npm run synclibsToLayers
+          - *configLayer
+          - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,jiraIssueKey=$ISSUE_KEY
+    - step: &ConfigDepAndPagolHmlJiraAccountBankeiro
+        runs-on:
+          - 'self.hosted'
+          - 'shared.services'
+        clone:
+          enabled: true
+        name: Criar Task no Jira
+        script:
+          - npm install --ignore-scripts
+          - *updatePagolBuild
+          - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,taskJira=true
+    - step: &BuildDeployHmlAccountBankeiro
+        <<: *step-base
+        name: Build Homologação
+        deployment: Homologation
+        script:
+          - *configAWSHmlAccountBankeiro
+          - ./node_modules/.bin/pagol-build --platbackend --preBuild
+          - *getVersionFromData
+          - echo $VERSION
+          - export IS_OFFLINE=false && export STAGE=hml && ./node_modules/.bin/serverless deploy --stage hml --verbose
+          - ./node_modules/.bin/pagol-build --platbackend --posDeploy
+    - step: &BuildDeployPrdAccountBankeiro
+        <<: *step-base
+        name: Build Produção
+        deployment: Production
+        script:
+          - *configAWSPrdAccountBankeiro
+          - ./node_modules/.bin/pagol-build --platbackend --preBuild
+          - *getVersionFromData
+          - echo $VERSION
+          - export IS_OFFLINE=false && export STAGE=prd && ./node_modules/.bin/serverless deploy --stage prd --verbose
+          - ./node_modules/.bin/pagol-build --platbackend --posDeploy   
+
+    #  Scripts para Accounts Antecipacao
+
+    - step: &ConfigDepAndPagolBuilHmlAccountAntecipacao
+        runs-on:
+          - 'self.hosted'
+          - 'shared.services'
+        clone:
+          enabled: true
+        artifacts:
+          - '**'
+        name: Configurar Dependências & Pagol Build
+        script:
+          - *configAWSHmlAccountAntecipacao
+          - npm install --ignore-scripts
+          - *updatePagolBuild
+          - npm run synclibsToLayers
+          - *configLayer
+          - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,jiraIssueKey=$ISSUE_KEY
+    - step: &ConfigDepAndPagolBuilPrdAccountAntecipacao
+        runs-on:
+          - 'self.hosted'
+          - 'shared.services'
+        clone:
+          enabled: true
+        artifacts:
+          - '**'
+        name: Configurar Dependências & Pagol Build
+        script:
+          - *configAWSPrdAccountAntecipacao
+          - npm install --ignore-scripts
+          - *updatePagolBuild
+          - npm run synclibsToLayers
+          - *configLayer
+          - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,jiraIssueKey=$ISSUE_KEY
+    - step: &ConfigDepAndPagolHmlJiraAccountAntecipacao
+        runs-on:
+          - 'self.hosted'
+          - 'shared.services'
+        clone:
+          enabled: true
+        name: Criar Task no Jira
+        script:
+          - npm install --ignore-scripts
+          - *updatePagolBuild
+          - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,taskJira=true
+    - step: &BuildDeployHmlAccountAntecipacao
+        <<: *step-base
+        name: Build Homologação
+        deployment: Homologation
+        script:
+          - *configAWSHmlAccountAntecipacao
+          - ./node_modules/.bin/pagol-build --platbackend --preBuild
+          - *getVersionFromData
+          - echo $VERSION
+          - export IS_OFFLINE=false && export STAGE=hml && ./node_modules/.bin/serverless deploy --stage hml --verbose
+          - ./node_modules/.bin/pagol-build --platbackend --posDeploy
+    - step: &BuildDeployPrdAccountAntecipacao
+        <<: *step-base
+        name: Build Produção
+        deployment: Production
+        script:
+          - *configAWSPrdAccountAntecipacao
+          - ./node_modules/.bin/pagol-build --platbackend --preBuild
+          - *getVersionFromData
+          - echo $VERSION
+          - export IS_OFFLINE=false && export STAGE=prd && ./node_modules/.bin/serverless deploy --stage prd --verbose
+          - ./node_modules/.bin/pagol-build --platbackend --posDeploy   
+
+
+     #  Scripts para Qualquer conta
+    - step: &StepTest
+        <<: *step-base
+        name: Eslint, Prettier
+        script:
+          - ./node_modules/.bin/pagol-build --platbackend --sonar
+          - export SONAR_REPORT=$(cat .scannerwork/report-task.txt)
+          - echo $SONAR_REPORT
+          - echo $(sed -n 's/ceTaskUrl=\(.*\)/\1/p' ".scannerwork/report-task.txt")
+
+    - step: &CodePattern
+        <<: *step-base
+        name: Eslint, Prettier
+        script:
+          - ./node_modules/.bin/pagol-build --platbackend --codePattern
+    - step: &TestUnitity
+        <<: *step-base
+        name: Test Unitário e Sonar
+        script:
+          - ./node_modules/.bin/pagol-build --platbackend --test
+          - ./node_modules/.bin/pagol-build --platbackend --sonar
+    - step: &TestIntegration
+        <<: *step-base
+        name: Test Integração
+        script:
+          - sleep 5
+          - ./node_modules/.bin/pagol-build --platbackend --testeintegration
+          - DATA=$(cat ./pagolBuildData.json) && export CONTINUE_PIPELINE=$(echo $DATA | jq -r '.continuePipeline')
+          # - >
+          #   if [ $CONTINUE_PIPELINE == 'false' ]; then
+          #     echo "Revertendo o Deploy"
+          #     export VERSION_ROLLBACK=$(cat ./versionRollback.txt)
+          #     echo $VERSION_ROLLBACK
+          #     unset AWS_SECRET_ACCESS_KEY
+          #     unset AWS_ACCESS_KEY_ID
+          #     unset AWS_SESSION_TOKEN
+          #     export NODE_ENV=development
+          #     output=$(aws sts assume-role --role-arn "arn:aws:iam::262237450766:role/InfraDeployAccess" --role-session-name CIDeployAccessSession)
+          #     export AWS_ACCESS_KEY_ID=$(echo $output | jq -r '.Credentials''.AccessKeyId')
+          #     export AWS_SECRET_ACCESS_KEY=$(echo $output | jq -r '.Credentials''.SecretAccessKey')
+          #     export AWS_SESSION_TOKEN=$(echo $output | jq -r '.Credentials''.SessionToken')
+          #     export AWS_REGION=us-east-1
+          #     ./node_modules/.bin/sls rollback --timestamp $VERSION_ROLLBACK --param="lpfx=Dev"
+          #     exit 1
+          #   else
+          #     echo "Seguindo a Pipeline"
+          #   fi
+    - step: &UpdateBadge
+        <<: *step-base
+        name: Atualizar Badges do Readme
+        script:
+          - ./node_modules/.bin/pagol-build --platbackend --badgeReadme
+    - step: &UpdateChangelog
+        <<: *step-base
+        name: Atualizar Changelog
+        script:
+          - ./node_modules/.bin/pagol-build --platbackend --changelog
+    - step: &DocRedoclyAndFinish
+        <<: *step-base
+        name: Gerar Doc Redocly, commits
+        script:
+          - DATA=$(cat ./pagolBuildData.json) && export CONTINUE_PIPELINE=$(echo $DATA | jq -r '.continuePipeline')
+          - if [ "$CONTINUE_PIPELINE" == false ]; then exit 0 ; fi
+          - ./node_modules/.bin/pagol-build --platbackend --docRedocly
+          - git remote set-url origin https://cicd-esteira-devops:${APP_SECRET_CI_CD}@bitbucket.org/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}
+          - ./node_modules/.bin/pagol-build --platbackend --preFinish
+    - step: &Checkov
+        <<: *step-base
+        name: Test Unitário e Sonar
+        script:
+          - ./node_modules/.bin/pagol-build --platbackend --checkov
+    # - step: &Sonar
+    #     runs-on:
+    #       - 'self.hosted'
+    #       - 'shared.services'
+    #     name: SonarQube analysis
+    #     script:
+    #       - export RUN_SCAN_SONAR=$(cat ./runScanSonar.txt)
+    #       - >
+    #         if [ $RUN_SCAN_SONAR == 'true' ]; then
+    #           echo "Baixando Sonar Scan"
+    #           wget https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip
+    #           unzip sonar-scanner-cli-5.0.1.3006-linux.zip
+    #           mv sonar-scanner-5.0.1.3006-linux /opt/sonar-scanner
+    #           export PATH="$PATH:/opt/sonar-scanner/bin"
+    #           env | grep PATH
+    #           sonar-scanner -Dsonar.host.url=$SONAR_HOST -Dsonar.token=$SONAR_TOKEN
+    #         else
+    #           echo "Scan do Sonar Desligado"
+    #         fi    
+    # - step: &SonarInternal
+    #     runs-on:
+    #       - 'self.hosted'
+    #       - 'shared.services'
+    #     name: SonarQube analysis
+    #     script:
+    #       - ./node_modules/.bin/pagol-build --platbackend --sonar
+  pipelines:
+
+  #  Pipelines para Contas Apps Pagol (pagol-apps-dev, pagol-apps-nonprod, pagol-apps-prod)
+    pipeline-lambda-check-pr:
+      - step :
+          runs-on:
+            - 'self.hosted'
+            - 'shared.services'
+          size: "2x"
+          clone:
+            enabled: true
+          name: Check Build
+          script:
+            - npm install --ignore-scripts
+            - *updatePagolBuild
+            - npm run synclibsToLayers
+            - *configLayer
+            - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,jiraIssueKey=$ISSUE_KEY
+            - export STAGE=dev && export IS_OFFLINE=false && ./node_modules/.bin/serverless package --verbose --stage dev
+            # - ./node_modules/.bin/pagol-build --platbackend --checkov
+            - ./node_modules/.bin/pagol-build --platbackend --test
+    pipeline-lambda-deploy-dev:
+      - step :
+          runs-on:
+            - 'self.hosted'
+            - 'shared.services'
+          size: "2x"
+          clone:
+            enabled: true
+          name: Análises, Build e Deploy DEV
+          deployment: Development
+          script:
+            - *configAWSDevAccountApps
+            - npm install --ignore-scripts
+            - *updatePagolBuild
+            - npm run synclibsToLayers
+            - *configLayer
+            - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true
+            - ./node_modules/.bin/pagol-build --platbackend --codePattern
+            - ./node_modules/.bin/pagol-build --platbackend --test
+            - ./node_modules/.bin/pagol-build --platbackend --sonar
+            - ./node_modules/.bin/pagol-build --platbackend --preBuild
+            - *getVersionFromData
+            - echo $VERSION
+            - export STAGE=dev && export IS_OFFLINE=false && ./node_modules/.bin/serverless deploy --stage dev --verbose
+            - ./node_modules/.bin/pagol-build --platbackend --posDeploy
+            - ./node_modules/.bin/pagol-build --platbackend --testeintegration
+            # - export CONTINUE_PIPELINE=$(cat ./continuePipeline.txt)
+            # - >
+            #   if [ $CONTINUE_PIPELINE == 'false' ]; then
+            #     echo "Revertendo o Deploy"
+            #     export VERSION_ROLLBACK=$(cat ./versionRollback.txt)
+            #     echo $VERSION_ROLLBACK
+            #     ./node_modules/.bin/sls rollback --timestamp $VERSION_ROLLBACK --param="lpfx=Dev"
+            #     exit 1
+            #   else
+            #     echo "Seguindo a Pipeline"
+            #   fi
+          
+            # - export CONTINUE_PIPELINE=$(cat ./continuePipeline.txt)
+            # - if [ "$CONTINUE_PIPELINE" == false ]; then exit 0 ; fi
+            - ./node_modules/.bin/pagol-build --platbackend --docRedocly
+            - git remote set-url origin https://cicd-esteira-devops:${APP_SECRET_CI_CD}@bitbucket.org/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}
+            - ./node_modules/.bin/pagol-build --platbackend --preFinish
+    pipeline-lambda-jira-hml:
+      - step: *ConfigDepAndPagolHmlJiraAccountApps
+    pipeline-lambda-deploy-hml:
+      - step: *ConfigDepAndPagolBuilHmlAccountApps
+      - step: *CodePattern
+      - step: *TestUnitity
+      - step: *UpdateChangelog
+      - step: *BuildDeployHmlAccountApps
+      - step: *TestIntegration
+      - step: *DocRedoclyAndFinish
+    pipeline-lambda-deploy-prd:
+      - step: *ConfigDepAndPagolBuilPrdAccountApps
+      - step: *CodePattern
+      - step: *TestUnitity
+      - step: *UpdateChangelog
+      - step: *UpdateBadge
+      - step: *BuildDeployPrdAccountApps
+      - step: *TestIntegration
+      - step: *DocRedoclyAndFinish
+    
+    
+  #  Pipelines para Contas Bankeiro (pagol-bankeiro-dev, pagol-bankeiro-nonprod,pagol-bankeiro-prod)
+    pipeline-lambda-account-bankeiro-check-pr:
+      - step :
+          runs-on:
+            - 'self.hosted'
+            - 'shared.services'
+          clone:
+            enabled: true
+          name: Check Build
+          script:
+            - npm install --ignore-scripts
+            - *updatePagolBuild
+            - npm run synclibsToLayers
+            - *configLayer
+            - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,jiraIssueKey=$ISSUE_KEY
+            - export STAGE=dev && export IS_OFFLINE=false && ./node_modules/.bin/serverless package --verbose --stage dev
+            - ./node_modules/.bin/pagol-build --platbackend --test
+    pipeline-lambda-account-bankeiro-deploy-dev:
+      - step :
+          runs-on:
+            - 'self.hosted'
+            - 'shared.services'
+          clone:
+            enabled: true
+          name: Análises, Build e Deploy DEV
+          deployment: Development
+          script:
+            - *configAWSDevAccountBankeiro
+            - npm install --ignore-scripts
+            - *updatePagolBuild
+            - npm run synclibsToLayers
+            - *configLayer
+            - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true
+            - ./node_modules/.bin/pagol-build --platbackend --codePattern
+            - ./node_modules/.bin/pagol-build --platbackend --test
+            - ./node_modules/.bin/pagol-build --platbackend --sonar
+            - ./node_modules/.bin/pagol-build --platbackend --preBuild
+            - *getVersionFromData
+            - echo $VERSION
+            - export STAGE=dev && export IS_OFFLINE=false && ./node_modules/.bin/serverless deploy --stage dev --verbose
+            - ./node_modules/.bin/pagol-build --platbackend --posDeploy
+            - ./node_modules/.bin/pagol-build --platbackend --testeintegration
+            # - export CONTINUE_PIPELINE=$(cat ./continuePipeline.txt)
+            # - >
+            #   if [ $CONTINUE_PIPELINE == 'false' ]; then
+            #     echo "Revertendo o Deploy"
+            #     export VERSION_ROLLBACK=$(cat ./versionRollback.txt)
+            #     echo $VERSION_ROLLBACK
+            #     ./node_modules/.bin/sls rollback --timestamp $VERSION_ROLLBACK
+            #     exit 1
+            #   else
+            #     echo "Seguindo a Pipeline"
+            #   fi
+          
+            # - export CONTINUE_PIPELINE=$(cat ./continuePipeline.txt)
+            # - if [ "$CONTINUE_PIPELINE" == false ]; then exit 0 ; fi
+            - ./node_modules/.bin/pagol-build --platbackend --docRedocly
+            - git remote set-url origin https://cicd-esteira-devops:${APP_SECRET_CI_CD}@bitbucket.org/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}
+            - ./node_modules/.bin/pagol-build --platbackend --preFinish
+    pipeline-lambda-account-bankeiro-jira-hml:
+      - step: *ConfigDepAndPagolHmlJiraAccountBankeiro
+    pipeline-lambda-account-bankeiro-deploy-hml:
+      - step: *ConfigDepAndPagolBuilHmlAccountBankeiro
+      - step: *CodePattern
+      - step: *TestUnitity
+      - step: *UpdateChangelog
+      - step: *BuildDeployHmlAccountBankeiro
+      - step: *TestIntegration
+      - step: *DocRedoclyAndFinish
+    pipeline-lambda-account-bankeiro-deploy-prd:
+      - step: *ConfigDepAndPagolBuilPrdAccountBankeiro
+      - step: *CodePattern
+      - step: *TestUnitity
+      - step: *UpdateChangelog
+      - step: *UpdateBadge
+      - step: *BuildDeployPrdAccountBankeiro
+      - step: *TestIntegration
+      - step: *DocRedoclyAndFinish   
+
+  #  Pipelines para Contas Antecipacao (antecipacao-dev, antecipacao-nonprod, antecipacao-prod)
+    pipeline-lambda-account-antecipacao-check-pr:
+      - step :
+          runs-on:
+            - 'self.hosted'
+            - 'shared.services'
+          clone:
+            enabled: true
+          name: Check Build
+          script:
+            - npm install --ignore-scripts
+            - *updatePagolBuild
+            - npm run synclibsToLayers
+            - *configLayer
+            - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true,appSecretCiCd=$APP_SECRET_CI_CD,jiraIssueKey=$ISSUE_KEY
+            - export STAGE=dev && export IS_OFFLINE=false && ./node_modules/.bin/serverless package --verbose --stage dev
+            - ./node_modules/.bin/pagol-build --platbackend --test
+    pipeline-lambda-account-antecipacao-deploy-dev:
+      - step :
+          runs-on:
+            - 'self.hosted'
+            - 'shared.services'
+          clone:
+            enabled: true
+          name: Análises, Build e Deploy DEV
+          deployment: Development
+          script:
+            - *configAWSDevAccountAntecipacao
+            - npm install --ignore-scripts
+            - *updatePagolBuild
+            - npm run synclibsToLayers
+            - *configLayer
+            - ./node_modules/.bin/pagol-build --platbackend --init buildNumber=$BITBUCKET_BUILD_NUMBER,prID=$BITBUCKET_PR_ID,destinationBranch=$BITBUCKET_PR_DESTINATION_BRANCH,repository=$BITBUCKET_REPO_SLUG,serverlessProject=true
+            - ./node_modules/.bin/pagol-build --platbackend --codePattern
+            - ./node_modules/.bin/pagol-build --platbackend --test
+            - ./node_modules/.bin/pagol-build --platbackend --sonar
+            - ./node_modules/.bin/pagol-build --platbackend --preBuild
+            - *getVersionFromData
+            - echo $VERSION
+            - export STAGE=dev && export IS_OFFLINE=false && ./node_modules/.bin/serverless deploy --stage dev --verbose
+            - ./node_modules/.bin/pagol-build --platbackend --posDeploy
+            - ./node_modules/.bin/pagol-build --platbackend --testeintegration
+            # - export CONTINUE_PIPELINE=$(cat ./continuePipeline.txt)
+            # - >
+            #   if [ $CONTINUE_PIPELINE == 'false' ]; then
+            #     echo "Revertendo o Deploy"
+            #     export VERSION_ROLLBACK=$(cat ./versionRollback.txt)
+            #     echo $VERSION_ROLLBACK
+            #     ./node_modules/.bin/sls rollback --timestamp $VERSION_ROLLBACK
+            #     exit 1
+            #   else
+            #     echo "Seguindo a Pipeline"
+            #   fi
+          
+            # - export CONTINUE_PIPELINE=$(cat ./continuePipeline.txt)
+            # - if [ "$CONTINUE_PIPELINE" == false ]; then exit 0 ; fi
+            - ./node_modules/.bin/pagol-build --platbackend --docRedocly
+            - git remote set-url origin https://cicd-esteira-devops:${APP_SECRET_CI_CD}@bitbucket.org/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}
+            - ./node_modules/.bin/pagol-build --platbackend --preFinish
+    pipeline-lambda-account-antecipacao-jira-hml:
+      - step: *ConfigDepAndPagolHmlJiraAccountAntecipacao
+    pipeline-lambda-account-antecipacao-deploy-hml:
+      - step: *ConfigDepAndPagolBuilHmlAccountAntecipacao
+      - step: *CodePattern
+      - step: *TestUnitity
+      - step: *UpdateChangelog
+      - step: *BuildDeployHmlAccountAntecipacao
+      - step: *TestIntegration
+      - step: *DocRedoclyAndFinish
+    pipeline-lambda-account-antecipacao-deploy-prd:
+      - step: *ConfigDepAndPagolBuilPrdAccountAntecipacao
+      - step: *CodePattern
+      - step: *TestUnitity
+      - step: *UpdateChangelog
+      - step: *UpdateBadge
+      - step: *BuildDeployPrdAccountAntecipacao
+      - step: *TestIntegration
+      - step: *DocRedoclyAndFinish
+    pipeline-lambda-teste:
+      - step: *ConfigDepAndPagolBuildTest
+      # - step: *StepTest
+    
+
+
+pipelines:
+  branches:
+    main:
+     - step:
+          name: Pipeline dos Pipeline
+          runs-on:
+            - 'self.hosted'
+            - 'shared.services'
+          clone:
+            enabled: true
+          deployment: Production
+          script:
+            - echo Pipeline
+            # - checkov --version
+            # - pwd
+            # - ls -l
+            # - checkov  --framework serverless
+            

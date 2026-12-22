@@ -1,0 +1,23 @@
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 9187
+
+serviceMonitor:
+  enabled: true
+  additionalLabels:
+    release: prometheus
+  namespaceSelector:
+    matchNames:
+      - monitoring
+
+config:
+  datasource:
+    host: 'prod-bankeiro.ceo3nflqlbrt.us-east-1.rds.amazonaws.com'
+    user: 'master'
+    password: 'Kla0yr0No7gCHYdDVoWKmcQ0El54LuTt8F'
+    port: "5432"
+    database: 'bankeiro_pagol'
+    sslmode: 'disable'

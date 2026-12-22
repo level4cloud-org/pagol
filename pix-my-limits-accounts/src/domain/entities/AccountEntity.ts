@@ -1,0 +1,43 @@
+import { AccountStatusEnum } from '@application/enums/AccountEnum';
+
+export interface AccountEntity {
+  id?: string;
+  name: string;
+  taxIdentifier: string;
+  email: string;
+  cellphone: string;
+  status: AccountStatusEnum;
+  previousStatus: number;
+  type: number;
+  bornAt: string;
+  gender?: string;
+  photoUrl?: string;
+  motherName?: string;
+  fantasyName?: string;
+  businessRegistration?: string;
+  companyType?: number;
+  cnae?: string;
+  businessLine?: number;
+  establishmentForm?: number;
+  financialStatistic?: number;
+  onboardSteps?: number;
+  income?: number;
+  creationAttempts?: number;
+  isPep?: boolean;
+  pepOffice?: string;
+  pepAgency?: string;
+  pepStartDateExercise?: string;
+  isOfac?: boolean;
+  rated?: boolean;
+  termsOfUse?: string;
+  dailyLimit?: number;
+  dailyLimitSameOwnership?: number;
+  enabledIdentityServer?: boolean;
+  lastIncomeReportRequest?: Date;
+  createdBy?: string;
+  createdAt?: Date;
+  updatedBy?: string;
+  updatedAt?: Date;
+  deletedBy?: string;
+  deletedAt?: Date;
+}

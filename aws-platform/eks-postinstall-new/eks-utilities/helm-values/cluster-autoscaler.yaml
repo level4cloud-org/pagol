@@ -1,0 +1,9 @@
+fullnameOverride: aws-cluster-autoscaler
+autoDiscovery: 
+  clusterName: ${eks_name}
+awsRegion: ${aws_region}
+rbac:
+  serviceAccount: 
+    name: cluster-autoscaler
+    annotations: 
+      "eks.amazonaws.com/role-arn": ${autoscale_role}  

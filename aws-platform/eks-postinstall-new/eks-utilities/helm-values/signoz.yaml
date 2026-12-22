@@ -1,0 +1,32 @@
+global: 
+  storageClass: efs-sc
+  cloud: ""
+clickhouse: 
+  installCustomStorageClass: true
+"k8s-infra": 
+  presets: 
+    logCollection: 
+      enabled: true
+      blacklist: 
+        enabled: true
+        signozLogs: true
+        namespaces: 
+          - kube-system
+          - monitoring
+          - trace
+          - cert-manager
+          - opentelemetry-operator-system
+          - argocd
+          - dapr-system
+          - cattle-fleet-local-system
+          - cattle-fleet-system
+          - cattle-system
+        pods:
+          - hotrod
+          - locust
+    hostMetrics: 
+      collectionInterval: 60s
+    kubeletMetrics: 
+      collectionInterval: 60s
+    clusterMetrics: 
+      collectionInterval: 60s

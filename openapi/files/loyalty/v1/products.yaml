@@ -1,0 +1,49 @@
+openapi: 3.0.0
+info:
+  title: api-loyalty/v1/products
+  description: Pagol Loyalty App Product Available
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+paths:
+  /available:
+    get:
+      summary: Endpoint that returns available products by query parameters
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: text/html; charset=utf-8
+        - name: productType
+          in: query
+          schema:
+            type: string
+          required: true
+          example: deserunt aute
+      responses:
+        "200":
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: text/html; charset=utf-8
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/StringResponse"
+              example: ""
+      x-amazon-apigateway-integration:
+        uri: <LOYALTY_APP_URL>/products/available
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    StringResponse:
+      type: string

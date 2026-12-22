@@ -1,0 +1,14 @@
+apiVersion: logging.banzaicloud.io/v1beta1
+kind: Flow
+metadata:
+  name: ${name}
+  namespace: ${namespace}
+spec:
+  filters:
+    - tag_normaliser:
+        "format": "eks.$${namespace_name}.$${container_name}"
+  localOutputRefs:
+    - ${output_loki}
+    - ${output_s3}
+  match:
+    - select: {}

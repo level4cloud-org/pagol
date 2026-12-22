@@ -1,0 +1,21 @@
+aws_region: us-east-1
+shared_account_id: 839318532592
+organization_name: pagol
+environment_name: hml
+create_kms_for_ebs: true
+backup:
+  enabled: false
+  schedule: cron(0 12 * * ? *)
+  start_window: 60
+  completion_window: 120
+  cold_storage_after: 30
+  delete_after: 120
+certificates:
+  global: []
+  regional:
+    - name: default
+      domains:
+        - hml.pagamento.pagol.com.br
+        - "*.hml.pagamento.pagol.com.br"
+      hosted_zone: hml.pagamento.pagol.com.br
+      validate: true

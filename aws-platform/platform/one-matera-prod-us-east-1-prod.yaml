@@ -1,0 +1,683 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  matera-prod-us-east-1-prod:
+    aws_region: us-east-1
+    aws_account_id: "449017856916"
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: matera-prod
+    account_alias: false # Create account alias using account_name as value
+    environment_name: prod
+    shared_account_id: "839318532592"
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    domain:
+      enabled: true
+      zones:
+        - route53_domain: prod.corebank.pagol.com.br
+          private: false
+        - route53_domain: standin.prod.corebank.pagol.com.br
+          private: false
+        - route53_domain: int.prod.corebank.pagol.com.br
+          private: false
+    # acm:
+    #   certificates:
+    #     - name: default
+    #       domain_names:
+    #         - prod.corebank.pagol.com.br
+    #         - "*.prod.corebank.pagol.com.br"
+    #       hosted_zone: prod.corebank.pagol.com.br
+    #     - name: standin
+    #       domain_names:
+    #         - standin.prod.corebank.pagol.com.br
+    #         - "*.standin.prod.corebank.pagol.com.br"
+    #       hosted_zone: standin.prod.corebank.pagol.com.br
+    #     - name: int
+    #       domain_names:
+    #         - int.prod.corebank.pagol.com.br
+    #         - "*.int.prod.corebank.pagol.com.br"
+    #       hosted_zone: int.prod.corebank.pagol.com.br
+    network:
+      enabled: true
+      name: matera-prod
+      vpc_cidr: 10.148.0.0/16
+      vpc_newbits: 4 # size of subnets:  16 + 4 = /20
+      multi_nat: false
+      transit_subnet: false
+      create_nat: false
+    transit-gateway:
+      enabled: true
+      # vpc_attachments:
+      #   tgw_id: tgw-0ecfd13e03ad21293
+      #   default_route_table_association: true
+      #   default_route_table_propagation: true
+      nacls: # Adiciona regras no NACL para permitir o tráfego entre as VPCs do transit
+        private:
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5000
+        secure:
+          - name: shared
+            cidr_block: 10.27.0.0/16
+            rule_number: 5000
+      routes: # required to create route to tgw
+        private:
+          - name: shared
+            destination_cidr_block: 0.0.0.0/0
+        secure:
+          - name: shared
+            destination_cidr_block: 10.27.0.0/16
+    vpn:
+      enabled: false # requires network.enabled
+    vpn_client:
+      enabled: false
+    elb: []
+    mblabs:
+      enabled: false
+      builds: []
+      static_builds:  []
+    ecs:
+      apps_v2: []
+      libs: []
+      create_iam_service_linked_role: false
+      clusters: []
+      apps: []         
+      workers: []
+      efs_aps: []
+    frontend:
+      s3: []
+      cf: []
+      s3_pipeline: []
+    rds:
+      serverless_dbs: []
+      aurora_dbs: []     
+      dbs: 
+        - name: pagol-mp-prod-database-celcoin
+          environment_name: prod
+          ecs_cluster_names: []
+          user: root
+          # allow_cidrs: # Allow these CIDRs connect to this DB
+          #   - "10.47.0.0/16"
+          retention: 1
+          instance_class: "db.t3.small"
+          engine: "aurora-mysql"
+          port: 3306
+          engine_version: "5.7.mysql_aurora.2.10.2"
+          family: mysql5.7
+          major_version: "5.7"
+          db_type: aurora
+          create_db_parameter_group: false
+          parameter_group_name: aurora-mysql5.7
+          secret_method: secretsmanager
+          allocated_storage: 10
+          apply_immediately: true
+          snapshot_identifier: arn:aws:rds:us-east-1:449017856916:cluster-snapshot:copy-copy-dnx-pagol-mp-hml-database-celcoin
+          shutdown_schedule: # Shuts down the DB at night to save costs (use only on non-production)
+            enabled: false
+            cron_stop: "0 22 ? * MON-FRI *"
+            cron_start: "0 11 ? * MON-FRI *"
+          backup: false
+          storage_encrypted: true # t2.micro does not support encryption
+          allow_cidrs: ["10.47.0.0/16","10.27.0.0/16"]
+        - name: pagol-si-prod-database
+          environment_name: prod
+          ecs_cluster_names: []
+          user: root
+          # allow_cidrs: # Allow these CIDRs connect to this DB
+          #   - "10.47.0.0/16"
+          retention: 1
+          instance_class: "db.t3.small"
+          engine: "aurora-mysql"
+          port: 3306
+          engine_version: "5.7.mysql_aurora.2.10.2"
+          family: mysql5.7
+          major_version: "5.7"
+          db_type: aurora
+          create_db_parameter_group: false
+          parameter_group_name: aurora-mysql5.7
+          secret_method: secretsmanager
+          allocated_storage: 10
+          apply_immediately: true
+          snapshot_identifier: arn:aws:rds:us-east-1:449017856916:cluster-snapshot:copy-copy-dnx-pagol-si-hml-database
+          final_snapshot_identifier: final-si-prod-database
+          shutdown_schedule: # Shuts down the DB at night to save costs (use only on non-production)
+            enabled: false
+            cron_stop: "0 22 ? * MON-FRI *"
+            cron_start: "0 11 ? * MON-FRI *"
+          backup: false
+          storage_encrypted: true # t2.micro does not support encryption
+          allow_cidrs: ["10.47.0.0/16","10.27.0.0/16"] 
+      sql_dbs: []
+    ecr:
+      trust_account_ids:
+        - 839318532592
+      repositories: 
+        - name: si-banco-api
+    ssm:
+      strings: {}
+      secured_strings: 
+        - /ecs/prod-apps/DB_PASSWORD
+        - /ecs/prod-apps/DB_URL
+    secrets: []
+    backups:
+      enabled: false
+    log_exporter:
+      enabled: false
+    codepipeline:
+      enabled: false
+    app_codecommit_user:
+      enabled: false
+    worker_codecommit_user:
+      enabled: false
+    gitlab_runner:
+      infra_deploy:
+        enabled: false
+      ci_deploy:
+        enabled: false
+    waf: []
+    waf_white_list: []
+    event_hub:
+      enabled: false
+    enable_openapi_deploy: true
+    external_ec2_shutdown_scheduler: []
+    ec2: [] 
+    ec2_asg: 
+      - name: si
+        alb: true
+        alb_internal: true
+        instance_types: ["t3a.medium", "t3.medium"]
+        asg_min: 1
+        asg_max: 1
+        enable_schedule: false
+        schedule_cron_stop: "0 23 * * MON-FRI" # 20h UTC -> 20h GMT-3
+        schedule_cron_start: "0 9 * * MON-FRI" # 9h UTC -> 6h GMT-3
+        certificate: default
+        ec2_key_enabled: true
+        vpn_cidr_blocks:
+          - 10.27.0.0/16
+        asg:
+          - name: console-front
+            hostname_create: true
+            alb: true
+            hostname: console.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-09df0289a38c4a5cc
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-si-prod-ConsoleFront"
+          - name: api-edge
+            hostname_create: true
+            alb: true
+            hostname: api-edge.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-0c6bca9774edf2122
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-si-prod-ApiEdge"
+          - name: php-myadmin 
+            hostname_create: true
+            alb: true
+            hostname: phpmyadmin-standin.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-0ab08880687ac352b
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-si-prod-PhpMyAdmin"
+          - name: spring-boot-admin-standin
+            hostname_create: true
+            alb: true
+            hostname: spring-boot-admin.standin.prod.corebank.pagol.com.br
+            hosted_zone: standin.prod.corebank.pagol.com.br
+            image_id: ami-055738aedc7675131
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-si-prod-SpringBootAdmin"
+          - name: config-server
+            hostname_create: true
+            alb: true
+            hostname: config-server.standin.prod.corebank.pagol.com.br
+            hosted_zone: standin.prod.corebank.pagol.com.br
+            image_id: ami-030c70f1b52308897
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-si-prod-ConfigServer"
+          - name: matera-banco-api
+            hostname_create: true
+            alb: true
+            hostname: matera-banco-api.standin.prod.corebank.pagol.com.br
+            hosted_zone: standin.prod.corebank.pagol.com.br
+            image_id: ami-0ad3a1222df7147d6
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-si-prod-MateraBancoApi"
+          - name: console-application
+            hostname_create: true
+            alb: true
+            hostname: console-application.standin.prod.corebank.pagol.com.br
+            hosted_zone: standin.prod.corebank.pagol.com.br
+            image_id: ami-0b973db5a819155e9
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-si-prod-ConsoleApp"
+          - name: console-auth
+            hostname_create: true
+            alb: true
+            hostname: console-auth.standin.prod.corebank.pagol.com.br
+            hosted_zone: standin.prod.corebank.pagol.com.br
+            image_id: ami-0079e3e0dfa7c8eb3
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-si-prod-ConsoleAuth"
+          - name: register-api
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            #hostname: console-auth-standin.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-0ea6bd92428281e4d
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            paths: 
+              - /register-apis/swagger.json  
+              # - /api/v1/contas/*/*/limites 
+              # - /api/v*/contas/*/*/alteracaoConta
+              # - /api/v1/contas/*/*/contrato*
+              # - /api/v*/contas*
+              # - /api/v1/monitor-fila
+              # - /api/v1/cadastro-completo
+            tags:
+              Name: "pagol-si-prod-RegisterApi"
+          - name: transaction-api
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            #hostname: console-auth-standin.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-0084f9c6da1a5b74a
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            paths: 
+              - /api/v*/entries
+              # - /api/v2/contas/*/*/lancamentos
+              # - /api/v1/accounts/*/*/entry/validation
+              # - /transaction-apis/swagger.json
+              # - /api/v2/contas/*/*/saldos 
+              #- /api/v2/contas/*/*/entry/validation
+              # - /api/v2/contas/*/*/transfereSaldoBloqueado
+              # - /api/v2/contas/*/*/bloqueioSaldo
+              # - /api/v2/contas/*/*/movimentoConsolidado
+              # - /api/v2/contas/*/*/encargos
+              # - /api/v*/contas/*/*/extrato
+            tags: 
+              Name: "pagol-si-prod-TransactionApi"
+          - name: async-transaction
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            hosted_zone: standin.prod.corebank.pagol.com.br
+            image_id: ami-0912861dfe148b297
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-si-prod-AsyncTransaction"
+          - name: monitoring
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            hosted_zone: standin.prod.corebank.pagol.com.br
+            image_id:	 ami-0a0dba537f87fbe19
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-si-prod-Monitoring"
+          - name: register-replication
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            hosted_zone: standin.prod.corebank.pagol.com.br
+            image_id: 	ami-0e3cce3b02ef63945
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-si-prod-RegisterReplication"
+      - name: mp
+        alb: true
+        alb_internal: true
+        instance_types: ["t3a.large", "t3.large"]
+        asg_min: 1
+        asg_max: 1
+        enable_schedule: false
+        schedule_cron_stop: "0 23 * * MON-FRI" # 20h UTC -> 20h GMT-3
+        schedule_cron_start: "0 9 * * MON-FRI" # 9h UTC -> 6h GMT-3
+        certificate: default
+        ec2_key_enabled: true
+        vpn_cidr_blocks:
+          - 10.27.0.0/16
+        asg:
+          - name: console-front-mp
+            hostname_create: false
+            alb: true
+            hostname: console.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-0b76500c77302fef9
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-mp-prod-ConsoleFront"
+          - name: api-server-mp
+            hostname_create: true
+            hostname: api.prod.corebank.pagol.com.br
+            alb: true
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-05acb108a57a9a117
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-mp-prod-ApiServer"
+          - name: auth-server #AuthServer
+            hostname_create: true
+            alb: true
+            hostname: auth-server-internal.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-0b1a37cabe0be8cca
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-AuthServer
+            paths: 
+              - /authorization-server/swagger.json
+          - name: matera-banco-api-mp #
+            hostname_create: true
+            alb: true
+            hostname: matera-banco-api.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-0e727f1826e64ab94
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-BancoApi
+          - name: config-server-internal #ConfigServer
+            hostname_create: true
+            alb: true
+            hostname: config-server-internal.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-09c3477b53650b311
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-ConfigServer
+          - name: edge-internal #ApiEdge
+            hostname_create: true
+            alb: true
+            hostname: edge-internal.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-040ffccd1d638c497
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-ApiEdge
+        #  - name: api-server #ApiServer
+            # hostname_create: true
+            # hostname: api.prod.corebank.pagol.com.br
+            # hosted_zone: prod.corebank.pagol.com.br
+            # image_id: ami-05acb108a57a9a117
+            # status_code: 200-403
+            # kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            # encrypted: true
+            # asg_health_check_grace_period: 500
+            # tags: 
+            #   Name: pagol-mp-prod-BancoApi
+          - name: celcoin #Celcoin
+            hostname_create: true
+            alb: true
+            hostname: celcoin-internal.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-000118b6e5d640fde
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-Celcoin
+          - name: console-auth-server #ConsoleAuth
+            hostname_create: true
+            alb: true
+            hostname: console-auth-server.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-0a8614815d0dfbb52
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-ConsoleAuth
+          - name: console-application-internal #ConsoleAPi
+            hostname_create: true
+            alb: true
+            hostname: console-application-internal.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-08fd5a318276969d7 
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-ConsoleApi
+          - name: job-user-account-creation #ConsoleAPi
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-00a096ce1645ceaf7
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-JobUserAccountCreation
+          - name: job-cancel-transaction #ConsoleAPi
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-0d31422c2d97135b7
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-JobCancelTransaction
+          - name: job-financial-process #ConsoleAPi
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-012f69cc2da99b070
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-JobFinancialProcess
+          - name: job-withdraw-transaction #ConsoleAPi
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-08f10f786e327e95c
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-JobWithdrawTransaction
+          - name: job-callback-transaction #ConsoleAPi
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-07e1b456fa53a4654
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-JobCallbackTransaction
+          - name: tomcat #ConsoleAPi
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-09f54019b05c051ce
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-Tomcat
+          - name: tomcat-judccs #ConsoleAPi
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-096db23d101e04436
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-TomcatJudccs
+          - name: nagios #ConsoleAPi
+            hostname_create: false
+            alb: false
+            hostname: nao_apagar
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-09f1d6bc0ccda2138
+            status_code: 200-403
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: pagol-mp-prod-Nagios
+      - name: mip
+        alb: true
+        alb_internal: true
+        instance_types: ["t3a.large", "t3.large"]
+        asg_min: 1
+        asg_max: 1
+        enable_schedule: false
+        schedule_cron_stop: "0 23 * * MON-FRI" # 20h UTC -> 20h GMT-3
+        schedule_cron_start: "0 9 * * MON-FRI" # 9h UTC -> 6h GMT-3
+        certificate: default
+        ec2_key_enabled: true
+        vpn_cidr_blocks:
+          - 10.27.0.0/16
+        asg:
+          - name: pagol-mip-prod-ApiAddressingServiceServer
+            hostname_create: false
+            alb: true
+            hostname: api-addressing-service-server.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-041feb57c611358bd
+            status_code: 200
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-mip-prod-ApiAddressingServiceServer"
+            paths: 
+              - /health
+          - name: pagol-mip-prod-JobAddressingService
+            hostname_create: true
+            hostname: job-addressing-service.prod.corebank.pagol.com.br
+            alb: true
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-041feb57c611358bd
+            status_code: 200
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-mip-prod-JobAddressingService"
+          - name: pagol-mip-JobInstantPaymentTransaction
+            hostname_create: true
+            alb: true
+            hostname: instant-payment-transaction.prod.corebank.pagol.com.br
+            hosted_zone: prod.corebank.pagol.com.br
+            image_id: ami-041feb57c611358bd
+            status_code: 200
+            kms_key_id: arn:aws:kms:us-east-1:934385601246:key/54fc5700-fa49-43d1-9f54-810b4d5639f1
+            encrypted: true
+            asg_health_check_grace_period: 500
+            tags: 
+              Name: "pagol-mip-JobInstantPaymentTransaction"
+    sqs: []
+    fsx:
+      enabled: false
+    shared_grafana:
+      enabled: true
+      service_enabled: false
+      trust_account_id: 839318532592
+    vpc_links_http: 
+      - name: vpc-link-http-integration
+        description: vpc link for integration http apig 
+        cidr_blocks: []
+        security_groups: []
+        from_port: 0
+        to_port: 0              
+    vpc_links_rest:
+      - name: vpc-link-rest-integration
+        description: vpc link for integration rest apig
+        targets_alb: []
+    appconfig: []

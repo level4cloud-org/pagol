@@ -1,0 +1,58 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  antecipacao-dev-us-east-1-dev:
+    aws_region: us-east-1
+    aws_account_id: 866535463725
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: antecipacao-dev
+    environment_name: dev
+    network_name: antecipacao
+    vpc_id: vpc-0f00e4ceed81d1299 # antecipacao-dev
+    shared_account_id: 839318532592
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    route53:
+      - name: get-remittance
+        hosted_zone: dev.antecipacao.pagol.com.br
+        type: CNAME
+        records:
+          - https://jxodocetuv2q27mn6ucetytpeu0lkwmm.lambda-url.us-east-1.on.aws/
+      - name: pay-nfe
+        hosted_zone: dev.antecipacao.pagol.com.br
+        type: CNAME
+        records:
+          - https://hr2ab36xg7hjcuf77m3ponkgzi0bxjdj.lambda-url.us-east-1.on.aws/
+      - name: daily-report
+        hosted_zone: dev.antecipacao.pagol.com.br
+        type: CNAME
+        records:
+          - https://e4xjxyhywfl3lm34bqu4h5xhpa0yrxok.lambda-url.us-east-1.on.aws/
+      - name: vibra-report
+        hosted_zone: dev.antecipacao.pagol.com.br
+        type: CNAME
+        records:
+          - https://3sevbwxwjhbfr6a5iiwu2tehni0ohpco.lambda-url.us-east-1.on.aws/
+    cloudwatch:
+      enabled: false
+      custom_log_groups: []
+    iam_roles: []
+    step_functions: []
+    custom_sg: []
+    lambdas: []
+    lambda_config: []
+    event_hub:
+      enabled: false
+    event_bridge: []
+    eventbridge:
+      enabled: false
+    sqs: []
+    ssm:
+      strings: {}
+      secured_strings: []
+    secrets: []

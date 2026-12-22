@@ -1,0 +1,51 @@
+- name: sftp-crm-cobranca-hml
+  ami: ami-0eb01a520e67f7f20
+  instance_type: t4g.micro
+  internet_access: true
+  vpn_access: false
+  apps_access: false
+  ssm_access: true
+  create_ssh_key: false
+  subnet_type: private
+  root_block_device:
+    - encrypted: true
+      volume_type: gp2
+      volume_size: 10
+  additional_block_device:
+    - encrypted: true
+      volume_type: gp2
+      volume_size: 40
+      device_name: /dev/sdf
+  iam_role:
+    managed_policies:
+      - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+    policies: 
+      - Effect: Allow
+        Action:
+          - ec2:DescribeSecurityGroups
+        Resource: "*"
+      - Effect: Allow
+        Action:
+          - s3:ListBucket
+        Resource: "arn:aws:s3:::sftp-crm-cobranca-hml"
+      - Effect: Allow
+        Action:
+          - s3:*Object
+        Resource: "arn:aws:s3:::sftp-crm-cobranca-hml/*"
+      - Effect: Allow
+        Action:
+          - kms:Decrypt
+          - kms:GenerateDataKey
+        Resource:
+          - "arn:aws:kms:us-east-1:136587780966:key/eaf48e14-77e2-442f-88fd-4ee6327f37d2"
+  ingress_rules:
+    - name: Load Balancer
+      from_port: 0
+      to_port: 0
+      protocol: all
+      description: From NLB sftp-crm-cobranca
+      source_security_group_id: sg-044bc65e71580fc5d
+  shutdown_schedule:
+    enabled: false
+    cron_start: "00 11 ? * * *" # 8h
+    cron_stop:  "00 21 ? * * *" # 18h

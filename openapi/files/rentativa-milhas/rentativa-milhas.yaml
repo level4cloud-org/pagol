@@ -1,0 +1,26 @@
+openapi: 3.0.0
+info:
+  title: api-rentativa_rendimento_milhass
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+paths:
+  /test:
+    get:
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:report_service_lambda/invocations
+        httpMethod: POST
+        type: aws_proxy
+        credentials: arn:aws:iam::<ACCOUNT_ID>:role/apigateway-invoke-lambda-role
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: ""

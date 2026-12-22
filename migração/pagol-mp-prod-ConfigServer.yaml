@@ -1,0 +1,321 @@
+application.apn.mode: PRODUCTION
+
+application.api-matera-integration.client: EXTERNAL # gestao/EXTERNAL
+
+application.withdraw.bankTransfer.provider: CONTAS_A_PAGAR # CONTAS_A_PAGAR/LIQUIDACAO
+application.withdraw.boleto.provider: EXTERNAL # CONTAS_A_PAGAR/LIQUIDACAO/EXTERNAL
+application.withdraw.utilities.provider: EXTERNAL # CONTAS_A_PAGAR/LIQUIDACAO/EXTERNAL
+application.dda.provider: EXTERNAL # EXTERNAL ou MATERA_DDA
+
+application.account.use-billing-address-for-mail-address: true
+application.account-service.override-account-data-enabled: true
+application.account-service.ibk-integration-enabled: false
+application.account-service.create-shared-account: true
+application.account-service.future-balance-enabled: false
+application.account-service.strategy: QUEUE
+
+application.erp-integration.enable: true
+application.handle-acquirer-account: false
+application.handle-mediator-account: true
+
+#
+# Spring Boot: Redis
+#
+spring.autoconfigure.exclude[0]: org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+spring.autoconfigure.exclude[1]: org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+management.health.redis.enabled: false
+
+#
+# Lock
+#
+application.lockmanager.type: dynamodb
+
+# Hazelcast
+application.hazelcast.aws.tag-key: Hazelcast
+application.hazelcast.aws.tag-value: pagol-mp-prod
+
+#
+# Logging
+#
+logging.level.org.springframework.cloud.config.client: ERROR
+
+#
+# Cache
+#
+application.cache.provider: database # database/memcache/redis
+
+#
+# Dynamo
+#
+application.dynamo.prefix: PAGOL-MP-PROD_
+
+#
+# SQS
+#
+application.queue.prefix: pagol-mp-prod
+
+#
+# Provedor de Cartão Pré-Pago
+#
+application.provider.bpp: false
+application.provider.hub: false
+
+#
+# Auth Server
+#
+application.login-server.base-url: http://auth-server-internal.corebank.pagol.com.br
+
+#
+# API Server
+#
+application.request-audit-log.enabled: false
+
+#
+# Matera Banco API
+#
+application.matera-banco.base-url: http://matera-banco-api-internal.corebank.pagol.com.br/
+
+#
+# Backoffice Matera
+#
+application.core-produtos.oauth.client-id: MP
+application.core-produtos.oauth.client-secret: matera
+
+application.matera-gestao.cadastros-gerais.base-url: http://backoffice-internal.corebank.pagol.com.br/fn/api/
+application.matera-gestao.contas-a-receber.base-url: http://backoffice-internal.corebank.pagol.com.br/cr/api/
+application.matera-gestao.contas-a-pagar.base-url: http://backoffice-internal.corebank.pagol.com.br/cp/api/
+
+application.liquidacao-produtos.base-url: http://backoffice-internal.corebank.pagol.com.br/sdtes/api/
+application.renda-fixa.base-url: http://backoffice-internal.corebank.pagol.com.br/sdopen/api/
+application.cobranca-produtos.base-url:  http://backoffice-internal.corebank.pagol.com.br/sdcobr/api/
+
+application.conta-corrente-produtos.base-url: http://backoffice-internal.corebank.pagol.com.br/sdconta/api/
+application.conta-corrente-produtos.urls.status-conta: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.consulta-saldo: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.extrato-conta: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.consulta-movimento-consolidado: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.bloqueio-saldo: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.desbloqueio-saldo-v3: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.transferencia-saldo: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.alterar-dados-conta: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.lancamentos: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.estorno-lancamentos: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.exclusao-lancamentos: http://apis.standin.corebank.pagol.com.br/api/
+application.conta-corrente-produtos.urls.validacao-credito: http://apis.standin.corebank.pagol.com.br/api/
+
+application.cadastro-central-produtos.base-url: http://backoffice-internal.corebank.pagol.com.br/sdbanco/api/
+application.cadastro-central-produtos.urls.consulta-dia-util: http://apis.standin.corebank.pagol.com.br/api/
+
+#
+# S3
+#
+application.s3storage-service.boleto-bucket-name: pagol-mp-prod-boletos
+application.s3storage-service.document-bucket-name: pagol-mp-prod-documentos
+application.s3storage-service.banks-bucket-name: pagol-mp-prod-banks
+application.s3storage-service.template-bucket-name: pagol-mp-prod-templates
+
+#
+# Envio de SMS
+#
+application.sms.activated: true
+application.sms.smsPattern: '{codigo} é o seu código de ativação'
+application.sms.username: usuario
+application.sms.password: senha
+
+application.sms.provider: infobip
+
+# Infobip
+application.sms.infobip.address: https://api-sp3.infobip.com/
+
+#
+# Envio de Email
+#
+application.client.name: Nome do Cliente
+application.client.email-from: mtuser@matera.com
+
+application.smtp.host: host
+application.smtp.port: 587
+application.smtp.protocol: smtp
+application.smtp.ssl: true
+application.smtp.username: usuario
+application.smtp.password: senha
+
+# ============================================================================================
+
+#
+# Celcoin
+#
+application.integration-payments.base-url: http://celcoin-internal.corebank.pagol.com.br
+
+# celcoin.pontoDeAtendimento.login: usuario
+# celcoin.pontoDeAtendimento.senha: senha
+# celcoin.serviceUri: "<CHANGE-ME>"
+# celcoin.actionUri: "<CHANGE-ME>"
+
+
+#
+# Hub
+#
+# hub.client.api.base-url: <CHANGE-ME>
+# hub.client.api.token-base-url: <CHANGE-ME>
+# hub.client.api.main-account-key: <CHANGE-ME>
+# hub.client.api.oauth.client-id: id
+# hub.client.api.oauth.client-secret: secret
+
+#
+# BPP
+#
+# bpp.client.use-action-id-for-list: true
+# bpp.client.api.base-url: <CHANGE-ME>
+# bpp.client.api.access-token-url: ${bpp.client.api.base-url}/oauth/token
+
+# bpp.client.api.credentials.username: usuario
+# bpp.client.api.credentials.password: senha
+# bpp.client.api.credentials.client-id: id
+# bpp.client.api.credentials.client-secret: secret
+# bpp.client.api.credentials.grant-type: password
+# bpp.client.api.credentials.scopes[0]: read
+# bpp.client.api.credentials.scopes[1]: write
+
+# bpp.client.api.credentials-root.username: usuario
+# bpp.client.api.credentials-root.password: senha
+# bpp.client.api.credentials-root.client-id: id
+# bpp.client.api.credentials-root.client-secret: secret
+# bpp.client.api.credentials-root.grant-type: password
+# bpp.client.api.credentials-root.scopes[0]: read
+# bpp.client.api.credentials-root.scopes[1]: write
+
+#
+# Payzen
+#
+# application.payzen.shopId: <CHANGE-ME>
+# application.payzen.key: <CHANGE-ME>
+# application.payzen.mode: PRODUCTION
+# application.payzen.order-prefix: <CHANGE-ME>
+# application.payzen.shopId: <CHANGE-ME>
+# application.payzen.soft-descriptor-enabled: <CHANGE-ME>
+# application.payzen.soft-descriptor-max-length: <CHANGE-ME>
+# application.payzen.soft-descriptor-prefix: <CHANGE-ME>
+
+
+# ==============================================================================
+# Stand In
+# ==============================================================================
+
+application.standin.oauth.client-id: MTR_STANDIN
+application.standin.oauth.client-secret: matera
+application.standin.oauth.access-token-url: http://apis.standin.corebank.pagol.com.br/api/oauth/token
+application.standin.auth-method: OAUTH
+application.standin.conta-corrente.status: true
+application.standin.conta-corrente.consulta-saldo: true
+application.standin.conta-corrente.extrato: true
+application.standin.conta-corrente.consulta-movimento-consolidado: true
+application.standin.conta-corrente.bloqueia-saldo: true
+application.standin.conta-corrente.desbloqueia-saldo: true
+application.standin.conta-corrente.transferencia-saldo: true
+application.standin.conta-corrente.alteracao-dados-conta: true
+application.standin.conta-corrente.lancamentos: true
+application.standin.conta-corrente.estorno-lancamentos: true
+application.standin.conta-corrente.exclusao-lancamentos: true
+application.standin.cadastro-central.consulta-dia-util: true
+integration-client.standin.api.baseUrl: http://apis.standin.corebank.pagol.com.br/
+integration-client.conta-corrente.api.baseUrl: http://backoffice-internal.corebank.pagol.com.br/sdconta/
+
+# ==============================================================================
+# MIP
+# ==============================================================================
+
+# # PIX Configuração do modo de operação de pagamentos instantâneos
+# application.instant-payments.operation-mode: INDIRECT
+
+# #
+# # Addressing
+# #
+# instant-payments.addressing.generic-service-url: <CHANGE-ME>
+
+# #
+# # Payment (Withdraw/Draft)
+# #
+# instant-payments.main-engine.generic-service-url: <CHANGE-ME>
+# instant-payments.main-engine.oauth.access-token-url: <CHANGE-ME>
+# instant-payments.main-engine.oauth.client-id: mp
+# instant-payments.main-engine.oauth.client-secret: <CHANGE-ME>
+# instant-payments.main-engine.api-cache.return-codes-ttl-in-minutes: 5
+
+# #
+# # QR-Code
+# #
+# instant-payments.qr-code.generic-service-url: <CHANGE-ME>
+# instant-payments.qr-code.oauth.access-token-url: <CHANGE-ME>
+# instant-payments.qr-code.oauth.client-id: mp
+# instant-payments.qr-code.oauth.client-secret: <CHANGE-ME>
+#
+
+# ==============================================================================
+# Keycloak
+# ==============================================================================
+
+application.keycloak.realm: Matera
+application.keycloak.url: https://keycloak.corebank.pagol.com.br
+application.keycloak.admin.enabled: false
+application.keycloak.admin.credentials.clientId: MP-Api-Server
+application.keycloak.admin.credentials.secret: 34f7Jcy3g7
+
+# ==============================================================================
+# Filas / SQS
+# ==============================================================================
+
+#application.queue.external-data-validation-queue: external-data-validation-queue
+application.queue.instant-payment-receive-transaction-success-queue: instant-payment-receive-transaction-success-queue
+application.queue.instant-payment-sent-success-queue: instant-payment-sent-success-queue
+application.queue.instant-payment-sent-rejected-queue: instant-payment-sent-rejected-queue
+application.queue.lgpd-queue: lgpd-queue
+#application.queue.antifraud-blocked-release-url: URL
+application.queue.exclusion-transaction-queue: exclusion-transaction-queue
+application.queue.internal-payment-unlock-balance-queue: internal-payment-unlock-balance-queue
+application.queue.externalPaymentRefundQueue: external-payment-refund-queue
+
+integration-client.standin.api.baseUrl: http://apis.standin.corebank.pagol.com.br
+integration-client.conta-corrente.api.baseUrl: http://backoffice-internal.corebank.pagol.com.br/sdconta/
+
+instant-payment.keycloak.realm: Matera
+instant-payment.keycloak.url: https://keycloak.corebank.pagol.com.br
+callback.keycloak.realm: Matera
+callback.keycloak.url: https://keycloak.corebank.pagol.com.br
+cancel-transaction.keycloak.realm: Matera
+cancel-transaction.keycloak.url: https://keycloak.corebank.pagol.com.br
+application.queue.instantPaymentNonPriorityReceived.name: instant-payment-non-priority-receive-success-queue
+application.queue.instantPaymentNonPriorityReceived.deadQueue: instant-payment-non-priority-receive-success-dead-queue
+application.queue.instantPaymentNonPriorityCoreBankingWithdrawReply.name: instant-payment-core-banking-withdraw-reply-queue
+application.queue.instantPaymentNonPriorityCoreBankingWithdrawReply.deadQueue: instant-payment-core-banking-withdraw-reply-dead-queue
+application.queue.instantPaymentAsyncCoreBankingReceivedReply.name: instant-payment-core-banking-receive-reply-queue
+application.queue.instantPaymentAsyncCoreBankingReceivedReply.deadQueue: instant-payment-core-banking-receive-reply-dead-queue
+application.queue.coreBankingAsyncEntry: qstd_async_entry_batch_create
+
+# Configs de BD CSM ## Acertar endereço após criar o RDS com 3 database
+instant-payment.datasource.url: jdbc:mysql://pagol-mp-prd-database-matera.cluster-ce1jxdkfztag.us-east-1.rds.amazonaws.com:3306/instantpaymenttransaction?useSSL=false
+instant-payment.datasource.username: admin
+instant-payment.datasource.password: 'lFp5DT7S-l<$2n(I~.W3Y<T-_UFn'
+instant-payment.datasource.driver-class-name: com.mysql.cj.jdbc.Driver
+instant-payment.datasource.hikari.minimum-idle: 8
+callback.datasource.url: jdbc:mysql://pagol-mp-prd-database-matera.cluster-ce1jxdkfztag.us-east-1.rds.amazonaws.com:3306/callbacktransaction?useSSL=false
+callback.datasource.username: admin
+callback.datasource.password: 'lFp5DT7S-l<$2n(I~.W3Y<T-_UFn'
+callback.datasource.driver-class-name: com.mysql.cj.jdbc.Driver
+callback.datasource.hikari.minimum-idle: 8
+cancel-transaction.datasource.url: jdbc:mysql://pagol-mp-prd-database-matera.cluster-ce1jxdkfztag.us-east-1.rds.amazonaws.com:3306/canceltransaction?useSSL=false
+cancel-transaction.datasource.username: admin
+cancel-transaction.datasource.password: 'lFp5DT7S-l<$2n(I~.W3Y<T-_UFn'
+cancel-transaction.datasource.driver-class-name: com.mysql.cj.jdbc.Driver
+cancel-transaction.datasource.hikari.minimum-idle: 8
+
+###########
+##CALLBACK# #### Perguntar ao Sabadinni
+###########
+application.client-callback-server.base-url: https://pix-callbacks.hml.apps.pagol.com.br/v1/webhook
+application.client-callback-server.secret-key: 50ea186b-b9f9-33ac-aceb-b18f42ad634b
+application.client-callback-server.include-recipients: true
+application.client-callback-server.include-phone-number: true
+application.client-push-enabled: true
+application.client-alias-callback-enabled: true

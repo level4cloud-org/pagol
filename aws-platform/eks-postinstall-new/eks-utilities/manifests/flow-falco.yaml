@@ -1,0 +1,13 @@
+apiVersion: logging.banzaicloud.io/v1beta1
+kind: Flow
+metadata:
+  name: REPLACE
+  namespace: REPLACE
+spec:
+  localOutputRefs:
+    - REPLACE
+    - REPLACE
+  match:
+    - select:
+        labels:
+          app: xxxx

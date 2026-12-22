@@ -1,0 +1,1588 @@
+{
+    "AWSTemplateFormatVersion": "2010-09-09",
+    "Description" : "Filas SQS para meios de pagamento",
+    "Parameters":{
+       "queuePrefix" : {
+            "Description" : "Prefixo do nome das filas sqs",
+            "Type" : "String",
+            "Default" : ""
+        }
+    },
+    "Resources": {
+        "InstantPaymentWithdrawNonPriorityWorkDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "instant-payment-withdraw-non-priority-work-dead-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentWithdrawNonPriorityWorkQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "instant-payment-withdraw-non-priority-work-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": [
+                            "InstantPaymentWithdrawNonPriorityWorkDeadQueue",
+                            "Arn"
+                        ]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "InstantPaymentCoreBankingWithdrawReplyDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "instant-payment-core-banking-withdraw-reply-dead-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentCoreBankingWithdrawReply": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "instant-payment-core-banking-withdraw-reply-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": [
+                            "InstantPaymentCoreBankingWithdrawReplyDeadQueue",
+                            "Arn"
+                        ]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "CallbackPriorityFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "priority-callback-transaction-fatal-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "CallbackPriorityDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "priority-callback-transaction-dead-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "CallbackPriorityQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "priority-callback-transaction-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": [
+                            "CallbackPriorityDeadQueue",
+                            "Arn"
+                        ]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "CallbackNonPriorityFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "non-priority-callback-transaction-fatal-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "CallbackNonPriorityDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "non-priority-callback-transaction-dead-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "CallbackNonPriorityQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "non-priority-callback-transaction-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": [
+                            "CallbackNonPriorityDeadQueue",
+                            "Arn"
+                        ]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "NotificationFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"notification-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "NotificationDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"notification-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "NotificationQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"notification-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["NotificationDeadQueue",
+                        "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "NewAccountFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-account-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "NewAccountDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-account-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "NewAccountQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-account-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["NewAccountDeadQueue",
+                        "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "NewAccountIbkFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-account-ibk-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "NewAccountIbkDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-account-ibk-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "NewAccountIbkQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-account-ibk-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["NewAccountIbkDeadQueue",
+                        "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "NewTransactionFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-transaction-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "NewTransactionDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-transaction-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "NewTransactionQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-transaction-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["NewTransactionDeadQueue", "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "CancelTransactionFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"cancel-transaction-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "CancelTransactionDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"cancel-transaction-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "CancelTransactionQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"cancel-transaction-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["CancelTransactionDeadQueue",
+                        "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "CallbackTransactionFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"callback-transaction-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "CallbackTransactionDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"callback-transaction-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "CallbackTransactionQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"callback-transaction-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["CallbackTransactionDeadQueue",
+                        "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "RequestCardFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-card-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "RequestCardDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-card-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "RequestCardQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"new-card-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["RequestCardDeadQueue",
+                        "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "WithdrawTransactionFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"withdraw-transaction-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "WithdrawTransactionDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"withdraw-transaction-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "WithdrawTransactionQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"withdraw-transaction-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["WithdrawTransactionDeadQueue",
+                        "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "InstantPaymentReceiveTransactionSuccessFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-receive-transaction-success-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentReceiveTransactionSuccessDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-receive-transaction-success-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentReceiveTransactionSuccessQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-receive-transaction-success-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["InstantPaymentReceiveTransactionSuccessDeadQueue",
+                        "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "InstantPaymentNonPriorityReceiveTransactionSuccessDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-non-priority-receive-success-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentNonPriorityReceiveTransactionSuccessQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-non-priority-receive-success-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["InstantPaymentNonPriorityReceiveTransactionSuccessDeadQueue",
+                            "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "InstantPaymentCoreBankingReceiveReplyDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "instant-payment-core-banking-receive-reply-dead-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentCoreBankingReceiveReplyQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": [
+                        "",
+                        [
+                            {
+                                "Ref": "queuePrefix"
+                            },
+                            "instant-payment-core-banking-receive-reply-queue"
+                        ]
+                    ]
+                },
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": [
+                            "InstantPaymentCoreBankingReceiveReplyDeadQueue",
+                            "Arn"
+                        ]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "InstantPaymentSentSuccessFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-sent-success-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentSentSuccessDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-sent-success-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentSentSuccessQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-sent-success-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["InstantPaymentSentSuccessDeadQueue",
+                        "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "InstantPaymentSentRejectedFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-sent-rejected-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentSentRejectedDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-sent-rejected-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentSentRejectedQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-sent-rejected-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["InstantPaymentSentRejectedDeadQueue",
+                        "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "InstantPaymentNonPrioritySentRejectedDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-non-priority-sent-rejected-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentNonPrioritySentRejectedQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-non-priority-sent-rejected-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["InstantPaymentNonPrioritySentRejectedDeadQueue",
+                            "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "InstantPaymentNonPrioritySentSuccessDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-non-priority-sent-success-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InstantPaymentNonPrioritySentSuccessQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"instant-payment-non-priority-sent-success-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["InstantPaymentNonPrioritySentSuccessDeadQueue",
+                            "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "LGPDFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"lgpd-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "LGPDDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"lgpd-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "LGPDQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"lgpd-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["LGPDDeadQueue", "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "InternalPaymentUnlockBalanceFatalQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"internal-payment-unlock-balance-fatal-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InternalPaymentUnlockBalanceDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"internal-payment-unlock-balance-dead-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "InternalPaymentUnlockBalanceQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {"Fn::Join" : ["",[{"Ref":"queuePrefix"},"internal-payment-unlock-balance-queue"]]},
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["InternalPaymentUnlockBalanceDeadQueue", "Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        },
+        "ExternalPaymentRefundDeadQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": ["",[{"Ref": "queuePrefix"},"external-payment-refund-queue-dlq"]]
+                },
+                "ReceiveMessageWaitTimeSeconds": "0",
+                "VisibilityTimeout": "120"
+            }
+        },
+        "ExternalPaymentRefundQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+                "DelaySeconds": "0",
+                "MaximumMessageSize": "262144",
+                "MessageRetentionPeriod": "1209600",
+                "QueueName": {
+                    "Fn::Join": ["",[{"Ref": "queuePrefix"},"external-payment-refund-queue"]]
+                },
+                "ReceiveMessageWaitTimeSeconds": "20",
+                "VisibilityTimeout": "600",
+                "RedrivePolicy": {
+                    "deadLetterTargetArn": {
+                        "Fn::GetAtt": ["ExternalPaymentRefundDeadQueue","Arn"]
+                    },
+                    "maxReceiveCount": 50
+                }
+            }
+        }
+    },
+    "Outputs":{
+        "InstantPaymentWithdrawNonPriorityWorkDeadQueue": {
+            "Description": "InstantPaymentWithdrawNonPriorityWorkDeadQueue",
+            "Value": {
+                "Fn::GetAtt": [
+                    "InstantPaymentWithdrawNonPriorityWorkDeadQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "InstantPaymentWithdrawNonPriorityWorkQueue": {
+            "Description": "InstantPaymentWithdrawNonPriorityWorkQueue",
+            "Value": {
+                "Fn::GetAtt": [
+                    "InstantPaymentWithdrawNonPriorityWorkQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "InstantPaymentCoreBankingWithdrawReplyDeadQueue": {
+            "Description": "InstantPaymentCoreBankingWithdrawReplyDeadQueue",
+            "Value": {
+                "Fn::GetAtt": [
+                    "InstantPaymentCoreBankingWithdrawReplyDeadQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "InstantPaymentCoreBankingWithdrawReply": {
+            "Description": "InstantPaymentCoreBankingWithdrawReply",
+            "Value": {
+                "Fn::GetAtt": [
+                    "InstantPaymentCoreBankingWithdrawReply",
+                    "QueueName"
+                ]
+            }
+        },
+        "CallbackNonPriorityFatalQueue": {
+            "Description": "CallbackNonPriorityFatalQueue",
+            "Value": {
+                "Fn::GetAtt": [
+                    "CallbackNonPriorityFatalQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "CallbackNonPriorityDeadQueue": {
+            "Description": "CallbackNonPriorityDeadQueue",
+            "Value": {
+                "Fn::GetAtt": [
+                    "CallbackNonPriorityDeadQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "CallbackNonPriorityQueue": {
+            "Description": "CallbackNonPriorityQueue",
+            "Value": {
+                "Fn::GetAtt": [
+                    "CallbackNonPriorityQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "CallbackPriorityFatalQueue": {
+            "Description": "CallbackPriorityFatalQueue",
+            "Value": {
+                "Fn::GetAtt": [
+                    "CallbackPriorityFatalQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "CallbackPriorityDeadQueue": {
+            "Description": "CallbackPriorityDeadQueue",
+            "Value": {
+                "Fn::GetAtt": [
+                    "CallbackPriorityDeadQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "CallbackPriorityQueue": {
+            "Description": "CallbackPriorityQueue",
+            "Value": {
+                "Fn::GetAtt": [
+                    "CallbackPriorityQueue",
+                    "QueueName"
+                ]
+            }
+        },
+      "NotificationFatalQueue":{
+         "Description":"NotificationFatalQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NotificationFatalQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "NotificationDeadQueue":{
+         "Description":"NotificationDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NotificationDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "NotificationQueue":{
+         "Description":"NotificationQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NotificationQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "NewAccountFatalQueue":{
+         "Description":"NewAccountFatalQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NewAccountFatalQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "NewAccountDeadQueue":{
+         "Description":"NewAccountDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NewAccountDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "NewAccountQueue":{
+         "Description":"NewAccountQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NewAccountQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "NewAccountIbkFatalQueue":{
+         "Description":"NewAccountIbkFatalQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NewAccountIbkFatalQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "NewAccountIbkDeadQueue":{
+         "Description":"NewAccountIbkDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NewAccountIbkDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "NewAccountIbkQueue":{
+         "Description":"NewAccountIbkQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NewAccountIbkQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "NewTransactionFatalQueue":{
+         "Description":"NewTransactionFatalQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NewTransactionFatalQueue",
+               "QueueName"
+            ]
+         }
+      },      
+      "NewTransactionDeadQueue":{
+         "Description":"NewTransactionDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NewTransactionDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "NewTransactionQueue":{
+         "Description":"NewTransactionQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "NewTransactionQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "CancelTransactionFatalQueue":{
+         "Description":"CancelTransactionFatalQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "CancelTransactionFatalQueue",
+               "QueueName"
+            ]
+         }
+      },      
+      "CancelTransactionDeadQueue":{
+         "Description":"CancelTransactionDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "CancelTransactionDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "CancelTransactionQueue":{
+         "Description":"CancelTransactionQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "CancelTransactionQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "CallbackTransactionFatalQueue":{
+         "Description":"CallbackTransactionFatalQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "CallbackTransactionFatalQueue",
+               "QueueName"
+            ]
+         }
+      },      
+      "CallbackTransactionDeadQueue":{
+         "Description":"CallbackTransactionDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "CallbackTransactionDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "CallbackTransactionQueue":{
+         "Description":"CallbackTransactionQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "CallbackTransactionQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "RequestCardFatalQueue":{
+         "Description":"RequestCardFatalQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "RequestCardFatalQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "RequestCardDeadQueue":{
+         "Description":"RequestCardDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "RequestCardDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "RequestCardQueue":{
+         "Description":"RequestCardQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "RequestCardQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "WithdrawTransactionFatalQueue":{
+         "Description":"WithdrawTransactionFatalQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "WithdrawTransactionFatalQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "WithdrawTransactionDeadQueue":{
+         "Description":"WithdrawTransactionDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "WithdrawTransactionDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "WithdrawTransactionQueue":{
+         "Description":"WithdrawTransactionQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "WithdrawTransactionQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "InstantPaymentReceiveTransactionSuccessFatalQueue":{
+         "Description":"InstantPaymentReceiveTransactionSuccessFatalQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentReceiveTransactionSuccessFatalQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "InstantPaymentReceiveTransactionSuccessDeadQueue":{
+         "Description":"InstantPaymentReceiveTransactionSuccessDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentReceiveTransactionSuccessDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "InstantPaymentReceiveTransactionSuccessQueueName":{
+         "Description":"InstantPaymentReceiveTransactionSuccessQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentReceiveTransactionSuccessQueue",
+               "QueueName"
+            ]
+         },
+         "Export" : {
+             "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentReceiveTransactionSuccessQueueName" }
+         }
+      },
+      "InstantPaymentReceiveTransactionSuccessQueueArn":{
+         "Description":"InstantPaymentReceiveTransactionSuccessQueueArn",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InstantPaymentReceiveTransactionSuccessQueue",
+                    "Arn"
+                ]
+            },
+            "Export" : {
+                "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentReceiveTransactionSuccessQueueArn" }
+            }
+      },
+      "InstantPaymentNonPriorityReceiveTransactionSuccessDeadQueue":{
+         "Description":"InstantPaymentNonPriorityReceiveTransactionSuccessDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentNonPriorityReceiveTransactionSuccessDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "InstantPaymentNonPriorityReceiveTransactionSuccessQueueName":{
+         "Description":"InstantPaymentNonPriorityReceiveTransactionSuccessQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentNonPriorityReceiveTransactionSuccessQueue",
+               "QueueName"
+            ]
+         },
+         "Export" : {
+            "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentNonPriorityReceiveTransactionSuccessQueueName" }
+         }
+      },
+      "InstantPaymentNonPriorityReceiveTransactionSuccessQueueArn":{
+         "Description":"InstantPaymentNonPriorityReceiveTransactionSuccessQueueArn",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentNonPriorityReceiveTransactionSuccessQueue",
+               "Arn"
+            ]
+         },
+         "Export" : {
+            "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentNonPriorityReceiveTransactionSuccessQueueArn" }
+         }
+      },
+      "InstantPaymentCoreBankingReceiveReplyDeadQueue": {
+         "Description": "InstantPaymentCoreBankingReceiveReplyDeadQueue",
+         "Value": {
+            "Fn::GetAtt": [
+               "InstantPaymentCoreBankingReceiveReplyDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "InstantPaymentCoreBankingReceiveReplyQueue": {
+         "Description": "InstantPaymentCoreBankingReceiveReplyQueue",
+         "Value": {
+            "Fn::GetAtt": [
+               "InstantPaymentCoreBankingReceiveReplyQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "InstantPaymentSentSuccessFatalQueue":{
+         "Description":"InstantPaymentSentSuccessFatalQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentSentSuccessFatalQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "InstantPaymentSentSuccessDeadQueue":{
+         "Description":"InstantPaymentSentSuccessDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentSentSuccessDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "InstantPaymentSentSuccessQueueName":{
+         "Description":"InstantPaymentSentSuccessQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentSentSuccessQueue",
+               "QueueName"
+            ]
+         },
+         "Export" : {
+             "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentSentSuccessQueueName" }
+         }
+      },
+      "InstantPaymentSentSuccessQueueArn":{
+         "Description":"InstantPaymentSentSuccessQueueArn",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InstantPaymentSentSuccessQueue",
+                    "Arn"
+                ]
+            },
+            "Export" : {
+                "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentSentSuccessQueueArn" }
+            }
+      },
+      "InstantPaymentSentRejectedFatalQueue":{
+         "Description":"InstantPaymentSentRejectedFatalQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentSentRejectedFatalQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "InstantPaymentSentRejectedDeadQueue":{
+         "Description":"InstantPaymentSentRejectedDeadQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentSentRejectedDeadQueue",
+               "QueueName"
+            ]
+         }
+      },
+      "InstantPaymentSentRejectedQueueName":{
+         "Description":"InstantPaymentSentRejectedQueue",
+         "Value":{
+            "Fn::GetAtt":[
+               "InstantPaymentSentRejectedQueue",
+               "QueueName"
+            ]
+         },
+         "Export" : {
+             "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentSentRejectedQueueName" }
+         }
+      },
+      "InstantPaymentSentRejectedQueueArn":{
+         "Description":"InstantPaymentSentRejectedQueueArn",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InstantPaymentSentRejectedQueue",
+                    "Arn"
+                ]
+            },
+            "Export" : {
+                "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentSentRejectedQueueArn" }
+            }
+      },
+       "LGPDFatalQueue":{
+           "Description":"LGPDFatalQueue",
+           "Value":{
+               "Fn::GetAtt":[
+                   "LGPDFatalQueue",
+                   "QueueName"
+               ]
+           }
+       },
+       "LGPDDeadQueue":{
+           "Description":"LGPDDeadQueue",
+           "Value":{
+               "Fn::GetAtt":[
+                   "LGPDDeadQueue",
+                   "QueueName"
+               ]
+           }
+       },
+       "LGPDQueue":{
+           "Description":"LGPDQueue",
+           "Value":{
+               "Fn::GetAtt":[
+                   "LGPDQueue",
+                   "QueueName"
+               ]
+           }
+        },
+        "InternalPaymentUnlockBalanceFatalQueue":{
+            "Description":"InternalPaymentUnlockBalanceFatalQueue",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InternalPaymentUnlockBalanceFatalQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "InternalPaymentUnlockBalanceDeadQueue":{
+            "Description":"InternalPaymentUnlockBalanceDeadQueue",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InternalPaymentUnlockBalanceDeadQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "InternalPaymentUnlockBalanceQueue":{
+            "Description":"InternalPaymentUnlockBalanceQueue",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InternalPaymentUnlockBalanceQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "ExternalPaymentRefundDeadQueue": {
+            "Description": "ExternalPaymentRefundDeadQueue",
+            "Value": {
+                "Fn::GetAtt": [
+                    "ExternalPaymentRefundDeadQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "ExternalPaymentRefundQueueName": {
+            "Description": "ExternalPaymentRefundQueue",
+            "Value": {
+                "Fn::GetAtt": [
+                    "ExternalPaymentRefundQueue",
+                    "QueueName"
+                ]
+            },
+            "Export": {
+                "Name": {
+                    "Fn::Sub": "${AWS::StackName}-ExternalPaymentRefundQueueName"
+                }
+            }
+        },
+        "ExternalPaymentRefundQueueArn": {
+            "Description": "ExternalPaymentRefundQueueArn",
+            "Value": {
+                "Fn::GetAtt": [
+                    "ExternalPaymentRefundQueue",
+                    "Arn"
+                ]
+            },
+            "Export": {
+                "Name": {
+                    "Fn::Sub": "${AWS::StackName}-ExternalPaymentRefundQueueArn"
+                }
+            }
+        },
+        "InstantPaymentNonPrioritySentSuccessDeadQueue":{
+            "Description":"InstantPaymentNonPrioritySentSuccessDeadQueue",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InstantPaymentNonPrioritySentSuccessDeadQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "InstantPaymentNonPrioritySentSuccessQueueName":{
+            "Description":"InstantPaymentNonPrioritySentSuccessQueue",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InstantPaymentNonPrioritySentSuccessQueue",
+                    "QueueName"
+                ]
+            },
+            "Export" : {
+                "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentNonPrioritySentSuccessQueueName" }
+            }
+        },
+        "InstantPaymentNonPrioritySentSuccessQueueArn":{
+            "Description":"InstantPaymentNonPrioritySentSuccessQueueArn",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InstantPaymentNonPrioritySentSuccessQueue",
+                    "Arn"
+                ]
+            },
+            "Export" : {
+                "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentNonPrioritySentSuccessQueueArn" }
+            }
+        },
+        "InstantPaymentNonPrioritySentRejectedDeadQueue":{
+            "Description":"InstantPaymentNonPrioritySentRejectedDeadQueue",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InstantPaymentNonPrioritySentRejectedDeadQueue",
+                    "QueueName"
+                ]
+            }
+        },
+        "InstantPaymentNonPrioritySentRejectedQueueName":{
+            "Description":"InstantPaymentNonPrioritySentRejectedQueue",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InstantPaymentNonPrioritySentRejectedQueue",
+                    "QueueName"
+                ]
+            },
+            "Export" : {
+                "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentNonPrioritySentRejectedQueueName" }
+            }
+        },
+        "InstantPaymentNonPrioritySentRejectedQueueArn":{
+            "Description":"InstantPaymentNonPrioritySentRejectedQueueArn",
+            "Value":{
+                "Fn::GetAtt":[
+                    "InstantPaymentNonPrioritySentRejectedQueue",
+                    "Arn"
+                ]
+            },
+            "Export" : {
+                "Name" : {"Fn::Sub": "${AWS::StackName}-InstantPaymentNonPrioritySentRejectedQueueArn" }
+            }
+        }
+    }
+}

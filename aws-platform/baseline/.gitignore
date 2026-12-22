@@ -1,0 +1,8 @@
+.terraform
+.terraform-plan*
+.env
+.env.assume
+.env.auth
+.env.oni-auth
+.one
+output.json

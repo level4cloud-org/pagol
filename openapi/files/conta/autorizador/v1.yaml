@@ -1,0 +1,690 @@
+openapi: 3.0.0
+info:
+  title: api-conta-autorizador/v1
+  description: Autorização de transações de cartão de débito
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+  params-only:
+    validateRequestBody: false
+    validateRequestParameters: true
+paths:
+  /health:
+    get:
+      responses:
+        "200":
+          description: Ssuccessful.
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <API_CONTA_AUTORIZADOR_URL>/health
+        httpMethod: GET
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  /transacao:
+    post:
+      parameters:
+        - name: Api-Access-Key
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Transaction-Hash
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestBodySchema"
+      responses:
+        "200":
+          description: Response if the request is successful.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseBodySchema"
+        "400":
+          description: Response in case of bad request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Response in case of Api-Access-Key invalid or not informed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Response in case of Internal Server Error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      x-amazon-apigateway-integration:
+        uri: <API_CONTA_AUTORIZADOR_URL>/v1/payments
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+  "/transacao/{transactionId}":
+    delete:
+      parameters:
+        - name: transactionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Api-Access-Key
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Transaction-Hash
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteRequestBody"
+      responses:
+        "200":
+          description: Response if the request is successful.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponseBody"
+        "400":
+          description: Response in case of bad request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Response in case of Api-Access-Key invalid or not informed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Response in case of Api-Access-Key invalid or not informed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      x-amazon-apigateway-integration:
+        uri: <API_CONTA_AUTORIZADOR_URL>/v1/payments/{transactionId}
+        httpMethod: DELETE
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.transactionId: method.request.path.transactionId
+components:
+  schemas:
+    RequestBodySchema:
+      type: object
+      properties:
+        totalAmount:
+          type: string
+        currency:
+          type: string
+        paymentInfo:
+          type: object
+          properties:
+            instantPayment:
+              type: object
+              properties:
+                dynamicQRCodeType:
+                  type: string
+                expiration:
+                  type: number
+                billingDueDate:
+                  type: object
+                  properties:
+                    payerInformation:
+                      type: object
+                      properties:
+                        cpfCnpj:
+                          type: string
+                        name:
+                          type: string
+                        email:
+                          type: string
+                        adressing:
+                          type: object
+                          properties:
+                            street:
+                              type: string
+                            city:
+                              type: string
+                            uf:
+                              type: string
+                            cep:
+                              type: string
+                    interests:
+                      type: object
+                      properties:
+                        valuePerc:
+                          type: number
+                        modality:
+                          type: number
+                    fines:
+                      type: object
+                      properties:
+                        valuePerc:
+                          type: number
+                        modality:
+                          type: number
+                    discounts:
+                      type: object
+                      properties:
+                        uniqueDiscount:
+                          type: object
+                          properties:
+                            uniqueValuePercDiscount:
+                              type: number
+                            modality:
+                              type: number
+                        fixedDateDiscountList:
+                          type: object
+                          properties:
+                            fixedDateDiscount:
+                              type: object
+                              properties:
+                                fixedDateDiscounts:
+                                  type: array
+                                  items:
+                                    properties:
+                                      valuePerc:
+                                        type: number
+                                      date:
+                                        type: string
+                    reduction:
+                      type: object
+                      properties:
+                        valuePerc:
+                          type: number
+                        modality:
+                          type: number
+                    dueDate:
+                      type: string
+                    daysAfterDueDate:
+                      type: number
+                showPaymentValueInQrCode:
+                  type: boolean
+                receiverTxId:
+                  type: string
+                modalityChange:
+                  type: number
+                accountHolderCity:
+                  type: string
+                alias:
+                  type: string
+                qrCodeImageGenerationSpecification:
+                  type: object
+                  properties:
+                    errorCollectionLevel:
+                      type: string
+                    imageWidth:
+                      type: number
+                    generateImageRendering:
+                      type: boolean
+                cashValue:
+                  type: object
+                  properties:
+                    cashValueType:
+                      type: string
+                    value:
+                      type: number
+                    allowValueChange:
+                      type: boolean
+                    withDrawProviders:
+                      type: object
+                      properties:
+                        agetModality:
+                          type: string
+                        serviceProvider:
+                          type: string
+                additionalInformation:
+                  type: array
+                  items:
+                    properties:
+                      name:
+                        type: string
+                      content:
+                        type: string
+                payerRequestInformation:
+                  type: string
+            transactionType:
+              type: string
+            billingAdress:
+              type: object
+              properties:
+                logradouro:
+                  type: string
+                numero:
+                  type: string
+                complemento:
+                  type: string
+                bairro:
+                  type: string
+                cidade:
+                  type: string
+                estado:
+                  type: string
+                cep:
+                  type: string
+                pais:
+                  type: string
+            creditCard:
+              type: object
+              properties:
+                cardtype:
+                  type: string
+                cardNumber:
+                  type: string
+                expirationmounth:
+                  type: string
+                expirationYear:
+                  type: string
+                cvv:
+                  type: string
+                nameoOnCard:
+                  type: string
+                holderTaxId:
+                  type: object
+                  properties:
+                    taxId:
+                      type: string
+                    country:
+                      type: string
+                    taxIdMasked:
+                      type: string
+                holderBirthDate:
+                  type: string
+                creditCardToken:
+                  type: string
+                installments:
+                  type: number
+                accountId:
+                  type: string
+                accountHolder:
+                  type: string
+                adress:
+                  type: object
+                  properties:
+                    logradouro:
+                      type: string
+                    numero:
+                      type: string
+                    complemento:
+                      type: string
+                    bairro:
+                      type: string
+                    cidade:
+                      type: string
+                    estado:
+                      type: string
+                    cep:
+                      type: string
+                    pais:
+                      type: string
+            boleto:
+              type: object
+              properties:
+                shopperStatement:
+                  type: string
+                accountingMethod:
+                  type: string
+                dueDate:
+                  type: string
+                interestRate:
+                  type: string
+                finePercentage:
+                  type: string
+                discountPercentage:
+                  type: string
+                billingNumber:
+                  type: string
+            directDebit:
+              type: object
+              properties:
+                debtIdentifier:
+                  type: string
+                accountingMethod:
+                  type: string
+            mobilePayment:
+              type: object
+              properties:
+                mobilePhone:
+                  type: object
+                  properties:
+                    country:
+                      type: string
+                    phoneNumber:
+                      type: string
+                taxIdentifier:
+                  type: object
+                  properties:
+                    taxId:
+                      type: string
+                    country:
+                      type: string
+                    taxIdMask:
+                      type: string
+                expiration:
+                  type: string
+                recipientDescription:
+                  type: string
+                allowedPaymentTypes:
+                  type: string
+            futureDate:
+              type: string
+            mode:
+              type: string
+            authorizationCode:
+              type: string
+            lockAmount:
+              type: boolean
+        sender:
+          type: object
+          properties:
+            account:
+              type: object
+              properties:
+                accountId:
+                  type: string
+                branch:
+                  type: number
+                account:
+                  type: number
+                mobilePhone:
+                  type: object
+                  properties:
+                    country:
+                      type: string
+                    phoneNumber:
+                      type: string
+                accountType:
+                  type: string
+            client:
+              type: object
+              properties:
+                status:
+                  type: string
+                callbackSecretKey:
+                  type: string
+                accountHolderId:
+                  type: string
+                taxIdentifier:
+                  type: object
+                  properties:
+                    taxId:
+                      type: string
+                    country:
+                      type: string
+                    taxIdMasked:
+                      type: string
+                mobilePhones:
+                  type: array
+                  items:
+                    properties:
+                      country:
+                        type: string
+                      phoneNumber:
+                        type: string
+                mobilePhone:
+                  type: object
+                  properties:
+                    country:
+                      type: string
+                    phoneNumber:
+                      type: string
+                email:
+                  type: string
+                name:
+                  type: string
+                socialName:
+                  type: string
+                representativeId:
+                  type: string
+                representatives:
+                  type: array
+                  items:
+                    properties:
+                      name:
+                        type: string
+                      socialName:
+                        type: string
+                      taxIdentifier:
+                        type: object
+                        properties:
+                          taxId:
+                            type: string
+                          country:
+                            type: string
+                          taxIdMasked:
+                            type: string
+                      email:
+                        type: string
+                      mother:
+                        type: string
+                      birthDate:
+                        type: string
+                      billingAdress:
+                        type: object
+                        properties:
+                          logradouro:
+                            type: string
+                          numero:
+                            type: string
+                          complemento:
+                            type: string
+                          bairro:
+                            type: string
+                          cidade:
+                            type: string
+                          estado:
+                            type: string
+                          cep:
+                            type: string
+                          pais:
+                            type: string
+                      documents:
+                        type: array
+                        items:
+                          type: string
+                      mobilePhone:
+                        type: object
+                        properties:
+                          country:
+                            type: string
+                          phoneNumber:
+                            type: string
+        myAccount:
+          type: object
+          properties:
+            accountId:
+              type: string
+            branch:
+              type: number
+            account:
+              type: number
+            mobilePhone:
+              type: object
+              properties:
+                country:
+                  type: string
+                phoneNumber:
+                  type: string
+            accountType:
+              type: string
+        recipients:
+          type: array
+          items:
+            properties:
+              account:
+                type: object
+                properties:
+                  accountId:
+                    type: string
+                  branch:
+                    type: number
+                  account:
+                    type: number
+                  mobilePhone:
+                    type: object
+                    properties:
+                      country:
+                        type: string
+                      phoneNumber:
+                        type: string
+                      accountType:
+                        type: string
+              order:
+                type: object
+                properties:
+                  orderId:
+                    type: string
+                  dateTime:
+                    type: string
+                  description:
+                    type: string
+              amount:
+                type: number
+              currency:
+                type: string
+              mediatorFee:
+                type: string
+              historyCodeSender:
+                type: string
+              historyCodeRecipient:
+                type: string
+              historyCodeFeeRecipient:
+                type: string
+              historyCodeFeeMediator:
+                type: string
+              senderComment:
+                type: string
+              recipientComment:
+                type: string
+        externaldentifier:
+          type: string
+        callbackAddress:
+          type: string
+    ResponseBodySchema:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            transactionId:
+              type: string
+            externalIdentifier:
+              type: string
+            senderAccountId:
+              type: string
+            creditCardToken:
+              type: string
+            financialStatement:
+              type: object
+              properties:
+                status:
+                  type: string
+                authoriseDetail:
+                  type: object
+                  properties:
+                    number:
+                      type: string
+            boletoUrl:
+              type: string
+            typeableLine:
+              type: string
+            dueDate:
+              type: string
+            transactionDate:
+              type: string
+            transactionType:
+              type: string
+            totalAmount:
+              type: string
+            paidAmount:
+              type: string
+            discountAmount:
+              type: string
+            recipientDescription:
+              type: string
+            cuponDetails:
+              type: object
+              properties:
+                couponId:
+                  type: string
+                seller:
+                  type: string
+                description:
+                  type: string
+            expirationDate:
+              type: string
+            instantPayment:
+              type: object
+              properties:
+                textContent:
+                  type: string
+                reference:
+                  type: string
+                qrcodeURL:
+                  type: string
+                generateImage:
+                  type: object
+                  properties:
+                    imageContent:
+                      type: string
+                    mimeType:
+                      type: string
+                    actualImageWidth:
+                      type: string
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            description:
+              type: string
+    DeleteRequestBody:
+      type: object
+      properties:
+        statementDeletionMode:
+          type: string
+        reason:
+          type: string
+      required:
+        - statementDeletionMode
+        - reason
+    DeleteResponseBody:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            transactionId:
+              type: string
+          required:
+            - transactionId
+      required:
+        - data

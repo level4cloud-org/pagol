@@ -1,0 +1,266 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  antecipacao-nonprod-us-east-1-hml:
+    aws_region: us-east-1
+    aws_account_id: "674699586558"
+    org_name: pagol # Name of this organization (slug)
+    org_id: "o-8ecwon9a3k"
+    account_name: antecipacao
+    environment_name: hml
+    account_alias: false # Create account alias using account_name as value
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    redis_create_custom_kms:
+      enabled: false
+    sqs_kms_policies: []
+    sqs: []
+    redis: []
+    dynamodb: []
+    s3:
+      - bucket: antecipacao-envionfe-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "674699586558"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-envionfe-hml"
+              - "arn:aws:s3:::antecipacao-envionfe-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+        # s3_replication_configuration:
+        #   region: us-east-2
+        #   bucket: antecipacao-envionfe-hml-us-east2
+        #   policies: 
+        #     - Effect: Allow
+        #       Principal:
+        #         AWS: "674699586558"
+        #       Action:
+        #         - "s3:*"
+        #       Resource: 
+        #         - "arn:aws:s3:::antecipacao-envionfe-hml-us-east2"
+        #         - "arn:aws:s3:::antecipacao-envionfe-hml-us-east2/*"
+        #   public_access_block:
+        #     block_public_acls: true
+        #     block_public_policy: true
+        #     ignore_public_acls: true
+        #     restrict_public_buckets: true
+      # - bucket: antecipacao-retorno-pagamento-hml # Bucket sem acesso, necessário entrar como Root e deletar a Policy
+      #   acl: private
+      #   object_ownership: BucketOwnerEnforced
+      #   versioning_enabled: true
+      #   cors_rule: []
+      #   life_cycle:
+      #     enabled: false
+      #   policies: 
+      #     - Effect: Deny
+      #       Principal:
+      #         AWS: "674699586558"
+      #       Action:
+      #         - "s3:*"
+      #       Resource: 
+      #         - "arn:aws:s3:::antecipacao-retorno-pagamento-hml"
+      #         - "arn:aws:s3:::antecipacao-retorno-pagamento-hml/*"
+      #       Condition:
+      #         NotIpAddress:
+      #           aws:SourceIp:
+      #             - "144.22.249.66"
+      #             - "10.0.154.149"
+      #             - "54.207.252.55"
+      #             - "181.215.4.40"
+      #   public_access_block:
+      #     block_public_acls: true
+      #     block_public_policy: true
+      #     ignore_public_acls: true
+      #     restrict_public_buckets: true
+      # - bucket: antecipacao-retorno-pagamento-hml-temp # Bucket sem acesso, necessário entrar como Root e deletar a Policy
+      #   acl: private
+      #   object_ownership: BucketOwnerEnforced
+      #   versioning_enabled: true
+      #   cors_rule: []
+      #   life_cycle:
+      #     enabled: false
+      #   policies: 
+      #     - Effect: Deny
+      #       Principal:
+      #         AWS: "674699586558"
+      #       Action:
+      #         - "s3:*"
+      #       Resource: 
+      #         - "arn:aws:s3:::antecipacao-retorno-pagamento-hml-temp"
+      #         - "arn:aws:s3:::antecipacao-retorno-pagamento-hml-temp/*"
+      #   public_access_block:
+      #     block_public_acls: true
+      #     block_public_policy: true
+      #     ignore_public_acls: true
+      #     restrict_public_buckets: true
+      - bucket: antecipacao-retorno-pagamento-hml-no-deny
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "674699586558"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-hml-no-deny"
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-hml-no-deny/*"
+          - Effect: Allow
+            Principal: "*"
+            Action:
+              - "s3:GetObject"
+              - "s3:PutObject"
+              - "s3:ListBucket"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-hml-no-deny"
+              - "arn:aws:s3:::antecipacao-retorno-pagamento-hml-no-deny/*"
+            Condition:
+              IpAddress:
+                aws:SourceIp:
+                  - "144.22.249.66/32"
+                  - "34.197.253.50/32"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+        trigger:
+          - lambda_name: payment-processor-hml-s3Enveloper
+            events: [s3:ObjectCreated:*]
+      - bucket: antecipacao-pagador-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "674699586558"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-pagador-hml"
+              - "arn:aws:s3:::antecipacao-pagador-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: antecipacao-emissor-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "674699586558"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-emissor-hml"
+              - "arn:aws:s3:::antecipacao-emissor-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+      - bucket: antecipacao-data-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "674699586558"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::antecipacao-data-hml"
+              - "arn:aws:s3:::antecipacao-data-hml/*.xml"
+          - Effect: Deny
+            Principal: "*"
+            Action:
+              - "s3:PutObject"
+            NotResource:
+              - "arn:aws:s3:::antecipacao-data-hml/*.xml"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+        trigger:
+          - lambda_name: nfe-receptor-hml-s3Enveloper
+            events: [s3:ObjectCreated:*]
+      - bucket: sftp-antecipacao-hml
+        acl: private
+        object_ownership: BucketOwnerEnforced
+        versioning_enabled: true
+        cors_rule: []
+        life_cycle:
+          enabled: false
+        policies: 
+          - Effect: Allow
+            Principal:
+              AWS: "674699586558"
+            Action:
+              - "s3:*"
+            Resource: 
+              - "arn:aws:s3:::sftp-antecipacao-hml"
+              - "arn:aws:s3:::sftp-antecipacao-hml/*"
+        public_access_block:
+          block_public_acls: true
+          block_public_policy: true
+          ignore_public_acls: true
+          restrict_public_buckets: true
+        eventbridge: true
+    emr: []
+    opensearch: []
+    rds_proxy:
+      - name: antecipacao-rds-proxy # Proxy name
+        debug_logging: false 
+        engine_family: "POSTGRESQL"
+        engine: aurora-postgresql
+        db_cluster_identifier: hml-antecipacao
+        port: 5432 # DB Port
+        iam_auth: true # require or disallow IAM authentication for connections to the proxy
+        allow_cidrs: # Allow CIDRs connect to db proxy
+          - 10.27.0.0/16
+          - 10.46.80.0/20
+          - 10.46.96.0/20
+          - 10.46.112.0/20
+        allow_security_groups: [] # Allow security groups connect to db proxy
+        target_db_security_groups: ["sg-0690da238d63f5c01"] # Allow DB Proxy to connect to DB
+        secrets: # keys with USERNAME and PASSWORD from DB for proxy connection to DB. This is for DB Proxy consuming
+          - username: master
+            arn: arn:aws:secretsmanager:us-east-1:674699586558:secret:/rds/hml-antecipacao-R3mFFm
+            kms_key_id: d131e59a-7511-4700-912b-4978416b71af
+            external_consuming_secret_path: /antecipacao/database # Based on the username provided, a new secret will be created for *external consuming* (not db proxy)
+        endpoints: []

@@ -1,0 +1,169 @@
+openapi: 3.0.0
+info:
+  title: api-conta-keycloak/auth
+  version: 1.0.0
+x-amazon-apigateway-request-validators:
+  all:
+    validateRequestBody: true
+    validateRequestParameters: true
+tags:
+  - name: Backoffice-Login
+  - name: App-Login
+paths:
+  "/realms/{realm}/protocol/openid-connect/token":
+    post:
+      tags:
+        - Backoffice-Login
+      summary: Login
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/loginInput"
+      parameters:
+        - name: realm
+          in: path
+          schema:
+            type: string
+          required: true
+          example: "{{realm}}"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json: {}
+      x-amazon-apigateway-integration:
+        uri: <KEYCLOAK_URL>/auth/realms/{realm}/protocol/openid-connect/token
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+        requestParameters:
+          integration.request.path.realm: method.request.path.realm
+  /realms/Bankeiro-DEV/protocol/openid-connect/token:
+    post:
+      tags:
+        - App-Login
+      summary: Refresh Token Keycloak
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/refreshTokenInput"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Server:
+              schema:
+                type: string
+                example: nginx/1.18.0 (Ubuntu)
+            Date:
+              schema:
+                type: string
+                example: Fri, 07 May 2021 14:10:23 GMT
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
+            Content-Length:
+              schema:
+                type: integer
+                example: "2075"
+            Connection:
+              schema:
+                type: string
+                example: keep-alive
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+            X-XSS-Protection:
+              schema:
+                type: string
+                example: 1; mode=block
+            Pragma:
+              schema:
+                type: string
+                example: no-cache
+            X-Frame-Options:
+              schema:
+                type: string
+                example: SAMEORIGIN
+            Referrer-Policy:
+              schema:
+                type: string
+                example: no-referrer
+            Strict-Transport-Security:
+              schema:
+                type: string
+                example: max-age=31536000; includeSubDomains
+            X-Content-Type-Options:
+              schema:
+                type: string
+                example: nosniff
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/refreshTokenResponse"
+      x-amazon-apigateway-integration:
+        uri: <KEYCLOAK_URL>/auth/realms/Bankeiro-DEV/protocol/openid-connect/token
+        httpMethod: POST
+        type: http_proxy
+        connectionType: VPC_LINK
+        connectionId: <VPC_LINK>
+        payloadFormatVersion: "1.0"
+components:
+  schemas:
+    loginInput:
+      type: object
+      properties:
+        grant_type:
+          type: string
+        client_id:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - grant_type
+        - client_id
+        - username
+        - password
+    refreshTokenInput:
+      type: object
+      properties:
+        refresh_token:
+          type: string
+        grant_type:
+          type: string
+        client_id:
+          type: string
+        client_secret:
+          type: string
+      required:
+        - refresh_token
+        - grant_type
+        - client_id
+        - client_secret
+    refreshTokenResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        expires_in:
+          type: integer
+        refresh_expires_in:
+          type: integer
+        refresh_token:
+          type: string
+        token_type:
+          type: string
+        not-before-policy:
+          type: integer
+        session_state:
+          type: string
+        scope:
+          type: string

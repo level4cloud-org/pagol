@@ -1,0 +1,59 @@
+swagger: "2.0"
+info:
+  version: 1.0.0
+  title: event-hub-integration
+  description: A sample API to demonstrate AWS API Gateway integration with event
+    hub in the swagger-2.0 specification
+schemes:
+  - https
+paths:
+  /:
+    post:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: 200 response
+          schema:
+            $ref: "#/definitions/Empty"
+          headers:
+            Content-Type:
+              type: string
+      x-amazon-apigateway-integration:
+        credentials: arn:aws:iam::136587780966:role/service-role/event-bridge-to-hub-bus
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: set($inputRoot = $input.path('$'))
+        requestTemplates:
+          application/json: >-
+            #set($context.requestOverride.header.X-Amz-Target =
+            "AWSEvents.PutEvents") 
+
+            #set($context.requestOverride.header.Content-Type = "application/x-amz-json-1.1") 
+
+            #set($data = $input.json('$')) 
+
+            {
+
+            "Entries": [ 
+                 {
+            "Detail": "$util.escapeJavaScript($data).replaceAll("\'", "'")", 
+             "DetailType": "hub-integration-sample", 
+             "EventBusName": "default", 
+             "Source": "pagol.operations" 
+            } 
+
+            ] 
+
+            }
+        uri: arn:aws:apigateway:us-east-1:events:action/PutEvents
+        passthroughBehavior: when_no_templates
+        httpMethod: POST
+        type: aws
+definitions:
+  Empty:
+    type: object

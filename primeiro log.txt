@@ -1,0 +1,170 @@
+2024-04-16 10:41:15.487  INFO [payment-api-server,52f57787476ee1ce,bcba9a8dc48b6405] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request begin================================================
+2024-04-16 10:41:15.488  INFO [payment-api-server,52f57787476ee1ce,bcba9a8dc48b6405] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : URI : http://apis.standin.hml.corebank.pagol.com.br/api/v2/contas/1/327611/saldos?incluirLimite=false&dMenosUm=false
+2024-04-16 10:41:15.489  INFO [payment-api-server,52f57787476ee1ce,bcba9a8dc48b6405] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : Method : GET
+2024-04-16 10:41:15.489  INFO [payment-api-server,52f57787476ee1ce,bcba9a8dc48b6405] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : Request Body :
+2024-04-16 10:41:15.489  INFO [payment-api-server,52f57787476ee1ce,bcba9a8dc48b6405] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request end================================================
+2024-04-16 10:41:15.519  INFO [payment-api-server,52f57787476ee1ce,bcba9a8dc48b6405] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response begin==========================================
+2024-04-16 10:41:15.519  INFO [payment-api-server,52f57787476ee1ce,bcba9a8dc48b6405] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : status code: 200 OK
+2024-04-16 10:41:15.520  INFO [payment-api-server,52f57787476ee1ce,bcba9a8dc48b6405] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : status text:
+2024-04-16 10:41:15.538  INFO [payment-api-server,52f57787476ee1ce,bcba9a8dc48b6405] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : Response Body: {
+  "data" : "2024-04-16",
+  "saldoDisponivel" : 91716.43,
+  "saldoDisponivelParaMovimentacao" : 91716.43,
+  "saldoVinculado" : 0,
+  "saldoBloqueado" : 0.00,
+  "saldoContabil" : 91716.43,
+  "saldoInvestimento" : 91716.43,
+  "saldoAuxilioEmergencial" : 0.00,
+  "limiteCreditoDisponivel" : 0,
+  "limiteCreditoContratado" : 0
+}
+
+2024-04-16 10:41:15.538  INFO [payment-api-server,52f57787476ee1ce,bcba9a8dc48b6405] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response end=================================================
+2024-04-16 10:41:15.539  INFO [payment-api-server,52f57787476ee1ce,d4da4184b839576e] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request begin================================================
+2024-04-16 10:41:15.539  INFO [payment-api-server,52f57787476ee1ce,d4da4184b839576e] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : URI : http://apis.standin.hml.corebank.pagol.com.br/api/v2/contas/1/327611/saldos?incluirLimite=true&dMenosUm=false
+2024-04-16 10:41:15.539  INFO [payment-api-server,52f57787476ee1ce,d4da4184b839576e] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : Method : GET
+2024-04-16 10:41:15.539  INFO [payment-api-server,52f57787476ee1ce,d4da4184b839576e] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : Request Body :
+2024-04-16 10:41:15.539  INFO [payment-api-server,52f57787476ee1ce,d4da4184b839576e] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request end================================================
+2024-04-16 10:41:15.575  INFO [payment-api-server,52f57787476ee1ce,d4da4184b839576e] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response begin==========================================
+2024-04-16 10:41:15.575  INFO [payment-api-server,52f57787476ee1ce,d4da4184b839576e] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : status code: 200 OK
+2024-04-16 10:41:15.576  INFO [payment-api-server,52f57787476ee1ce,d4da4184b839576e] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : status text:
+2024-04-16 10:41:15.576  INFO [payment-api-server,52f57787476ee1ce,d4da4184b839576e] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : Response Body: {
+  "data" : "2024-04-16",
+  "saldoDisponivel" : 91716.43,
+  "saldoDisponivelParaMovimentacao" : 91716.43,
+  "saldoVinculado" : 0,
+  "saldoBloqueado" : 0.00,
+  "saldoContabil" : 91716.43,
+  "saldoInvestimento" : 91716.43,
+  "saldoAuxilioEmergencial" : 0.00,
+  "limiteCreditoDisponivel" : 0,
+  "limiteCreditoContratado" : 0
+}
+
+2024-04-16 10:41:15.576  INFO [payment-api-server,52f57787476ee1ce,d4da4184b839576e] 7032 --- [http-nio-8080-exec-6] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response end=================================================
+2024-04-16 10:41:20.131  INFO [payment-api-server,41df6b02c58c725f,a219198a9f5f4aa1] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request begin================================================
+2024-04-16 10:41:20.131  INFO [payment-api-server,41df6b02c58c725f,a219198a9f5f4aa1] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : URI : http://backoffice-internal.hml.corebank.pagol.com.br/sdconta/api/v2/contas/1/332518
+2024-04-16 10:41:20.132  INFO [payment-api-server,41df6b02c58c725f,a219198a9f5f4aa1] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : Method : GET
+2024-04-16 10:41:20.132  INFO [payment-api-server,41df6b02c58c725f,a219198a9f5f4aa1] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : Request Body :
+2024-04-16 10:41:20.132  INFO [payment-api-server,41df6b02c58c725f,a219198a9f5f4aa1] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request end================================================
+2024-04-16 10:41:20.168  INFO [payment-api-server,41df6b02c58c725f,a219198a9f5f4aa1] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response begin==========================================
+2024-04-16 10:41:20.168  INFO [payment-api-server,41df6b02c58c725f,a219198a9f5f4aa1] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : status code: 200 OK
+2024-04-16 10:41:20.168  INFO [payment-api-server,41df6b02c58c725f,a219198a9f5f4aa1] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : status text:
+2024-04-16 10:41:20.168  INFO [payment-api-server,41df6b02c58c725f,a219198a9f5f4aa1] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : Response Body: {
+  "idCc" : 41776,
+  "agencia" : 1,
+  "numConta" : 332518,
+  "dataCadastro" : "2023-12-07",
+  "situacao" : "L",
+  "cliente" : {
+    "idCliente" : 43239,
+    "nome" : "FERNANDO RODRIGUES",
+    "tipoPessoa" : "F",
+    "cpfCnpj" : 9093689029,
+    "email" : "LEONARDO.MOREIRA@MBLABS.COM.BR",
+    "dataCadastro" : "2023-12-07"
+  },
+  "categoria" : {
+    "idCategoria" : "P",
+    "descricao" : "PAGAMENTO COMUM"
+  },
+  "tipoAssociacao" : "N",
+  "tipoCc" : 5,
+  "tipoCcDescricao" : "PAGTO ILIMITADA PESSOA FISICA",
+  "categoriaSPI" : "TRAN",
+  "periodoEncargos" : "M",
+  "codigoIban" : "BR2648176336000010000332518C1",
+  "coTitulares" : [ ],
+  "restricoesMonitoramento" : [ ]
+}
+
+2024-04-16 10:41:20.168  INFO [payment-api-server,41df6b02c58c725f,a219198a9f5f4aa1] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response end=================================================
+2024-04-16 10:41:20.225  INFO [payment-api-server,41df6b02c58c725f,37d1e57cd82009d3] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request begin================================================
+2024-04-16 10:41:20.225  INFO [payment-api-server,41df6b02c58c725f,37d1e57cd82009d3] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : URI : http://matera-banco-api-internal.hml.corebank.pagol.com.br/v1/pessoa/43239
+2024-04-16 10:41:20.225  INFO [payment-api-server,41df6b02c58c725f,37d1e57cd82009d3] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : Method : GET
+2024-04-16 10:41:20.225  INFO [payment-api-server,41df6b02c58c725f,37d1e57cd82009d3] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : Request Body :
+2024-04-16 10:41:20.225  INFO [payment-api-server,41df6b02c58c725f,37d1e57cd82009d3] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request end================================================
+2024-04-16 10:41:20.251  INFO [payment-api-server,41df6b02c58c725f,37d1e57cd82009d3] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response begin==========================================
+2024-04-16 10:41:20.251  INFO [payment-api-server,41df6b02c58c725f,37d1e57cd82009d3] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : status code: 200 OK
+2024-04-16 10:41:20.251  INFO [payment-api-server,41df6b02c58c725f,37d1e57cd82009d3] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : status text:
+2024-04-16 10:41:20.251  INFO [payment-api-server,41df6b02c58c725f,37d1e57cd82009d3] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : Response Body: {"data":{"id":43239,"ativa":true,"indicadorCadastroCompleto":false,"nome":"FERNANDO RODRIGUES","dataDeNascimento":"1997-09-09","tipo":"F","inscricao":9093689029,"endereco":{"tipo":1,"rua":"RUA JASMIM","numero":"345","complemento":"NAO TEM","bairro":"CHACARA PRIMAVERA","cidade":"CAMPINAS","estado":"SP","cep":13087460,"pais":"BRASIL"},"telefone":{"codigoDDI":55,"codigoDDD":19,"telefone":"991334888"},"telefone2":{},"telefone3":{},"email":"LEONARDO.MOREIRA@MBLABS.COM.BR","informacoesAdicionais":{"filiacaoMae":"LUCIANE RODRIGUES","dataNascimento":"1997-09-09","rg":{},"documento":{},"indPpe":"N","indMonitoramentoPld":"N","indRiscoDiferenciado":"N","indOptanteSimples":"N","indIf":"N","indEmancipada":"N"},"autorizaFatca":false,"reportaFatca":false,"impedidoOperar":false,"abdicouNacionalidade":false,"indCliente":true,"indClienteComBeneficiarioFinal":false,"indOffshore":false,"indUsuarioWeb":false,"indDivulgaInfoCentralRisco":false,"indResideExterior":false}}
+
+2024-04-16 10:41:20.251  INFO [payment-api-server,41df6b02c58c725f,37d1e57cd82009d3] 7032 --- [http-nio-8080-exec-7] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response end=================================================
+2024-04-16 10:41:24.809  INFO [payment-api-server,25bf21da7be20ec2,3fa9597a41115550] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request begin================================================
+2024-04-16 10:41:24.810  INFO [payment-api-server,25bf21da7be20ec2,3fa9597a41115550] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : URI : http://apis.standin.hml.corebank.pagol.com.br/api/v2/contas/1/332518/saldos?incluirLimite=false&dMenosUm=false
+2024-04-16 10:41:24.810  INFO [payment-api-server,25bf21da7be20ec2,3fa9597a41115550] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : Method : GET
+2024-04-16 10:41:24.810  INFO [payment-api-server,25bf21da7be20ec2,3fa9597a41115550] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : Request Body :
+2024-04-16 10:41:24.810  INFO [payment-api-server,25bf21da7be20ec2,3fa9597a41115550] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request end================================================
+2024-04-16 10:41:24.845  INFO [payment-api-server,25bf21da7be20ec2,3fa9597a41115550] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response begin==========================================
+2024-04-16 10:41:24.846  INFO [payment-api-server,25bf21da7be20ec2,3fa9597a41115550] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : status code: 200 OK
+2024-04-16 10:41:24.847  INFO [payment-api-server,25bf21da7be20ec2,3fa9597a41115550] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : status text:
+2024-04-16 10:41:24.848  INFO [payment-api-server,25bf21da7be20ec2,3fa9597a41115550] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : Response Body: {
+  "data" : "2024-04-16",
+  "saldoDisponivel" : 80965.72,
+  "saldoDisponivelParaMovimentacao" : 80965.72,
+  "saldoVinculado" : 0,
+  "saldoBloqueado" : 0.00,
+  "saldoContabil" : 80965.72,
+  "saldoInvestimento" : 80965.72,
+  "saldoAuxilioEmergencial" : 0.00,
+  "limiteCreditoDisponivel" : 0,
+  "limiteCreditoContratado" : 0
+}
+
+2024-04-16 10:41:24.858  INFO [payment-api-server,25bf21da7be20ec2,3fa9597a41115550] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response end=================================================
+2024-04-16 10:41:24.858  INFO [payment-api-server,25bf21da7be20ec2,6190751d75b20610] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request begin================================================
+2024-04-16 10:41:24.859  INFO [payment-api-server,25bf21da7be20ec2,6190751d75b20610] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : URI : http://apis.standin.hml.corebank.pagol.com.br/api/v2/contas/1/332518/saldos?incluirLimite=true&dMenosUm=false
+2024-04-16 10:41:24.859  INFO [payment-api-server,25bf21da7be20ec2,6190751d75b20610] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : Method : GET
+2024-04-16 10:41:24.859  INFO [payment-api-server,25bf21da7be20ec2,6190751d75b20610] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : Request Body :
+2024-04-16 10:41:24.860  INFO [payment-api-server,25bf21da7be20ec2,6190751d75b20610] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : ===========================request end================================================
+2024-04-16 10:41:24.902  INFO [payment-api-server,25bf21da7be20ec2,6190751d75b20610] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response begin==========================================
+2024-04-16 10:41:24.902  INFO [payment-api-server,25bf21da7be20ec2,6190751d75b20610] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : status code: 200 OK
+2024-04-16 10:41:24.902  INFO [payment-api-server,25bf21da7be20ec2,6190751d75b20610] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : status text:
+2024-04-16 10:41:24.902  INFO [payment-api-server,25bf21da7be20ec2,6190751d75b20610] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : Response Body: {
+  "data" : "2024-04-16",
+  "saldoDisponivel" : 80965.72,
+  "saldoDisponivelParaMovimentacao" : 80965.72,
+  "saldoVinculado" : 0,
+  "saldoBloqueado" : 0.00,
+  "saldoContabil" : 80965.72,
+  "saldoInvestimento" : 80965.72,
+  "saldoAuxilioEmergencial" : 0.00,
+  "limiteCreditoDisponivel" : 0,
+  "limiteCreditoContratado" : 0
+}
+
+2024-04-16 10:41:24.902  INFO [payment-api-server,25bf21da7be20ec2,6190751d75b20610] 7032 --- [http-nio-8080-exec-1] c.m.r.c.web.LoggingRequestInterceptor    : ===========================response end=================================================
+2024-04-16 10:41:26.150  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] c.m.m.a.g.lock.dynamo.DynamoLockManager  : Trying to acquire lock with id qr-code-decoding.e4c54fc3-3000-0a02-8623-bb7b81842947480588f6-4986-4e6c-a51e-24381e953831 within 10000 ms
+2024-04-16 10:41:26.193  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] c.m.m.a.g.lock.dynamo.DynamoLockManager  : Lock with id qr-code-decoding.e4c54fc3-3000-0a02-8623-bb7b81842947480588f6-4986-4e6c-a51e-24381e953831 acquired
+2024-04-16 10:41:26.193  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] c.m.m.a.g.lock.dynamo.DynamoLockManager  : Lock with id qr-code-decoding.e4c54fc3-3000-0a02-8623-bb7b81842947480588f6-4986-4e6c-a51e-24381e953831 acquired
+2024-04-16 10:41:26.219  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] c.m.p.s.i.p.QRCodeStaticServiceImpl      : Getting provider QrCodesApi by SPI Integration Client
+2024-04-16 10:41:26.786  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] com.matera.spi.client.log.FeignLogger    : ===========================request begin================================================
+2024-04-16 10:41:26.786  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] com.matera.spi.client.log.FeignLogger    : URI : http://qrcode-backend-48176336.hml.bpp.com.br/api/v1/br_spi/qrcodes/decoding
+2024-04-16 10:41:26.786  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] com.matera.spi.client.log.FeignLogger    : Method : POST
+2024-04-16 10:41:26.786  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] com.matera.spi.client.log.FeignLogger    : Request Body : {"spiQRCode":"00020126830014br.gov.bcb.pix01364004901d-bd85-4769-8e52-cb4c42c506dc0221Jornada pagador 611945204000053039865406568.165802BR5903Pix6008BRASILIA62290525e0a8c972a9b94c969e7e31432630483D9","dateForPayment":"2024-04-16"}
+2024-04-16 10:41:26.786  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] com.matera.spi.client.log.FeignLogger    : ===========================request end==================================================
+2024-04-16 10:41:27.383  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] com.matera.spi.client.log.FeignLogger    : ===========================response begin================================================
+2024-04-16 10:41:27.383  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] com.matera.spi.client.log.FeignLogger    : URI : http://qrcode-backend-48176336.hml.bpp.com.br/api/v1/br_spi/qrcodes/decoding
+2024-04-16 10:41:27.383  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] com.matera.spi.client.log.FeignLogger    : Status : 201
+2024-04-16 10:41:27.383  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] com.matera.spi.client.log.FeignLogger    : Response Body : {
+  "data" : {
+    "qrcodeType" : "STATIC",
+    "staticQrcodeData" : {
+      "pointOfInitiationMethod" : 11,
+      "country" : "BR",
+      "currency" : "986",
+      "value" : 568.16,
+      "merchantName" : "Pix",
+      "merchantCity" : "BRASILIA",
+      "reference" : "e0a8c972a9b94c969e7e31432",
+      "addressingKey" : "4004901d-bd85-4769-8e52-cb4c42c506dc",
+      "additionalInformation" : "Jornada pagador 61194"
+    },
+    "brCodeArrangements" : [ {
+      "emvId" : 26,
+      "gui" : "br.gov.bcb.pix"
+    } ]
+  }
+}
+2024-04-16 10:41:27.383  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] com.matera.spi.client.log.FeignLogger    : ===========================response end==================================================
+2024-04-16 10:41:27.451  INFO [payment-api-server,fe178200fe56b9b0,fe178200fe56b9b0] 7032 --- [http-nio-8080-exec-9] c.m.m.a.g.lock.dynamo.DynamoLockManager  : Lock with id qr-code-decoding.e4c54fc3-3000-0a02-8623-bb7b81842947480588f6-4986-4e6c-a51e-24381e953831 released

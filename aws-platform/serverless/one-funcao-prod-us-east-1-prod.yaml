@@ -1,0 +1,36 @@
+images:
+  gsuite: public.ecr.aws/dnxsolutions/aws-google-auth:latest
+  terraform: public.ecr.aws/dnxsolutions/terraform:1.0.0-dnx1
+  aws: public.ecr.aws/dnxsolutions/aws-v2:2.2.9-dnx1
+
+required_version: ">= 0.7.2"
+
+workspaces:
+  funcao-prod-us-east-1-prod:
+    aws_region: us-east-1
+    aws_account_id: 058999017419
+    org_name: pagol
+    org_id: "o-8ecwon9a3k"
+    account_name: funcao-prod
+    environment_name: prod
+    network_name: bankeiro
+    shared_account_id: 839318532592
+    notifications_sns_topic_arn: arn:aws:sns:us-east-1:731554995671:pagol # from Audit account
+    route53: []
+    cloudwatch:
+      enabled: false
+      custom_log_groups: []
+    iam_roles: []
+    step_functions: []
+    custom_sg: []
+    lambdas: []
+    lambda_config: []
+    event_hub:
+      enabled: true
+    eventbridge:
+      enabled: false
+    sqs: []
+    ssm:
+      strings: {}
+      secured_strings: []
+    secrets: []
